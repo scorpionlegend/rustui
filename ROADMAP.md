@@ -91,6 +91,8 @@ Depends on: M0.
 | Exit criterion: typing, selection and clipboard shortcuts work in a real window on Windows | 🟩 Finished |
 | Exit criterion: IME plumbing works in a real window on Windows (context, caret, surrounding text, focus) | 🟩 Finished |
 | Exit criterion: IME composition works in a real window on Windows | 🟥 Planned (event routing covered by synthetic tests; real-IME composition needs an enabled CJK IME) |
+| CJK IME composition implementation (TSF composition sink, text-store writes, legacy winit fallback, preedit/commit/cancel semantics) | 🟩 Finished |
+| Exit criterion: CJK IME composition is validated on a machine with an enabled CJK IME | 🟥 Planned |
 | Exit criterion: the IME candidate window follows the caret | 🟥 Planned |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | 🟥 Planned |
 | Exit criterion: no `winit` type appears in RustUI's public widget or core API | 🟩 Finished |
