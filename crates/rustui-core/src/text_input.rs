@@ -4,6 +4,7 @@
 //! component such as OpenWrite implements [`TextInputClient`] on its own
 //! widget and receives native keyboard, IME and focus events directly.
 
+use crate::geometry::Rect;
 use crate::ime::{ImeContext, ImeEvent};
 use crate::keyboard::KeyEvent;
 
@@ -80,6 +81,15 @@ pub trait TextInputClient {
     fn key_event(&mut self, event: &KeyEvent) -> InputResult {
         let _ = event;
         InputResult::IGNORED
+    }
+
+    /// Returns the caret rectangle in window logical pixels.
+    ///
+    /// This is used by the platform to position the IME candidate window.
+    /// The rectangle should be in the widget's local coordinate space,
+    /// typically around the current cursor position.
+    fn caret_rect(&self) -> Option<Rect> {
+        None
     }
 
     /// Handles committed text that did not come from a key event.

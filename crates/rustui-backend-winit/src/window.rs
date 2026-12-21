@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use rustui_core::geometry::{Rect, Size};
 use rustui_core::id::WindowId;
+use rustui_core::ime::ImeEvent;
 use rustui_platform::accessibility::AccessibilityAdapter;
 use rustui_platform::window::{CursorIcon, PlatformError, WindowBackend, WindowOptions};
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
@@ -13,6 +14,8 @@ use winit::window::{
 };
 
 use crate::accessibility::WinitAccessibility;
+#[cfg(target_os = "windows")]
+use crate::tsf::{TsfThread, TsfWindow};
 
 /// Internal wake-up events sent to the winit event loop.
 #[derive(Debug)]
@@ -36,6 +39,8 @@ pub struct WinitWindow {
     proxy: EventLoopProxy<UserEvent>,
     ime_surrounding: Option<(String, Range<usize>)>,
     accessibility: WinitAccessibility,
+    #[cfg(target_os = "windows")]
+    tsf: Option<TsfWindow>,
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     native_ime: isize,
 }
@@ -45,6 +50,7 @@ impl WinitWindow {
         event_loop: &ActiveEventLoop,
         options: WindowOptions,
         proxy: EventLoopProxy<UserEvent>,
+        #[cfg(target_os = "windows")] tsf: Option<&TsfThread>,
     ) -> Result<Self, PlatformError> {
         let mut attributes = WindowAttributes::default()
             .with_title(options.title)
@@ -75,6 +81,8 @@ impl WinitWindow {
             proxy.clone(),
             window.scale_factor() as f32,
         );
+        #[cfg(target_os = "windows")]
+        let tsf_window = tsf.and_then(|tsf| tsf.attach(&window));
         window.set_visible(true);
 
         let mut native = Self {
@@ -83,6 +91,8 @@ impl WinitWindow {
             proxy,
             ime_surrounding: None,
             accessibility,
+            #[cfg(target_os = "windows")]
+            tsf: tsf_window,
             native_ime: 0,
         };
         #[cfg(target_os = "windows")]
@@ -131,6 +141,46 @@ impl WinitWindow {
             .as_ref()
             .map(|(text, selection)| (text.as_str(), selection.clone()))
     }
+
+    /// Takes pending IME events produced by the Windows TSF text store.
+    pub(crate) fn take_ime_events(&self) -> Vec<ImeEvent> {
+        #[cfg(target_os = "windows")]
+        {
+            self.tsf
+                .as_ref()
+                .map(TsfWindow::take_events)
+                .unwrap_or_default()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            Vec::new()
+        }
+    }
+
+    /// Whether a native TSF text store owns IME input for this window.
+    pub(crate) fn has_tsf(&self) -> bool {
+        #[cfg(target_os = "windows")]
+        {
+            self.tsf.is_some()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            false
+        }
+    }
+
+    /// Returns the TSF window if TSF is active for this window.
+    pub(crate) fn tsf(&self) -> Option<&TsfWindow> {
+        self.tsf.as_ref()
+    }
+
+    /// Re-focuses the TSF document after the native window gains focus.
+    pub(crate) fn focus_ime(&self) {
+        #[cfg(target_os = "windows")]
+        if let Some(tsf) = &self.tsf {
+            tsf.focus();
+        }
+    }
 }
 
 impl WindowBackend for WinitWindow {
@@ -173,6 +223,10 @@ impl WindowBackend for WinitWindow {
         if self.native_ime != 0 {
             crate::windows_ime::set_caret_area(self.native_ime, x, y, width as i32, height as i32);
         }
+        #[cfg(target_os = "windows")]
+        if let Some(tsf) = &self.tsf {
+            tsf.set_caret(x, y, width as i32, height as i32);
+        }
         self.window.set_ime_cursor_area(
             PhysicalPosition::new(x, y),
             PhysicalSize::new(width, height),
@@ -183,6 +237,10 @@ impl WindowBackend for WinitWindow {
         #[cfg(target_os = "windows")]
         if self.native_ime != 0 {
             crate::windows_ime::set_surrounding_text(self.native_ime, text, selection.clone());
+        }
+        #[cfg(target_os = "windows")]
+        if let Some(tsf) = &self.tsf {
+            tsf.set_surrounding_text(text, selection.clone());
         }
         self.ime_surrounding = text.map(|text| (text.to_owned(), selection));
     }

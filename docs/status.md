@@ -15,7 +15,7 @@ exists and is tested; "planned" means the milestone is in
 | Event handling and propagation | Capture / target / bubble, result flags | `rustui-widgets::tree` |
 | Focus management | Single focus, Tab cycling, focus callbacks | `rustui-widgets::tree` |
 | Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets`, winit backend |
-| Native IME integration | Preedit/commit/disabled mapping, cursor-area updates and `WM_IME_REQUEST` surrounding text in the winit backend | Real IME validation and candidate-window tests pending |
+| Native IME integration | Preedit/commit/disabled mapping, cursor-area updates and TSF text-store polling fallback | `rustui-backend-winit` (M1) |
 | Clipboard | Trait, event-context service and arboard backend | `rustui-core`, `rustui-backend-winit` |
 | Drag and drop | Event/payload types; file hover/drop mapped in winit | Generic payload routing planned (M4) |
 | Accessibility | Neutral `AccessNode` tree, adapter contract and AccessKit adapter in the winit backend | Action routing into widgets planned (M4) |
@@ -32,7 +32,7 @@ exists and is tested; "planned" means the milestone is in
 | OpenWrite remains independent | Enforced: no RustUI crate depends on it |
 | Custom text-input clients | `TextInputClient` implemented and tested |
 | Native keyboard input | Event contract exists; backend planned |
-| IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` |
+| IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` delivered via TSF text-store polling fallback when composition sink advisor limit is reached |
 | Preedit text / commit / cancel | Contract; built-in `TextInput` demonstrates it |
 | Caret geometry for candidate window | `ImeContext::cursor_area` |
 | Selection and surrounding text | `SurroundingText` with byte selection |

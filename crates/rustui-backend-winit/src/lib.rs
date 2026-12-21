@@ -15,6 +15,10 @@ pub mod window;
 
 #[cfg(target_os = "windows")]
 #[allow(unsafe_code)]
+mod tsf;
+
+#[cfg(target_os = "windows")]
+#[allow(unsafe_code)]
 mod windows_ime;
 
 pub use platform::WinitPlatform;
