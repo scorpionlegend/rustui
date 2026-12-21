@@ -16,11 +16,14 @@ default = []
 software = ["dep:rustui-render-software"]
 # Production text shaping with system fonts.
 text = ["dep:rustui-text"]
+# Image decoding and media placeholders.
+images = ["dep:rustui-image"]
 
 [dependencies]
 rustui-core.workspace = true
 rustui-platform.workspace = true
 rustui-render.workspace = true
 rustui-widgets.workspace = true
+rustui-image = { workspace = true, optional = true }
 rustui-render-software = { workspace = true, optional = true }
 rustui-text = { workspace = true, optional = true }

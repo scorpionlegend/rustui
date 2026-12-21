@@ -11,6 +11,7 @@
 pub mod command;
 pub mod debug;
 pub mod painter;
+pub mod placeholder;
 pub mod renderer;
 pub mod scene;
 pub mod text;

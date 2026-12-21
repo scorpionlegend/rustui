@@ -56,7 +56,7 @@ The adapter itself is planned in M3; see
 | Message lists / navigation | Lists and virtualization planned (M4) |
 | Themes and skins | Basic theme now; skin tokens planned (M4) |
 | Custom drawing | Implemented contract |
-| Images / multimedia | Image command + resource contract; decoding planned (M2) |
+| Images / multimedia | `ImageRegistry` decodes PNG/JPEG/GIF/WebP and registers `ImageId`s; `Image` and `MediaPlaceholder` widgets; video/audio playback still planned |
 | Animation | Planned (M4) |
 | Embedded web content | Platform widget planned (M6) |
 | Flexible styling | Basic theme; token system planned (M4) |

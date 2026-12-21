@@ -25,6 +25,9 @@ pub use rustui_platform as platform;
 pub use rustui_render as render;
 pub use rustui_widgets as widgets;
 
+/// Image decoding and placeholders, enabled by the `images` feature.
+#[cfg(feature = "images")]
+pub use rustui_image as image;
 /// CPU software rasterizer, enabled by the `software` feature.
 #[cfg(feature = "software")]
 pub use rustui_render_software as render_software;
@@ -59,7 +62,8 @@ pub mod prelude {
         ShapedText, SimpleTextSystem, TextMetrics, TextStyle, TextSystem,
     };
     pub use rustui_widgets::{
-        Align, Border, Button, Column, DispatchOutcome, EventCtx, EventServices, Label, LayoutCtx,
-        MeasureCtx, PaintCtx, Panel, Row, Stack, TextInput, Theme, Widget, WidgetNode, WidgetTree,
+        Align, Border, Button, Column, DispatchOutcome, EventCtx, EventServices, Image, Label,
+        LayoutCtx, MeasureCtx, MediaPlaceholder, PaintCtx, Panel, Row, Stack, TextInput, Theme,
+        Widget, WidgetNode, WidgetTree,
     };
 }
