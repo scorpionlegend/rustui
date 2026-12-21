@@ -7,7 +7,7 @@ milestone is a vertical slice that leaves the workspace compiling and tested.
 
 | Milestone | Focus | Status | Depends on |
 | --- | --- | --- | --- |
-| M0 | Foundation and architecture | Done | - |
+| M0 | Foundation and architecture | Finished | - |
 | M1 | Native window and input backend | Planned | M0 |
 | M2 | Rendering and production text | Planned | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | Planned | M1, minimum of M2 |
@@ -18,83 +18,166 @@ milestone is a vertical slice that leaves the workspace compiling and tested.
 
 ## M0 - Foundation and architecture
 
-| Field | Details |
+Goal: establish the architecture and a compiling, tested foundation.
+
+Depends on: nothing.
+
+| Item | Status |
 | --- | --- |
-| Status | Done in the initial scaffold |
-| Goal | Establish the architecture and a compiling, tested foundation. |
-| Deliverables | • Workspace and crate boundaries (`rustui-core`, `rustui-render`, `rustui-widgets`, `rustui-platform`, `rustui`).<br>• Core vocabulary: geometry, colors, IDs, events, keyboard, IME, `TextInputClient`, clipboard and accessibility data.<br>• Render contracts: `Painter`, `Scene`, `PaintCommand`, `GlyphRun`, `TextSystem`, `FontRegistry`, `Renderer`.<br>• Widget tree with measure/layout passes, capture/target/bubble routing, focus, Tab navigation and accessibility serialization.<br>• Foundational widgets: `Column`, `Row`, `Stack`, `Panel`, `Label`, `Button`, `TextInput`.<br>• Platform contracts for windows, events, clipboard and accessibility.<br>• Headless example and unit tests.<br>• `ARCHITECTURE.md`, this roadmap, OpenWrite integration design and `.rui` format design. |
-| Exit criteria | `cargo test --workspace` passes and the headless example paints a scene. Both are met. |
-| Dependencies | None |
+| Workspace and crate boundaries (`rustui-core`, `rustui-render`, `rustui-widgets`, `rustui-platform`, `rustui`) | Finished |
+| Core vocabulary: geometry, colors, IDs, events, keyboard, IME, `TextInputClient`, clipboard and accessibility data | Finished |
+| Render contracts: `Painter`, `Scene`, `PaintCommand`, `GlyphRun`, `TextSystem`, `FontRegistry`, `Renderer` | Finished |
+| Widget tree with measure/layout passes, capture/target/bubble routing, focus, Tab navigation and accessibility serialization | Finished |
+| Foundational widgets: `Column`, `Row`, `Stack`, `Panel`, `Label`, `Button`, `TextInput` | Finished |
+| Platform contracts for windows, events, clipboard and accessibility | Finished |
+| Headless example and unit tests | Finished |
+| `ARCHITECTURE.md`, this roadmap, OpenWrite integration design and `.rui` format design | Finished |
+| Exit criterion: `cargo test --workspace` passes | Finished |
+| Exit criterion: the headless example paints a scene | Finished |
 
 ## M1 - Native window and input backend
 
-| Field | Details |
+Goal: a real desktop window on Windows first, then macOS and Linux.
+
+Depends on: M0.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | A real desktop window on Windows first, then macOS and Linux. |
-| Deliverables | • `rustui-backend-winit` crate implementing `Platform` and `WindowBackend`.<br>• Event loop, window lifecycle, logical/physical sizing and DPI changes.<br>• Pointer, wheel, keyboard and text events.<br>• IME enable/disable, preedit, commit and cancel; cursor-area and surrounding-text updates on Windows.<br>• Clipboard through `arboard` or an equivalent backend.<br>• Cursor icons and window close behavior.<br>• A first accessibility adapter (likely AccessKit).<br>• An example that opens a window and hosts the existing `TextInput`. |
-| Exit criteria | • Typing, selection, clipboard shortcuts and IME composition work in a real window on Windows, including a CJK IME.<br>• The IME candidate window follows the caret.<br>• Resizing and scale-factor changes do not break hit testing.<br>• No `winit` type appears in RustUI's public widget or core API. |
-| Dependencies | M0 |
+| `rustui-backend-winit` crate implementing `Platform` and `WindowBackend` | Planned |
+| Event loop, window lifecycle, logical/physical sizing and DPI changes | Planned |
+| Pointer, wheel, keyboard and text events | Planned |
+| IME enable/disable, preedit, commit and cancel; cursor-area and surrounding-text updates on Windows | Planned |
+| Clipboard through `arboard` or an equivalent backend | Planned |
+| Cursor icons and window close behavior | Planned |
+| First accessibility adapter (likely AccessKit) | Planned |
+| Example that opens a window and hosts the existing `TextInput` | Planned |
+| Exit criterion: typing, selection, clipboard shortcuts and IME composition work in a real window on Windows, including a CJK IME | Planned |
+| Exit criterion: the IME candidate window follows the caret | Planned |
+| Exit criterion: resizing and scale-factor changes do not break hit testing | Planned |
+| Exit criterion: no `winit` type appears in RustUI's public widget or core API | Planned |
 
 ## M2 - Rendering and production text
 
-| Field | Details |
+Goal: draw the recorded scene into a real surface, with correct glyph output.
+
+Depends on: M1 for a window; most work can proceed headlessly.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | Draw the recorded scene into a real surface, with correct glyph output. |
-| Deliverables | • `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs.<br>• Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics.<br>• Font registry integration: register faces once, stable `FontId`s, face index support for collections.<br>• Image decoding and `ImageId` registration; media placeholders.<br>• Layer and clip support in the renderer.<br>• Golden-image and command-level tests.<br>• Basic damage tracking so caret blink does not repaint the whole window. |
-| Exit criteria | • A scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale.<br>• Fonts from an external engine can be registered and drawn by glyph ID.<br>• Software output is deterministic enough for golden tests. |
-| Dependencies | M1 for a window; most work can proceed headlessly |
+| `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | Planned |
+| Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | Planned |
+| Font registry integration: register faces once, stable `FontId`s, face index support for collections | Planned |
+| Image decoding and `ImageId` registration; media placeholders | Planned |
+| Layer and clip support in the renderer | Planned |
+| Golden-image and command-level tests | Planned |
+| Basic damage tracking so caret blink does not repaint the whole window | Planned |
+| Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | Planned |
+| Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | Planned |
+| Exit criterion: software output is deterministic enough for golden tests | Planned |
 
 ## M3 - OpenWrite vertical slice
 
-| Field | Details |
+Goal: prove the integration contract early, before the widget set grows.
+
+Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk integration and should be validated before building many widgets.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | Prove the integration contract early, before the widget set grows. |
-| Deliverables | • A separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates.<br>• `OpenWriteEditor` implementing `Widget` and `TextInputClient`.<br>• Paint bridge implementing OpenWrite's `RenderBackend` on top of RustUI's `Painter`.<br>• Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry`.<br>• Unit conversion (OpenWrite points to RustUI DIPs).<br>• Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing.<br>• IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting.<br>• A sample editor demo and integration tests using a fake clipboard and a headless renderer. |
-| Exit criteria | • A small document can be edited, formatted, undone/redone, copied and pasted.<br>• IME preedit appears without modifying the document, and commit is atomic.<br>• The candidate window follows the caret in the platform demo.<br>• RustUI Core still has no OpenWrite types.<br>• OpenWrite's document, layout, rendering and undo ownership is unchanged. |
-| Dependencies | M1 and a minimum of M2 (glyph drawing). This is the highest-risk integration and should be validated before building many widgets. |
+| Separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates | Planned |
+| `OpenWriteEditor` implementing `Widget` and `TextInputClient` | Planned |
+| Paint bridge implementing OpenWrite's `RenderBackend` on top of RustUI's `Painter` | Planned |
+| Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | Planned |
+| Unit conversion (OpenWrite points to RustUI DIPs) | Planned |
+| Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing | Planned |
+| IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | Planned |
+| Sample editor demo and integration tests using a fake clipboard and a headless renderer | Planned |
+| Exit criterion: a small document can be edited, formatted, undone/redone, copied and pasted | Planned |
+| Exit criterion: IME preedit appears without modifying the document, and commit is atomic | Planned |
+| Exit criterion: the candidate window follows the caret in the platform demo | Planned |
+| Exit criterion: RustUI Core still has no OpenWrite types | Planned |
+| Exit criterion: OpenWrite's document, layout, rendering and undo ownership is unchanged | Planned |
 
 ## M4 - Layout and widget breadth
 
-| Field | Details |
+Goal: the reusable UI vocabulary desktop applications need.
+
+Depends on: M0 and M2; can overlap with M3.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | The reusable UI vocabulary desktop applications need. |
-| Deliverables | • Flex layout, intrinsic sizing, alignment and baselines.<br>• Scroll views with clipping and virtualization.<br>• Split panes and resizable panels.<br>• Overlays, popups, menus, context menus and toolbars.<br>• Lists, tables, tabs, trees and dialogs.<br>• Pointer capture, hover tracking, drag-and-drop payload handling and keyboard accelerators.<br>• A token-based style system with state selectors and theme switching.<br>• Animation primitives (timeline, easing, transitions) with a pluggable clock.<br>• Accessibility actions routed back to widgets.<br>• Widget tests for focus order, event propagation and layout invariants. |
-| Exit criteria | • A mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar.<br>• Panels resize correctly and the layout remains stable.<br>• Light and dark themes switch without rebuilding the tree.<br>• No mail-specific widget exists in RustUI. |
-| Dependencies | M0 and M2; can overlap with M3 |
+| Flex layout, intrinsic sizing, alignment and baselines | Planned |
+| Scroll views with clipping and virtualization | Planned |
+| Split panes and resizable panels | Planned |
+| Overlays, popups, menus, context menus and toolbars | Planned |
+| Lists, tables, tabs, trees and dialogs | Planned |
+| Pointer capture, hover tracking, drag-and-drop payload handling and keyboard accelerators | Planned |
+| Token-based style system with state selectors and theme switching | Planned |
+| Animation primitives (timeline, easing, transitions) with a pluggable clock | Planned |
+| Accessibility actions routed back to widgets | Planned |
+| Widget tests for focus order, event propagation and layout invariants | Planned |
+| Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | Planned |
+| Exit criterion: panels resize correctly and the layout remains stable | Planned |
+| Exit criterion: light and dark themes switch without rebuilding the tree | Planned |
+| Exit criterion: no mail-specific widget exists in RustUI | Planned |
 
 ## M5 - Declarative `.rui` frontend
 
-| Field | Details |
+Goal: an optional markup frontend with the same semantics as `.rs`.
+
+Depends on: M4 for a useful widget set.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | An optional markup frontend with the same semantics as `.rs`. |
-| Deliverables | • `rustui-rui` parser producing a span-preserving AST.<br>• Lowering from AST to the same `WidgetNode` tree.<br>• Component declarations and registration of Rust widget constructors.<br>• Typed properties, children, bindings and named event handlers.<br>• Build-time integration (proc macro and/or build script) plus a runtime parser for tooling and optional hot reload.<br>• Diagnostics with file/line/column spans.<br>• Examples showing the same interface in `.rs` and `.rui`. |
-| Exit criteria | • The same sample produces an equivalent widget tree through both paths.<br>• Applications that do not use `.rui` do not depend on the parser.<br>• The format cannot introduce a parallel runtime, layout engine or widget set.<br>• Arbitrary Rust logic is not embedded in markup; logic stays in Rust. |
-| Dependencies | M4 for a useful widget set |
+| `rustui-rui` parser producing a span-preserving AST | Planned |
+| Lowering from AST to the same `WidgetNode` tree | Planned |
+| Component declarations and registration of Rust widget constructors | Planned |
+| Typed properties, children, bindings and named event handlers | Planned |
+| Build-time integration (proc macro and/or build script) plus a runtime parser for tooling and optional hot reload | Planned |
+| Diagnostics with file/line/column spans | Planned |
+| Examples showing the same interface in `.rs` and `.rui` | Planned |
+| Exit criterion: the same sample produces an equivalent widget tree through both paths | Planned |
+| Exit criterion: applications that do not use `.rui` do not depend on the parser | Planned |
+| Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | Planned |
+| Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | Planned |
 
 ## M6 - SparkPC Mail migration readiness
 
-| Field | Details |
+Goal: everything SparkPC Mail needs to replace Slint, without mail logic in RustUI.
+
+Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | Everything SparkPC Mail needs to replace Slint, without mail logic in RustUI. |
-| Deliverables | • Migrate the composer to `OpenWriteEditor` first.<br>• Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar.<br>• Theme/skin switching compatible with the application's existing palettes.<br>• Image, media and animation presentation.<br>• Embedded web content behind an optional platform-backed widget where needed.<br>• Accessibility for the shell and composer.<br>• Performance work for large mailboxes and documents. |
-| Exit criteria | • SparkPC Mail runs on RustUI with OpenWrite composition and no Slint dependency.<br>• Multi-account, multi-panel workflows remain usable.<br>• The composer supports rich text, IME, formatting, undo/redo and clipboard round-trips.<br>• RustUI contains no account, mail, OAuth or message-store code. |
-| Dependencies | M3, M4, M5 (optional), M1/M2 across all target platforms |
+| Migrate the composer to `OpenWriteEditor` first | Planned |
+| Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | Planned |
+| Theme/skin switching compatible with the application's existing palettes | Planned |
+| Image, media and animation presentation | Planned |
+| Embedded web content behind an optional platform-backed widget where needed | Planned |
+| Accessibility for the shell and composer | Planned |
+| Performance work for large mailboxes and documents | Planned |
+| Exit criterion: SparkPC Mail runs on RustUI with OpenWrite composition and no Slint dependency | Planned |
+| Exit criterion: multi-account, multi-panel workflows remain usable | Planned |
+| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | Planned |
+| Exit criterion: RustUI contains no account, mail, OAuth or message-store code | Planned |
 
 ## M7 - Hardening and release
 
-| Field | Details |
+Goal: a dependable framework release.
+
+Depends on: M1-M6.
+
+| Item | Status |
 | --- | --- |
-| Status | Planned |
-| Goal | A dependable framework release. |
-| Deliverables | • Cross-platform testing (Windows, macOS, Linux) and high-DPI validation.<br>• Accessibility audits.<br>• Performance benchmarks and regression tracking.<br>• Fuzzing for parsers (`.rui`, HTML clipboard, malformed input).<br>• API review, semver policy, migration guides and docs.<br>• Packaging and release automation.<br>• Security review for clipboard, drag-and-drop, web content and file handling. |
-| Exit criteria | • Documented support matrix and known limitations.<br>• No critical accessibility or input regressions in the supported applications.<br>• The OpenWrite adapter is released independently from RustUI Core. |
-| Dependencies | M1-M6 |
+| Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | Planned |
+| Accessibility audits | Planned |
+| Performance benchmarks and regression tracking | Planned |
+| Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | Planned |
+| API review, semver policy, migration guides and docs | Planned |
+| Packaging and release automation | Planned |
+| Security review for clipboard, drag-and-drop, web content and file handling | Planned |
+| Exit criterion: documented support matrix and known limitations | Planned |
+| Exit criterion: no critical accessibility or input regressions in the supported applications | Planned |
+| Exit criterion: the OpenWrite adapter is released independently from RustUI Core | Planned |
 
 ## Cross-cutting tracks
 
