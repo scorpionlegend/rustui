@@ -78,6 +78,7 @@ pub struct EventCtx<'a> {
     pub ime_update_requested: bool,
     /// A widget requested keyboard focus.
     pub focus_request: Option<WidgetId>,
+    damage: Vec<Rect>,
     clipboard: Option<&'a mut (dyn Clipboard + 'static)>,
     propagation_stopped: bool,
 }
@@ -97,6 +98,7 @@ impl<'a> EventCtx<'a> {
             redraw_requested: false,
             ime_update_requested: false,
             focus_request: None,
+            damage: Vec::new(),
             clipboard,
             propagation_stopped: false,
         }
@@ -126,6 +128,22 @@ impl<'a> EventCtx<'a> {
     /// Requests a repaint.
     pub fn request_redraw(&mut self) {
         self.redraw_requested = true;
+    }
+
+    /// Marks `rect` as needing repaint.
+    ///
+    /// Prefer this over relying on the whole-widget fallback when a widget
+    /// knows the exact area that changed, such as a caret.
+    pub fn damage(&mut self, rect: Rect) {
+        if !rect.is_empty() {
+            self.damage.push(rect);
+        }
+    }
+
+    /// The rectangles reported through [`damage`](Self::damage).
+    #[must_use]
+    pub fn damaged(&self) -> &[Rect] {
+        &self.damage
     }
 
     /// Requests an IME context refresh.

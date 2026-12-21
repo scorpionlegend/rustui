@@ -6,6 +6,7 @@ use rustui_core::geometry::{Constraints, Point, Rect, Size};
 use rustui_core::id::WidgetId;
 use rustui_core::ime::ImeContext;
 use rustui_core::keyboard::NamedKey;
+use rustui_render::damage::DamageRegion;
 use rustui_render::painter::Painter;
 use rustui_render::text::TextSystem;
 
@@ -14,12 +15,17 @@ use crate::node::WidgetNode;
 use crate::theme::Theme;
 
 /// What happened during an event dispatch.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct DispatchOutcome {
     /// Whether a widget consumed the event.
     pub handled: bool,
     /// Whether the UI needs repainting.
     pub redraw: bool,
+    /// The region that needs repainting, when widgets reported one.
+    ///
+    /// Applications can pass this to a renderer's partial repaint so a caret
+    /// blink only touches the caret instead of the whole window.
+    pub damage: DamageRegion,
     /// Whether the IME context should be pushed to the platform again.
     pub ime_update: bool,
     /// Whether keyboard focus moved.
@@ -184,12 +190,39 @@ impl WidgetTree {
             focus_changed = true;
         }
 
+        let redraw = redraw || handled;
+        let mut damage = DamageRegion::new();
+        for rect in ctx.damaged() {
+            damage.add(*rect);
+        }
+        if redraw && damage.is_empty()
+            && let Some(rect) = target.and_then(|id| self.root.rect_of(id))
+        {
+            // Conservative fallback: a widget asked for a repaint without
+            // saying where, so repaint its rectangle.
+            damage.add(rect);
+        }
+
         DispatchOutcome {
             handled,
-            redraw: redraw || handled,
+            redraw,
+            damage,
             ime_update,
             focus_changed,
         }
+    }
+
+    /// Toggles blinking carets and returns the region that needs repainting.
+    ///
+    /// Applications call this from their blink timer and pass the result to a
+    /// partial repaint. Only focused widgets with an animated caret report
+    /// damage.
+    pub fn blink_caret(&mut self) -> DamageRegion {
+        let mut damage = DamageRegion::new();
+        if let Some(rect) = self.root.blink_caret() {
+            damage.add(rect);
+        }
+        damage
     }
 
     fn event_target(&self, event: &Event) -> Option<WidgetId> {
@@ -497,5 +530,51 @@ mod tests {
         assert!(!tree.focus_next(false), "only one focusable widget");
         assert!(tree.clear_focus());
         assert_eq!(tree.focused(), None);
+    }
+
+    #[test]
+    fn caret_blink_damages_only_the_caret() {
+        let (mut tree, _id) = tree_with_input();
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        let mut services = EventServices::new();
+        let tab = KeyEvent::new(
+            Key::Named(NamedKey::Tab),
+            KeyState::Pressed,
+            Modifiers::NONE,
+        );
+        tree.dispatch(&Event::Keyboard(tab), &mut services);
+
+        // The caret rect is computed while painting.
+        let mut scene = rustui_render::scene::Scene::default();
+        tree.paint(&mut scene, &mut text, &theme, 1.0);
+
+        let damage = tree.blink_caret();
+        assert_eq!(damage.len(), 1);
+        let caret = damage.bounds().expect("caret damage");
+        assert!(caret.width <= 2.0, "only the caret is damaged: {caret:?}");
+        assert!(caret.height > 0.0);
+
+        // Blinking again damages the same small area.
+        let again = tree.blink_caret().bounds().expect("caret damage");
+        assert_eq!(again, caret);
+    }
+
+    #[test]
+    fn redraw_without_precise_damage_falls_back_to_the_widget_rect() {
+        let (mut tree, id) = tree_with_input();
+        let mut services = EventServices::new();
+        let tab = KeyEvent::new(
+            Key::Named(NamedKey::Tab),
+            KeyState::Pressed,
+            Modifiers::NONE,
+        );
+        tree.dispatch(&Event::Keyboard(tab), &mut services);
+
+        let outcome = tree.dispatch(&Event::Text("a".into()), &mut services);
+        assert!(outcome.redraw);
+        let damage = outcome.damage.bounds().expect("fallback damage");
+        let widget = tree.root().rect_of(id).expect("widget rect");
+        assert_eq!(damage, widget);
     }
 }

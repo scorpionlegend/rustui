@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 pub mod command;
+pub mod damage;
 pub mod debug;
 pub mod painter;
 pub mod placeholder;

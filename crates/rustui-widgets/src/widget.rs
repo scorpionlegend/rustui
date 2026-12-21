@@ -72,6 +72,15 @@ pub trait Widget: 'static {
         let _ = focused;
     }
 
+    /// Toggles an animated caret, returning the rectangle that needs repaint.
+    ///
+    /// The default does nothing. [`crate::TextInput`] uses this for caret
+    /// blinking so an application can repaint only the caret instead of the
+    /// whole window.
+    fn blink_caret(&mut self) -> Option<Rect> {
+        None
+    }
+
     /// Fills in accessibility data for this widget.
     fn accessibility(&self, node: &mut AccessNode) {
         let _ = node;

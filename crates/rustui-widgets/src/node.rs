@@ -210,6 +210,26 @@ impl WidgetNode {
         self.widget.focus_changed(focused);
     }
 
+    /// The rectangle of the node with `id`, from the last layout.
+    #[must_use]
+    pub fn rect_of(&self, id: WidgetId) -> Option<Rect> {
+        if self.id == id {
+            return Some(self.rect);
+        }
+        self.children.iter().find_map(|child| child.rect_of(id))
+    }
+
+    /// Toggles blinking carets in this subtree, returning the damaged area.
+    pub fn blink_caret(&mut self) -> Option<Rect> {
+        let mut damaged = self.widget.blink_caret();
+        for child in &mut self.children {
+            if let Some(rect) = child.blink_caret() {
+                damaged = Some(damaged.map_or(rect, |existing| existing.union(rect)));
+            }
+        }
+        damaged
+    }
+
     /// Builds the accessibility subtree rooted here.
     #[must_use]
     pub fn accessibility(&self) -> AccessNode {

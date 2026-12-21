@@ -1,6 +1,7 @@
 //! A CPU pixel surface with straight-alpha source-over compositing.
 
 use rustui_core::color::Color;
+use rustui_core::geometry::Rect;
 
 /// An RGBA8 pixel buffer.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -33,6 +34,20 @@ impl Surface {
     /// Fills every pixel with `color`, replacing the content.
     pub fn clear(&mut self, color: Color) {
         self.pixels.fill(color.to_array());
+    }
+
+    /// Fills `rect` with `color`, replacing the content, clamped to bounds.
+    pub fn fill_rect(&mut self, rect: Rect, color: Color) {
+        let x0 = rect.x.floor().max(0.0) as u32;
+        let y0 = rect.y.floor().max(0.0) as u32;
+        let x1 = (rect.right().ceil().max(0.0) as u32).min(self.width);
+        let y1 = (rect.bottom().ceil().max(0.0) as u32).min(self.height);
+        let color = color.to_array();
+        for y in y0..y1 {
+            for x in x0..x1 {
+                self.pixels[y as usize * self.width as usize + x as usize] = color;
+            }
+        }
     }
 
     /// Width in pixels.
@@ -127,6 +142,20 @@ mod tests {
         surface.blend(0, 0, Color::WHITE, 0.5);
         let pixel = surface.pixel(0, 0);
         assert!((127..=128).contains(&pixel.a), "got {pixel:?}");
+    }
+
+    #[test]
+    fn fill_rect_replaces_only_inside() {
+        let mut surface = Surface::new(4, 4);
+        surface.clear(Color::WHITE);
+        surface.fill_rect(Rect::new(1.0, 1.0, 2.0, 2.0), Color::BLACK);
+        assert_eq!(surface.pixel(1, 1), Color::BLACK);
+        assert_eq!(surface.pixel(2, 2), Color::BLACK);
+        assert_eq!(surface.pixel(0, 0), Color::WHITE);
+        assert_eq!(surface.pixel(3, 3), Color::WHITE);
+        // Clamped to bounds.
+        surface.fill_rect(Rect::new(-5.0, -5.0, 100.0, 100.0), Color::rgb(1, 2, 3));
+        assert_eq!(surface.pixel(0, 0), Color::rgb(1, 2, 3));
     }
 
     #[test]

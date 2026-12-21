@@ -9,7 +9,8 @@ exists and is tested; "planned" means the milestone is in
 | Capability | Status | Where |
 | --- | --- | --- |
 | Window management / native integration | winit backend implemented | `rustui-backend-winit` (M1) |
-| Rendering and drawing | Contracts + scene recorder + CPU software rasterizer with clip and layer stacks | `rustui-render`, `rustui-render-software` (M2) |
+| Rendering and drawing | Contracts + scene recorder + CPU software rasterizer with clip and layer stacks and partial repaint | `rustui-render`, `rustui-render-software` (M2) |
+| Damage tracking | `DamageRegion`, per-dispatch damage from widgets, caret blink, `SoftwareRenderer::render_damaged` | `rustui-render`, `rustui-widgets`, `rustui-render-software` (M2) |
 | Text shaping and fonts | Font discovery, shaping, fallback, Unicode line breaking, font metrics | `rustui-text` (M2) |
 | Flexible layout | Constraints model, Column/Row/Stack/Panel | `rustui-widgets`; flex/grid/split planned (M4) |
 | Widget and component system | Retained tree, object-safe `Widget` trait | `rustui-widgets` |

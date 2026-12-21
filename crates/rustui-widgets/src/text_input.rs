@@ -34,6 +34,7 @@ pub struct TextInput {
     anchor: usize,
     preedit: Option<Preedit>,
     focused: bool,
+    caret_visible: bool,
     caret_rect: Rect,
     padding: Edges,
     placeholder: String,
@@ -56,6 +57,7 @@ impl TextInput {
             anchor: 0,
             preedit: None,
             focused: false,
+            caret_visible: true,
             caret_rect: Rect::ZERO,
             padding: Edges::new(6.0, 8.0, 6.0, 8.0),
             placeholder: String::new(),
@@ -398,6 +400,8 @@ impl TextInputClient for TextInput {
 
     fn focus_changed(&mut self, focused: bool) {
         self.focused = focused;
+        // A freshly focused field shows its caret immediately.
+        self.caret_visible = true;
         if !focused {
             self.preedit = None;
         }
@@ -502,7 +506,7 @@ impl Widget for TextInput {
             false,
         );
 
-        if self.focused {
+        if self.focused && self.caret_visible {
             ctx.painter.fill_rect(self.caret_rect, ctx.theme.text);
         }
 
@@ -520,6 +524,8 @@ impl Widget for TextInput {
         _children: &mut [WidgetNode],
         event: &Event,
     ) -> EventResult {
+        // Any interaction restarts the blink cycle.
+        self.caret_visible = true;
         match event {
             Event::Keyboard(key) if key.is_pressed() => {
                 if key.modifiers.control()
@@ -584,6 +590,14 @@ impl Widget for TextInput {
 
     fn focus_changed(&mut self, focused: bool) {
         TextInputClient::focus_changed(self, focused);
+    }
+
+    fn blink_caret(&mut self) -> Option<Rect> {
+        if !self.focused {
+            return None;
+        }
+        self.caret_visible = !self.caret_visible;
+        Some(self.caret_rect)
     }
 
     fn accessibility(&self, node: &mut AccessNode) {

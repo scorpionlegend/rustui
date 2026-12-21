@@ -49,6 +49,9 @@ pub struct SoftwareRenderer {
     clips: Vec<Rect>,
     layers: Vec<LayerSurface>,
     resources: Option<Box<dyn ResourceProvider>>,
+    /// Physical rectangle currently being repainted, when rendering partial
+    /// damage.
+    damage: Option<Rect>,
 }
 
 struct LayerSurface {
@@ -73,6 +76,7 @@ impl SoftwareRenderer {
             clips: Vec::new(),
             layers: Vec::new(),
             resources: None,
+            damage: None,
         }
     }
 
@@ -128,7 +132,17 @@ impl SoftwareRenderer {
         for rect in &self.clips {
             clip = clip.intersect(*rect)?;
         }
+        if let Some(damage) = self.damage {
+            clip = clip.intersect(damage)?;
+        }
         if clip.is_empty() { None } else { Some(clip) }
+    }
+
+    /// Whether a physical pixel lies in the damage rectangle, if any.
+    fn in_damage(&self, x: u32, y: u32) -> bool {
+        self.damage.is_none_or(|damage| {
+            damage.contains(Point::new(x as f32 + 0.5, y as f32 + 0.5))
+        })
     }
 
     fn physical(&self, rect: Rect) -> Rect {
@@ -327,7 +341,7 @@ impl SoftwareRenderer {
                     data.rgba[index + 2],
                     data.rgba[index + 3],
                 );
-                if color.a > 0 {
+                if color.a > 0 && self.in_damage(x as u32, y as u32) {
                     pixels.push((x, y, color));
                 }
             }
@@ -396,7 +410,7 @@ impl SoftwareRenderer {
                     continue;
                 }
                 let color = layer.surface.pixel(sx, sy);
-                if color.a > 0 {
+                if color.a > 0 && self.in_damage(x, y) {
                     pixels.push((x, y, color));
                 }
             }
@@ -434,29 +448,110 @@ impl SoftwareRenderer {
     }
 }
 
-impl Renderer for SoftwareRenderer {
-    type Error = Infallible;
+impl SoftwareRenderer {
+    /// Renders `scene`, repainting only `damage`.
+    ///
+    /// Pixels outside the damaged region keep their previous content, so a
+    /// backend can present only the changed area (for example a blinking
+    /// caret). When the target size changed the whole frame is repainted,
+    /// because the old content no longer exists.
+    ///
+    /// ```
+    /// use rustui_core::color::Color;
+    /// use rustui_core::geometry::{Rect, Size};
+    /// use rustui_render::damage::DamageRegion;
+    /// use rustui_render::painter::Painter;
+    /// use rustui_render::renderer::{RenderTarget, Renderer};
+    /// use rustui_render::scene::Scene;
+    /// use rustui_render_software::SoftwareRenderer;
+    ///
+    /// let target = RenderTarget::new(Size::new(8.0, 8.0), 1.0);
+    /// let mut renderer = SoftwareRenderer::new();
+    /// let mut full = Scene::new();
+    /// full.fill_rect(Rect::new(0.0, 0.0, 8.0, 8.0), Color::WHITE);
+    /// renderer.render(&full, &target).unwrap();
+    ///
+    /// let mut partial = Scene::new();
+    /// partial.fill_rect(Rect::new(0.0, 0.0, 8.0, 8.0), Color::BLACK);
+    /// let mut damage = DamageRegion::new();
+    /// damage.add(Rect::new(2.0, 2.0, 2.0, 2.0));
+    /// renderer.render_damaged(&partial, &target, &damage).unwrap();
+    ///
+    /// assert_eq!(renderer.surface().pixel(0, 0), Color::WHITE, "outside is untouched");
+    /// assert_eq!(renderer.surface().pixel(3, 3), Color::BLACK, "inside is repainted");
+    /// ```
+    pub fn render_damaged(
+        &mut self,
+        scene: &Scene,
+        target: &RenderTarget,
+        damage: &rustui_render::damage::DamageRegion,
+    ) -> Result<(), Infallible> {
+        let resized = self.prepare(target);
+        if resized {
+            return self.render(scene, target);
+        }
+        if damage.is_empty() {
+            return Ok(());
+        }
+        let bounds = Rect::new(
+            0.0,
+            0.0,
+            self.surface.width() as f32,
+            self.surface.height() as f32,
+        );
+        let rects: Vec<Rect> = damage
+            .rects()
+            .iter()
+            .filter_map(|rect| self.physical(*rect).intersect(bounds))
+            .collect();
+        for rect in &rects {
+            self.surface.fill_rect(*rect, Color::TRANSPARENT);
+        }
+        for rect in rects {
+            self.damage = Some(rect);
+            self.run(scene);
+        }
+        self.damage = None;
+        Ok(())
+    }
 
-    fn render(&mut self, scene: &Scene, target: &RenderTarget) -> Result<(), Self::Error> {
+    /// Sizes the surface for `target`; returns whether it was resized.
+    fn prepare(&mut self, target: &RenderTarget) -> bool {
         self.scale = if target.scale_factor > 0.0 {
             target.scale_factor
         } else {
             1.0
         };
-        self.clips.clear();
-        self.layers.clear();
         let (width, height) = target.physical_size();
         if self.surface.width() == width && self.surface.height() == height {
-            self.surface.clear(Color::TRANSPARENT);
+            false
         } else {
             self.surface.resize(width, height, Color::TRANSPARENT);
+            true
         }
+    }
+
+    /// Replays a scene from a clean clip and layer stack.
+    fn run(&mut self, scene: &Scene) {
+        self.clips.clear();
+        self.layers.clear();
         for command in scene.commands() {
             self.apply(command);
         }
         while !self.layers.is_empty() {
             self.pop_layer();
         }
+    }
+}
+
+impl Renderer for SoftwareRenderer {
+    type Error = Infallible;
+
+    fn render(&mut self, scene: &Scene, target: &RenderTarget) -> Result<(), Self::Error> {
+        self.prepare(target);
+        self.surface.clear(Color::TRANSPARENT);
+        self.damage = None;
+        self.run(scene);
         Ok(())
     }
 }
@@ -644,6 +739,71 @@ mod tests {
             .render(&scene, &RenderTarget::new(Size::new(4.0, 4.0), 1.0))
             .expect("infallible");
         assert_eq!(renderer.surface().pixel(2, 2), Color::rgb(255, 0, 0));
+    }
+
+    #[test]
+    fn damaged_render_keeps_untouched_pixels() {
+        use rustui_render::damage::DamageRegion;
+
+        let target = RenderTarget::new(Size::new(6.0, 6.0), 1.0);
+        let mut renderer = SoftwareRenderer::new();
+        let mut full = Scene::new();
+        full.fill_rect(Rect::new(0.0, 0.0, 6.0, 6.0), Color::WHITE);
+        renderer.render(&full, &target).expect("infallible");
+
+        let mut update = Scene::new();
+        update.fill_rect(Rect::new(0.0, 0.0, 6.0, 6.0), Color::BLACK);
+        let mut damage = DamageRegion::new();
+        damage.add(Rect::new(1.0, 1.0, 2.0, 2.0));
+        damage.add(Rect::new(4.0, 4.0, 2.0, 2.0));
+        renderer
+            .render_damaged(&update, &target, &damage)
+            .expect("infallible");
+
+        assert_eq!(renderer.surface().pixel(0, 0), Color::WHITE);
+        assert_eq!(renderer.surface().pixel(3, 3), Color::WHITE);
+        assert_eq!(renderer.surface().pixel(2, 2), Color::BLACK);
+        assert_eq!(renderer.surface().pixel(5, 5), Color::BLACK);
+    }
+
+    #[test]
+    fn damaged_render_respects_layers_and_clips() {
+        use rustui_render::damage::DamageRegion;
+
+        let target = RenderTarget::new(Size::new(4.0, 4.0), 1.0);
+        let mut renderer = SoftwareRenderer::new();
+        let mut update = Scene::new();
+        update.push_clip(Rect::new(0.0, 0.0, 2.0, 4.0));
+        update.push_layer(Layer::new(LayerId::from_raw(0)).with_opacity(0.5));
+        update.fill_rect(Rect::new(0.0, 0.0, 4.0, 4.0), Color::WHITE);
+        update.pop_layer();
+        update.pop_clip();
+        let mut damage = DamageRegion::new();
+        damage.add(Rect::new(0.0, 0.0, 4.0, 4.0));
+        renderer
+            .render_damaged(&update, &target, &damage)
+            .expect("infallible");
+        let inside = renderer.surface().pixel(1, 1);
+        assert!((127..=128).contains(&inside.a), "got {inside:?}");
+        assert_eq!(renderer.surface().pixel(3, 1).a, 0, "clip still applies");
+    }
+
+    #[test]
+    fn empty_damage_is_a_no_op() {
+        use rustui_render::damage::DamageRegion;
+
+        let target = RenderTarget::new(Size::new(2.0, 2.0), 1.0);
+        let mut renderer = SoftwareRenderer::new();
+        let mut white = Scene::new();
+        white.fill_rect(Rect::new(0.0, 0.0, 2.0, 2.0), Color::WHITE);
+        renderer.render(&white, &target).expect("infallible");
+
+        let mut black = Scene::new();
+        black.fill_rect(Rect::new(0.0, 0.0, 2.0, 2.0), Color::BLACK);
+        renderer
+            .render_damaged(&black, &target, &DamageRegion::new())
+            .expect("infallible");
+        assert_eq!(renderer.surface().pixel(0, 0), Color::WHITE);
     }
 
     #[test]
