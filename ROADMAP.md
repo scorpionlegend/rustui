@@ -44,7 +44,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | Milestone | Focus | Status | Depends on |
 | --- | --- | --- | --- |
 | M0 | Foundation and architecture | 🟩 Finished | - |
-| M1 | Native window and input backend | 🟥 Planned | M0 |
+| M1 | Native window and input backend | 🟩 Finished | M0 |
 | M2 | Rendering and production text | 🟥 Planned | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | 🟥 Planned | M1, minimum of M2 |
 | M4 | Layout and widget breadth | 🟥 Planned | M0, M2; can overlap M3 |
