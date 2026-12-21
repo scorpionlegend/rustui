@@ -88,7 +88,9 @@ Depends on: M0.
 | Cursor icons and window close behavior | 🟩 Finished |
 | First accessibility adapter (AccessKit) | 🟩 Finished |
 | Example that opens a window and hosts the existing `TextInput` | 🟩 Finished |
-| Exit criterion: typing, selection, clipboard shortcuts and IME composition work in a real window on Windows, including a CJK IME | 🟥 Planned |
+| Exit criterion: typing, selection and clipboard shortcuts work in a real window on Windows | 🟩 Finished |
+| Exit criterion: IME composition works in a real window on Windows | 🟥 Planned |
+| Exit criterion: CJK IME composition is validated (requires an installed CJK IME) | 🟥 Planned |
 | Exit criterion: the IME candidate window follows the caret | 🟥 Planned |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | 🟥 Planned |
 | Exit criterion: no `winit` type appears in RustUI's public widget or core API | 🟩 Finished |
