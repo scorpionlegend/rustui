@@ -157,21 +157,22 @@ impl WinitWindow {
         }
     }
 
-    /// Whether a native TSF text store owns IME input for this window.
-    pub(crate) fn has_tsf(&self) -> bool {
+    /// Whether the TSF composition sink is active.
+    ///
+    /// When it is not, the IME drives composition through legacy messages that
+    /// winit already translates into [`winit::event::Ime`] events, so those
+    /// events must not be suppressed.
+    pub(crate) fn tsf_composition_active(&self) -> bool {
         #[cfg(target_os = "windows")]
         {
-            self.tsf.is_some()
+            self.tsf
+                .as_ref()
+                .is_some_and(TsfWindow::has_composition_sink)
         }
         #[cfg(not(target_os = "windows"))]
         {
             false
         }
-    }
-
-    /// Returns the TSF window if TSF is active for this window.
-    pub(crate) fn tsf(&self) -> Option<&TsfWindow> {
-        self.tsf.as_ref()
     }
 
     /// Re-focuses the TSF document after the native window gains focus.

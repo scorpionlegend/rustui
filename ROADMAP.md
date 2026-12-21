@@ -89,8 +89,8 @@ Depends on: M0.
 | First accessibility adapter (AccessKit) | 🟩 Finished |
 | Example that opens a window and hosts the existing `TextInput` | 🟩 Finished |
 | Exit criterion: typing, selection and clipboard shortcuts work in a real window on Windows | 🟩 Finished |
-| Exit criterion: IME composition works in a real window on Windows (TSF fallback) | 🟩 Finished |
-| Exit criterion: CJK IME composition is validated (requires an installed CJK IME) | 🟥 Planned |
+| Exit criterion: IME plumbing works in a real window on Windows (context, caret, surrounding text, focus) | 🟩 Finished |
+| Exit criterion: IME composition works in a real window on Windows | 🟥 Planned (event routing covered by synthetic tests; real-IME composition needs an enabled CJK IME) |
 | Exit criterion: the IME candidate window follows the caret | 🟥 Planned |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | 🟥 Planned |
 | Exit criterion: no `winit` type appears in RustUI's public widget or core API | 🟩 Finished |

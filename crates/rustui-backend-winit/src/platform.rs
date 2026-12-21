@@ -161,12 +161,6 @@ impl WinitApp<'_> {
                 } else {
                     println!("backend: no IME context");
                 }
-                // Check for IME changes via TSF text store polling (fallback when composition sink is unavailable)
-                if let Some(winit_window) = self.windows.get(&window) {
-                    if let Some(tsf) = winit_window.tsf() {
-                        tsf.check_ime_changes();
-                    }
-                }
             }
             Err(error) => {
                 eprintln!("RustUI redraw failed: {error}");
@@ -299,12 +293,15 @@ impl ApplicationHandler<UserEvent> for WinitApp<'_> {
                 }
             }
             WindowEvent::Ime(ime) => {
+                // The TSF text store only owns IME input when its composition
+                // sink is active. Otherwise the IME drives legacy messages
+                // that winit already delivers here.
                 if self
                     .windows
                     .get(&rustui_id)
-                    .is_some_and(WinitWindow::has_tsf)
+                    .is_some_and(WinitWindow::tsf_composition_active)
                 {
-                    println!("winit IME ignored because TSF is active: {ime:?}");
+                    println!("winit IME ignored because the TSF composition sink is active: {ime:?}");
                 } else {
                     let event = Event::Ime(convert::ime(ime));
                     self.dispatch(event_loop, rustui_id, event);

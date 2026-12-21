@@ -49,9 +49,8 @@ pub(crate) struct ImeShared {
     hwnd: HWND,
     events: VecDeque<ImeEvent>,
     sink: Option<ITextStoreACPSink>,
-    last_text: Vec<u16>,
-    last_text_len: usize,
-    last_selection: Range<usize>,
+    /// Range of the active composition, while the IME is composing.
+    composition: Option<Range<usize>>,
 }
 
 impl ImeShared {
@@ -68,9 +67,7 @@ impl ImeShared {
             hwnd,
             events: VecDeque::new(),
             sink: None,
-            last_text: Vec::new(),
-            last_text_len: 0,
-            last_selection: 0..0,
+            composition: None,
         }
     }
 
@@ -208,11 +205,10 @@ impl TsfThread {
                 println!("TSF: Push failed: {error}");
                 return None;
             }
-            match self.thread_manager.AssociateFocus(hwnd, &document_manager) {
-                Ok(previous) => println!("TSF: AssociateFocus ok, previous={previous:?}"),
-                Err(error) => println!("TSF: AssociateFocus failed: {error}"),
-            }
 
+            // Advise the owner composition sink before the IME attaches to the
+            // context. Once the IME is active it occupies the context's advisor
+            // slots and AdviseSink fails with TF_E_ADVISELIMIT.
             let source: ITfSource = match context.cast() {
                 Ok(source) => source,
                 Err(error) => {
@@ -227,8 +223,7 @@ impl TsfThread {
                     return None;
                 }
             };
-
-                        let advised_sink = match source
+            let advised_sink = match source
                 .AdviseSink(&ITfContextOwnerCompositionSink::IID, &composition_sink)
             {
                 Ok(cookie) => {
@@ -241,6 +236,10 @@ impl TsfThread {
                 }
             };
 
+            match self.thread_manager.AssociateFocus(hwnd, &document_manager) {
+                Ok(previous) => println!("TSF: AssociateFocus ok, previous={previous:?}"),
+                Err(error) => println!("TSF: AssociateFocus failed: {error}"),
+            }
             self.activate_japanese_profile();
 
             Some(TsfWindow {
@@ -337,26 +336,9 @@ impl TsfWindow {
             .unwrap_or_default()
     }
 
-    /// Checks the shared text for IME changes (fallback when composition sink is unavailable).
-    pub(crate) fn check_ime_changes(&self) {
-        let mut shared = self.shared.lock().expect("TSF text store poisoned");
-        let text = shared.text.clone();
-        let selection = shared.selection.clone();
-        let text_len = text.len();
-
-        // If text changed since last check, generate a commit event
-        if text != shared.last_text {
-            if !shared.text.is_empty() {
-                let new_text = String::from_utf16_lossy(&text);
-                if new_text.len() > shared.last_text_len {
-                    shared.push_event(ImeEvent::Commit(new_text.clone()));
-                }
-            }
-            shared.last_text = text;
-            shared.last_text_len = text_len;
-        }
-
-        shared.last_selection = selection;
+    /// Whether the owner composition sink was advised to the context.
+    pub(crate) fn has_composition_sink(&self) -> bool {
+        self._composition_sink.is_some()
     }
 }
 
@@ -538,10 +520,13 @@ impl ITextStoreACP_Impl for TsfTextStore_Impl {
         let end = (acpend.max(0) as usize).min(length).max(start);
         shared.text.splice(start..end, new_text.iter().copied());
         let new_end = start + new_text.len();
-        println!(
-            "TSF SetText flags={dwflags} {start}..{end} -> {new_end} text={:?}",
-            String::from_utf16_lossy(&new_text)
-        );
+        let written = String::from_utf16_lossy(&new_text);
+        println!("TSF SetText flags={dwflags} {start}..{end} -> {new_end} text={written:?}");
+        // The IME writes marked text through SetText. Forward it as a preedit
+        // so the application can display the composition in place.
+        if !written.is_empty() {
+            shared.push_event(ImeEvent::preedit(written));
+        }
         Ok(TS_TEXTCHANGE {
             acpStart: start as i32,
             acpOldEnd: end as i32,
@@ -610,7 +595,11 @@ impl ITextStoreACP_Impl for TsfTextStore_Impl {
         let new_end = start + text.len();
         shared.selection = new_end..new_end;
         let committed = String::from_utf16_lossy(&text);
-        shared.push_event(ImeEvent::Commit(committed.clone()));
+        // During an active composition the final text is committed by
+        // OnEndComposition; emitting it here as well would insert it twice.
+        if shared.composition.is_none() {
+            shared.push_event(ImeEvent::Commit(committed.clone()));
+        }
         println!("TSF InsertTextAtSelection: {start}..{end} -> {new_end} text={committed:?}");
         unsafe {
             if !pacpstart.is_null() {
@@ -765,7 +754,9 @@ impl ITfContextOwnerCompositionSink_Impl for TsfTextStore_Impl {
         };
         if let Some((range, text)) = self.composition_text(view) {
             println!("TSF composition start {range:?} {text:?}");
-            self.shared().push_event(ImeEvent::preedit(text));
+            let mut shared = self.shared();
+            shared.composition = Some(range);
+            shared.push_event(ImeEvent::preedit(text));
         }
         Ok(BOOL(1))
     }
@@ -780,7 +771,9 @@ impl ITfContextOwnerCompositionSink_Impl for TsfTextStore_Impl {
         };
         if let Some((range, text)) = self.composition_text(view) {
             println!("TSF composition update {range:?} {text:?}");
-            self.shared().push_event(ImeEvent::preedit(text));
+            let mut shared = self.shared();
+            shared.composition = Some(range);
+            shared.push_event(ImeEvent::preedit(text));
         }
         Ok(())
     }
@@ -791,7 +784,13 @@ impl ITfContextOwnerCompositionSink_Impl for TsfTextStore_Impl {
         };
         if let Some((range, text)) = self.composition_text(view) {
             println!("TSF composition end {range:?} {text:?}");
-            self.shared().push_event(ImeEvent::Commit(text));
+            let mut shared = self.shared();
+            shared.composition = None;
+            if text.is_empty() {
+                shared.push_event(ImeEvent::Cancel);
+            } else {
+                shared.push_event(ImeEvent::Commit(text));
+            }
         }
         Ok(())
     }

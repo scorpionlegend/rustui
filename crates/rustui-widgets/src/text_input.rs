@@ -683,6 +683,59 @@ mod tests {
     }
 
     #[test]
+    fn ime_preedit_update_replaces_previous_preedit() {
+        let mut input = TextInput::new();
+        input.ime_event(ImeEvent::preedit("か"));
+        assert_eq!(input.display_text(), "か");
+        input.ime_event(ImeEvent::preedit("かな"));
+        // The second preedit replaces the first; it is not appended.
+        assert_eq!(input.display_text(), "かな");
+        input.ime_event(ImeEvent::Commit("仮名".into()));
+        assert_eq!(input.text(), "仮名");
+        assert_eq!(input.preedit, None);
+    }
+
+    #[test]
+    fn ime_cancel_discards_preedit() {
+        let mut input = TextInput::with_text("ab");
+        input.ime_event(ImeEvent::preedit("かな"));
+        assert_eq!(input.display_text(), "abかな");
+        input.ime_event(ImeEvent::Cancel);
+        assert_eq!(input.text(), "ab");
+        assert_eq!(input.preedit, None);
+        assert_eq!(input.display_text(), "ab");
+    }
+
+    #[test]
+    fn ime_commit_without_preedit_inserts() {
+        let mut input = TextInput::with_text("ab");
+        input.ime_event(ImeEvent::Commit("日本".into()));
+        assert_eq!(input.text(), "ab日本");
+    }
+
+    #[test]
+    fn ime_commit_after_focus_loss_inserts_once() {
+        let mut input = TextInput::new();
+        TextInputClient::focus_changed(&mut input, true);
+        input.ime_event(ImeEvent::preedit("にほ"));
+        TextInputClient::focus_changed(&mut input, false);
+        // Focus loss discards the composition.
+        assert_eq!(input.preedit, None);
+        // A late commit is still applied exactly once.
+        input.ime_event(ImeEvent::Commit("日本".into()));
+        assert_eq!(input.text(), "日本");
+    }
+
+    #[test]
+    fn ime_disabled_discards_preedit() {
+        let mut input = TextInput::new();
+        input.ime_event(ImeEvent::preedit("x"));
+        input.ime_event(ImeEvent::Disabled);
+        assert_eq!(input.preedit, None);
+        assert_eq!(input.text(), "");
+    }
+
+    #[test]
     fn shift_selection_replaces_on_typing() {
         let mut input = TextInput::with_text("abc");
         let mut event = key(NamedKey::ArrowLeft);
