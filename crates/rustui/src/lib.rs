@@ -25,6 +25,13 @@ pub use rustui_platform as platform;
 pub use rustui_render as render;
 pub use rustui_widgets as widgets;
 
+/// CPU software rasterizer, enabled by the `software` feature.
+#[cfg(feature = "software")]
+pub use rustui_render_software as render_software;
+/// Production text shaping with system fonts, enabled by the `text` feature.
+#[cfg(feature = "text")]
+pub use rustui_text as text;
+
 pub mod ui;
 
 pub use ui::Ui;

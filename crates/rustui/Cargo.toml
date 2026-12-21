@@ -10,8 +10,17 @@ authors.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = []
+# CPU software rasterizer.
+software = ["dep:rustui-render-software"]
+# Production text shaping with system fonts.
+text = ["dep:rustui-text"]
+
 [dependencies]
 rustui-core.workspace = true
 rustui-platform.workspace = true
 rustui-render.workspace = true
 rustui-widgets.workspace = true
+rustui-render-software = { workspace = true, optional = true }
+rustui-text = { workspace = true, optional = true }

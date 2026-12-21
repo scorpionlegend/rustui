@@ -113,10 +113,22 @@ pub struct TextMetrics {
 /// Shaped text plus its metrics.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShapedText {
-    /// Positioned glyphs.
+    /// Positioned glyphs from the primary font.
     pub run: GlyphRun,
+    /// Additional runs from fallback fonts, in visual order after `run`.
+    ///
+    /// A line that mixes scripts can need several fonts; each run carries its
+    /// own [`FontId`] and glyphs positioned in the same coordinate space.
+    pub extra_runs: Vec<GlyphRun>,
     /// Measured extent.
     pub metrics: TextMetrics,
+}
+
+impl ShapedText {
+    /// Every run in visual order: the primary run, then fallback runs.
+    pub fn runs(&self) -> impl Iterator<Item = &GlyphRun> {
+        std::iter::once(&self.run).chain(self.extra_runs.iter())
+    }
 }
 
 /// Measures and shapes text for RustUI's built-in widgets.
@@ -265,6 +277,7 @@ impl TextSystem for SimpleTextSystem {
                 color: style.color,
                 glyphs,
             },
+            extra_runs: Vec::new(),
             metrics,
         }
     }

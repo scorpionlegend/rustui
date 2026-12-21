@@ -103,8 +103,8 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Item | Status |
 | --- | --- |
 | `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | 🟩 Finished |
-| Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | 🟥 Planned |
-| Font registry integration: register faces once, stable `FontId`s, face index support for collections | 🟥 Planned |
+| Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | 🟩 Finished (`rustui-text`) |
+| Font registry integration: register faces once, stable `FontId`s, face index support for collections | 🟩 Finished (`rustui-text` registers lazily into `FontRegistry`) |
 | Image decoding and `ImageId` registration; media placeholders | 🟥 Planned |
 | Layer and clip support in the renderer | 🟥 Planned |
 | Golden-image and command-level tests | 🟥 Planned |

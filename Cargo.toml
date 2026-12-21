@@ -7,6 +7,7 @@ members = [
     "crates/rustui-platform",
     "crates/rustui-render",
     "crates/rustui-render-software",
+    "crates/rustui-text",
     "crates/rustui-widgets",
 ]
 
@@ -22,6 +23,7 @@ rustui = { path = "crates/rustui", version = "0.1.0" }
 rustui-core = { path = "crates/rustui-core", version = "0.1.0" }
 rustui-render = { path = "crates/rustui-render", version = "0.1.0" }
 rustui-render-software = { path = "crates/rustui-render-software", version = "0.1.0" }
+rustui-text = { path = "crates/rustui-text", version = "0.1.0" }
 rustui-platform = { path = "crates/rustui-platform", version = "0.1.0" }
 rustui-widgets = { path = "crates/rustui-widgets", version = "0.1.0" }
 

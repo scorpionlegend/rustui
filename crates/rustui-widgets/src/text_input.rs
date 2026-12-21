@@ -240,7 +240,9 @@ fn draw_run(
     }
     let shaped = ctx.text.shape(text, style, None);
     let width = shaped.metrics.size.width;
-    ctx.painter.draw_text(origin, &shaped.run);
+    for run in shaped.runs() {
+        ctx.painter.draw_text(origin, run);
+    }
     if underline {
         ctx.painter.fill_rect(
             Rect::new(origin.x, origin.y + style.size * 1.05, width, 1.0),

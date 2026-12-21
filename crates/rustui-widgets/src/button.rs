@@ -97,7 +97,9 @@ impl Widget for Button {
             rect.x + (rect.width - text_size.width) / 2.0,
             rect.y + (rect.height - text_size.height) / 2.0,
         );
-        ctx.painter.draw_text(origin, &shaped.run);
+        for run in shaped.runs() {
+            ctx.painter.draw_text(origin, run);
+        }
     }
 
     fn event(

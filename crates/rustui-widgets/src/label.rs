@@ -78,8 +78,10 @@ impl Widget for Label {
             None
         };
         let shaped = ctx.text.shape(&self.text, &style, max_width);
-        ctx.painter
-            .draw_text(Point::new(ctx.rect.x, ctx.rect.y), &shaped.run);
+        let origin = Point::new(ctx.rect.x, ctx.rect.y);
+        for run in shaped.runs() {
+            ctx.painter.draw_text(origin, run);
+        }
     }
 
     fn accessibility(&self, node: &mut rustui_core::accessibility::AccessNode) {
