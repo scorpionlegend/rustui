@@ -45,7 +45,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | --- | --- | --- | --- |
 | M0 | Foundation and architecture | 🟩 Finished | - |
 | M1 | Native window and input backend | 🟩 Finished | M0 |
-| M2 | Rendering and production text | 🟥 Planned | M1 for windows; mostly headless-capable |
+| M2 | Rendering and production text | 🟩 Finished | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | 🟥 Planned | M1, minimum of M2 |
 | M4 | Layout and widget breadth | 🟥 Planned | M0, M2; can overlap M3 |
 | M5 | XML/HTML-inspired `.rui` frontend | 🟥 Planned | M4 |
@@ -111,7 +111,7 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Basic damage tracking so caret blink does not repaint the whole window | 🟩 Finished (`DamageRegion`, per-dispatch damage, caret blink, partial `render_damaged`) |
 | Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟩 Finished (`scene_scale` integration test with 1x/2x goldens and scale-invariance checks) |
 | Exit criterion: software backend can rasterize rectangles, paths, clips and glyph runs (unit-tested at 1.0-2.0x scale) | 🟩 Finished |
-| Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | 🟥 Planned |
+| Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | 🟩 Finished (`FontRegistry` bytes rasterized as real outlines by glyph ID) |
 | Exit criterion: software output is deterministic enough for golden tests | 🟩 Finished (golden files for shapes, clips, layers, text, images and scaled output) |
 
 ## M3 - OpenWrite vertical slice

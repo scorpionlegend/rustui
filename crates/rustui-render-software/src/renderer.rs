@@ -29,11 +29,13 @@
 //! assert!((126..=129).contains(&renderer.surface().pixel(6, 6).a));
 //! ```
 
+use std::collections::HashMap;
 use std::convert::Infallible;
+use std::sync::Arc;
 
 use rustui_core::color::Color;
 use rustui_core::geometry::{Point, Rect};
-use rustui_render::command::{GlyphRun, ImageFit, ImageId, Path};
+use rustui_render::command::{FontId, GlyphRun, ImageFit, ImageId, Path};
 use rustui_render::painter::Layer;
 use rustui_render::renderer::{RenderTarget, Renderer, ResourceProvider};
 use rustui_render::scene::{PaintCommand, Scene};
@@ -49,6 +51,8 @@ pub struct SoftwareRenderer {
     clips: Vec<Rect>,
     layers: Vec<LayerSurface>,
     resources: Option<Box<dyn ResourceProvider>>,
+    /// Font bytes resolved from `resources`, cached by ID.
+    fonts: HashMap<FontId, (Arc<[u8]>, u32)>,
     /// Physical rectangle currently being repainted, when rendering partial
     /// damage.
     damage: Option<Rect>,
@@ -76,6 +80,7 @@ impl SoftwareRenderer {
             clips: Vec::new(),
             layers: Vec::new(),
             resources: None,
+            fonts: HashMap::new(),
             damage: None,
         }
     }
@@ -266,6 +271,56 @@ impl SoftwareRenderer {
         if run.color.a == 0 || run.glyphs.is_empty() {
             return;
         }
+        if let Some((data, index)) = self.font_resource(run.font) {
+            self.draw_outline_text(origin, run, &data, index);
+        } else {
+            // Without font bytes the built-in bitmap font stands in, so
+            // headless tests still show text.
+            self.draw_bitmap_text(origin, run);
+        }
+    }
+
+    /// Font bytes registered for `id`, from the resources or the cache.
+    fn font_resource(&mut self, id: FontId) -> Option<(Arc<[u8]>, u32)> {
+        if let Some(entry) = self.fonts.get(&id) {
+            return Some(entry.clone());
+        }
+        let (bytes, index) = {
+            let resources = self.resources.as_ref()?;
+            let bytes = Arc::<[u8]>::from(resources.font(id)?);
+            (bytes, resources.font_index(id))
+        };
+        self.fonts.insert(id, (bytes.clone(), index));
+        Some((bytes, index))
+    }
+
+    /// Draws glyph IDs as real outlines from registered font bytes.
+    fn draw_outline_text(&mut self, origin: Point, run: &GlyphRun, data: &[u8], index: u32) {
+        let Ok(face) = ttf_parser::Face::parse(data, index) else {
+            self.draw_bitmap_text(origin, run);
+            return;
+        };
+        let upem = f32::from(face.units_per_em()).max(1.0);
+        let glyph_scale = run.size / upem * self.scale;
+        for glyph in &run.glyphs {
+            let mut outline = ScaledOutline {
+                path: Path::new(),
+                origin_x: (origin.x + glyph.x) * self.scale,
+                origin_y: (origin.y + glyph.y) * self.scale,
+                scale: glyph_scale,
+            };
+            if face
+                .outline_glyph(ttf_parser::GlyphId(glyph.glyph_id as u16), &mut outline)
+                .is_none()
+            {
+                continue;
+            }
+            let polygons = flatten(&outline.path);
+            self.fill_polygons(&polygons, run.color);
+        }
+    }
+
+    fn draw_bitmap_text(&mut self, origin: Point, run: &GlyphRun) {
         let cell = run.size / HEIGHT as f32;
         if cell <= 0.0 {
             return;
@@ -588,6 +643,54 @@ fn fit_transform(fit: ImageFit, destination: Rect, width: f32, height: f32) -> (
     }
 }
 
+/// Collects a glyph outline into a [`Path`], mapping font units to physical
+/// pixels and flipping the y axis for screen coordinates.
+struct ScaledOutline {
+    path: Path,
+    origin_x: f32,
+    origin_y: f32,
+    scale: f32,
+}
+
+impl ScaledOutline {
+    fn map(&self, x: f32, y: f32) -> Point {
+        Point::new(self.origin_x + x * self.scale, self.origin_y - y * self.scale)
+    }
+
+    fn take(&mut self) -> Path {
+        std::mem::take(&mut self.path)
+    }
+}
+
+impl ttf_parser::OutlineBuilder for ScaledOutline {
+    fn move_to(&mut self, x: f32, y: f32) {
+        let point = self.map(x, y);
+        self.path = self.take().move_to(point);
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        let point = self.map(x, y);
+        self.path = self.take().line_to(point);
+    }
+
+    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
+        let ctrl = self.map(x1, y1);
+        let to = self.map(x, y);
+        self.path = self.take().quad_to(ctrl, to);
+    }
+
+    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
+        let c1 = self.map(x1, y1);
+        let c2 = self.map(x2, y2);
+        let to = self.map(x, y);
+        self.path = self.take().cubic_to(c1, c2, to);
+    }
+
+    fn close(&mut self) {
+        self.path = self.take().close();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -705,6 +808,91 @@ mod tests {
             .flat_map(|y| (0..20).map(move |x| (x, y)))
             .any(|(x, y)| renderer.surface().pixel(x, y).a > 0);
         assert!(painted, "the glyph should paint pixels");
+    }
+
+    fn system_font_bytes() -> Option<(Vec<u8>, u32)> {
+        use rustui_text::FontDatabase;
+        let database = FontDatabase::discover();
+        let face = database.faces().first()?;
+        let data = std::fs::read(face.path()).ok()?;
+        Some((data, face.index()))
+    }
+
+    fn painted_pixels(surface: &Surface) -> (usize, std::collections::BTreeSet<u8>) {
+        let mut count = 0;
+        let mut alphas = std::collections::BTreeSet::new();
+        for pixel in surface.pixels() {
+            if pixel[3] > 0 {
+                count += 1;
+                alphas.insert(pixel[3]);
+            }
+        }
+        (count, alphas)
+    }
+
+    #[test]
+    fn draws_glyph_ids_from_registered_fonts() {
+        use rustui_render::command::Glyph;
+        use rustui_render::renderer::FontRegistry;
+
+        let Some((data, index)) = system_font_bytes() else {
+            return;
+        };
+        let face = ttf_parser::Face::parse(&data, index).expect("parse font");
+        let glyph_id = face.glyph_index('A').expect("glyph for A").0 as u32;
+
+        let mut registry = FontRegistry::new();
+        let font = registry.register(data, index);
+        let run = GlyphRun {
+            font,
+            size: 48.0,
+            color: Color::WHITE,
+            glyphs: vec![Glyph {
+                glyph_id,
+                cluster: 0,
+                x: 0.0,
+                y: 48.0,
+                advance: 30.0,
+            }],
+        };
+        let mut scene = Scene::new();
+        scene.draw_text(Point::new(8.0, 8.0), &run);
+
+        let mut renderer = SoftwareRenderer::new().with_resources(Box::new(registry));
+        renderer
+            .render(&scene, &RenderTarget::new(Size::new(64.0, 64.0), 1.0))
+            .expect("infallible");
+        let (count, alphas) = painted_pixels(renderer.surface());
+        assert!(count > 50, "the outline paints, got {count}");
+        assert!(alphas.len() > 2, "anti-aliased edges, got {alphas:?}");
+    }
+
+    #[test]
+    fn external_text_engine_output_draws_by_glyph_id() {
+        use rustui_render::text::{TextStyle, TextSystem};
+        use rustui_text::ProductionTextSystem;
+
+        let mut text = ProductionTextSystem::new();
+        if text.face_count() == 0 {
+            return;
+        }
+        let shaped = text.shape("Hi", &TextStyle::new(32.0), None);
+        if shaped.run.glyphs.is_empty() {
+            return;
+        }
+        let registry = text.registry().clone();
+        assert!(!registry.is_empty());
+
+        let mut scene = Scene::new();
+        for run in shaped.runs() {
+            scene.draw_text(Point::new(4.0, 40.0), run);
+        }
+        let mut renderer = SoftwareRenderer::new().with_resources(Box::new(registry));
+        renderer
+            .render(&scene, &RenderTarget::new(Size::new(80.0, 56.0), 1.0))
+            .expect("infallible");
+        let (count, _) = painted_pixels(renderer.surface());
+        assert!(count > 50, "shaped glyph IDs paint, got {count}");
     }
 
     #[test]

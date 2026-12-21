@@ -1835,7 +1835,9 @@ version = "0.1.0"
 dependencies = [
  "rustui-core",
  "rustui-render",
+ "rustui-text",
  "rustui-widgets",
+ "ttf-parser",
 ]
 
 [[package]]

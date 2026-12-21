@@ -13,6 +13,8 @@ workspace = true
 [dependencies]
 rustui-core.workspace = true
 rustui-render.workspace = true
+ttf-parser = { version = "0.25", features = ["std"] }
 
 [dev-dependencies]
+rustui-text.workspace = true
 rustui-widgets.workspace = true
