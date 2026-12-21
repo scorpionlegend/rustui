@@ -109,7 +109,7 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Layer and clip support in the renderer | 🟩 Finished (`SoftwareRenderer` clip and layer stacks, opacity and affine layer transforms) |
 | Golden-image and command-level tests | 🟩 Finished (text-encoded goldens in `rustui-render-software`; widget command-sequence tests in `rustui-widgets`) |
 | Basic damage tracking so caret blink does not repaint the whole window | 🟩 Finished (`DamageRegion`, per-dispatch damage, caret blink, partial `render_damaged`) |
-| Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟥 Planned |
+| Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟩 Finished (`scene_scale` integration test with 1x/2x goldens and scale-invariance checks) |
 | Exit criterion: software backend can rasterize rectangles, paths, clips and glyph runs (unit-tested at 1.0-2.0x scale) | 🟩 Finished |
 | Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | 🟥 Planned |
 | Exit criterion: software output is deterministic enough for golden tests | 🟩 Finished (golden files for shapes, clips, layers, text, images and scaled output) |

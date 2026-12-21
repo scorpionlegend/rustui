@@ -13,3 +13,6 @@ workspace = true
 [dependencies]
 rustui-core.workspace = true
 rustui-render.workspace = true
+
+[dev-dependencies]
+rustui-widgets.workspace = true
