@@ -1277,6 +1277,7 @@ dependencies = [
  "rustui-core",
  "rustui-platform",
  "rustui-render",
+ "windows-sys 0.61.2",
  "winit",
 ]
 

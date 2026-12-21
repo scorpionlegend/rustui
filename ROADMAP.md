@@ -47,7 +47,7 @@ Depends on: M0.
 | Event loop, window lifecycle, logical/physical sizing and DPI changes | 🟩 Finished |
 | Pointer, wheel, keyboard and text events | 🟩 Finished |
 | IME enable/disable, preedit and commit mapping; cursor-area updates | 🟩 Finished |
-| Surrounding-text updates on Windows | 🟥 Planned |
+| Surrounding-text updates on Windows | 🟩 Finished |
 | Clipboard through `arboard` or an equivalent backend | 🟩 Finished |
 | Cursor icons and window close behavior | 🟩 Finished |
 | First accessibility adapter (likely AccessKit) | 🟥 Planned |

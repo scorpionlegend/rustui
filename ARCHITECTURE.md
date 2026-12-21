@@ -346,8 +346,10 @@ must never force a rich-text engine through the built-in text pipeline.
 `rustui-backend-winit` implements this contract with winit 0.30 and arboard.
 It owns the event loop, converts winit input into RustUI events, routes IME
 preedit/commit/disable events, pushes IME cursor areas after redraw, and keeps
-window state in the backend. winit 0.30 has no surrounding-text setter, so the
-backend retains that value for a future native extension.
+window state in the backend. On Windows it subclasses the window procedure to
+answer `WM_IME_REQUEST` surrounding-text and character-position queries; on
+other platforms winit 0.30 has no surrounding-text setter, so the value is
+retained for a future native extension.
 
 A native Windows backend can be added later if IME, accessibility or window
 features need closer control. No application code depends on `winit` types;

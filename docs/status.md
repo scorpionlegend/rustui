@@ -15,7 +15,7 @@ exists and is tested; "planned" means the milestone is in
 | Event handling and propagation | Capture / target / bubble, result flags | `rustui-widgets::tree` |
 | Focus management | Single focus, Tab cycling, focus callbacks | `rustui-widgets::tree` |
 | Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets`, winit backend |
-| Native IME integration | Preedit/commit/disabled mapping and cursor-area updates in the winit backend | Surrounding-text push is stored but not sent (winit 0.30 has no setter); real IME validation pending |
+| Native IME integration | Preedit/commit/disabled mapping, cursor-area updates and `WM_IME_REQUEST` surrounding text in the winit backend | Real IME validation and candidate-window tests pending |
 | Clipboard | Trait, event-context service and arboard backend | `rustui-core`, `rustui-backend-winit` |
 | Drag and drop | Event/payload types; file hover/drop mapped in winit | Generic payload routing planned (M4) |
 | Accessibility | Neutral `AccessNode` tree + adapter contract | winit backend uses a no-op adapter; AccessKit planned (M1/M4) |

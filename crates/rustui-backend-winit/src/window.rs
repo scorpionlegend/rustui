@@ -24,6 +24,8 @@ pub struct WinitWindow {
     window: Window,
     proxy: EventLoopProxy<UserEvent>,
     ime_surrounding: Option<(String, Range<usize>)>,
+    #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+    native_ime: isize,
 }
 
 impl WinitWindow {
@@ -53,12 +55,18 @@ impl WinitWindow {
             .create_window(attributes)
             .map_err(|error| PlatformError::Backend(error.to_string()))?;
 
-        Ok(Self {
+        let mut native = Self {
             id: WindowId::next(),
             window,
             proxy,
             ime_surrounding: None,
-        })
+            native_ime: 0,
+        };
+        #[cfg(target_os = "windows")]
+        {
+            native.native_ime = crate::windows_ime::install(&native.window).unwrap_or(0);
+        }
+        Ok(native)
     }
 
     /// The underlying winit window ID.
@@ -68,9 +76,9 @@ impl WinitWindow {
 
     /// The surrounding text last reported to the IME.
     ///
-    /// winit 0.30 does not expose a surrounding-text setter, so the backend
-    /// retains it for a future native extension while still implementing the
-    /// platform contract.
+    /// On Windows the value is also supplied to the IME through
+    /// `WM_IME_REQUEST`. Other platforms retain it for future extensions
+    /// because winit 0.30 does not expose a surrounding-text setter there.
     #[must_use]
     pub fn ime_surrounding_text(&self) -> Option<(&str, Range<usize>)> {
         self.ime_surrounding
@@ -115,6 +123,10 @@ impl WindowBackend for WinitWindow {
         let y = (f64::from(area.y) * scale).max(0.0).round() as i32;
         let width = (f64::from(area.width) * scale).max(1.0).round() as u32;
         let height = (f64::from(area.height) * scale).max(1.0).round() as u32;
+        #[cfg(target_os = "windows")]
+        if self.native_ime != 0 {
+            crate::windows_ime::set_caret_area(self.native_ime, x, y, width as i32, height as i32);
+        }
         self.window.set_ime_cursor_area(
             PhysicalPosition::new(x, y),
             PhysicalSize::new(width, height),
@@ -122,6 +134,10 @@ impl WindowBackend for WinitWindow {
     }
 
     fn set_ime_surrounding_text(&mut self, text: Option<&str>, selection: Range<usize>) {
+        #[cfg(target_os = "windows")]
+        if self.native_ime != 0 {
+            crate::windows_ime::set_surrounding_text(self.native_ime, text, selection.clone());
+        }
         self.ime_surrounding = text.map(|text| (text.to_owned(), selection));
     }
 
@@ -131,6 +147,15 @@ impl WindowBackend for WinitWindow {
 
     fn close(&mut self) {
         let _ = self.proxy.send_event(UserEvent::Close(self.id));
+    }
+}
+
+impl Drop for WinitWindow {
+    fn drop(&mut self) {
+        #[cfg(target_os = "windows")]
+        if self.native_ime != 0 {
+            crate::windows_ime::uninstall(self.native_ime);
+        }
     }
 }
 
