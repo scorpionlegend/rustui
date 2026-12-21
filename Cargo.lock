@@ -1772,6 +1772,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustui-render-software"
+version = "0.1.0"
+dependencies = [
+ "rustui-core",
+ "rustui-render",
+]
+
+[[package]]
 name = "rustui-widgets"
 version = "0.1.0"
 dependencies = [

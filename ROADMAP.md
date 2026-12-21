@@ -102,7 +102,7 @@ Depends on: M1 for a window; most work can proceed headlessly.
 
 | Item | Status |
 | --- | --- |
-| `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | 🟥 Planned |
+| `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | 🟩 Finished |
 | Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | 🟥 Planned |
 | Font registry integration: register faces once, stable `FontId`s, face index support for collections | 🟥 Planned |
 | Image decoding and `ImageId` registration; media placeholders | 🟥 Planned |
@@ -110,6 +110,7 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Golden-image and command-level tests | 🟥 Planned |
 | Basic damage tracking so caret blink does not repaint the whole window | 🟥 Planned |
 | Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟥 Planned |
+| Exit criterion: software backend can rasterize rectangles, paths, clips and glyph runs (unit-tested at 1.0-2.0x scale) | 🟩 Finished |
 | Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | 🟥 Planned |
 | Exit criterion: software output is deterministic enough for golden tests | 🟥 Planned |
 
