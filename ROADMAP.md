@@ -3,6 +3,42 @@
 The roadmap is ordered by architectural risk, not by feature count. Each
 milestone is a vertical slice that leaves the workspace compiling and tested.
 
+## Foundational principle: Complete Rust Development and Feature Parity
+
+RustUI must support building complete applications entirely in Rust without
+requiring `.rui`, external markup, HTML, JavaScript or another UI language. The
+`.rui` declarative markup format is an optional convenience layer, not a
+requirement.
+
+| Requirement | Status |
+| --- | --- |
+| Every built-in widget available through `.rui` is also constructible and configurable through Rust APIs | 🟥 Planned |
+| Every layout capability is accessible through Rust | 🟥 Planned |
+| Every styling and theming capability is accessible through Rust | 🟥 Planned |
+| Every event, interaction and data-binding capability has a Rust equivalent | 🟥 Planned |
+| Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | 🟥 Planned |
+| Applications can combine `.rui` and `.rs` freely | 🟥 Planned |
+| No feature exists exclusively in `.rui` | 🟥 Planned |
+| Both approaches use the same RustUI Core and rendering architecture | 🟥 Planned |
+
+### Pure Rust requirement
+
+The framework implementation and public application-development APIs are
+written in Rust. Platform-specific functionality uses Rust bindings or Rust
+implementations that interact with native operating-system APIs.
+
+Core framework functionality must not require HTML, CSS, JavaScript or a web
+runtime. Embedded web content may be offered as an optional integration, but it
+must never be required to build a complete RustUI application.
+
+### Testing requirement
+
+Feature-parity testing is part of the roadmap. For representative UI features,
+developers must be able to construct equivalent interfaces through both `.rui`
+and `.rs`, and the resulting widget tree, layout, styling, event behavior and
+accessibility must be verified as equivalent. A `.rui` capability is not
+complete unless its Rust equivalent exists and is covered by a parity test.
+
 ## Milestone overview
 
 | Milestone | Focus | Status | Depends on |
@@ -12,7 +48,7 @@ milestone is a vertical slice that leaves the workspace compiling and tested.
 | M2 | Rendering and production text | 🟥 Planned | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | 🟥 Planned | M1, minimum of M2 |
 | M4 | Layout and widget breadth | 🟥 Planned | M0, M2; can overlap M3 |
-| M5 | Declarative `.rui` frontend | 🟥 Planned | M4 |
+| M5 | XML/HTML-inspired `.rui` frontend | 🟥 Planned | M4 |
 | M6 | SparkPC Mail migration readiness | 🟥 Planned | M3, M4, optional M5, M1/M2 |
 | M7 | Hardening and release | 🟥 Planned | M1-M6 |
 
@@ -121,25 +157,85 @@ Depends on: M0 and M2; can overlap with M3.
 | Exit criterion: light and dark themes switch without rebuilding the tree | 🟥 Planned |
 | Exit criterion: no mail-specific widget exists in RustUI | 🟥 Planned |
 
-## M5 - Declarative `.rui` frontend
+## M5 - XML/HTML-inspired `.rui` frontend
 
-Goal: an optional markup frontend with the same semantics as `.rs`.
+Goal: an optional declarative frontend with the same semantics as `.rs`.
 
 Depends on: M4 for a useful widget set.
 
+`.rui` uses an XML/HTML-inspired markup syntax with opening and closing tags,
+self-closing tags and attributes. The example below is a syntax reference, not
+a finalized grammar:
+
+```xml
+<window title="My Application" width="800" height="600">
+    <column spacing="12">
+        <label text="Welcome Back" size="28" />
+
+        <text-input placeholder="Username" />
+
+        <text-input
+            placeholder="Password"
+            password="true"
+        />
+
+        <button text="Login" />
+    </column>
+</window>
+```
+
+The earlier brace-based proposal is superseded by this direction; the existing
+`.rui` design notes will be revised during the design phase.
+
+### Milestone work
+
 | Item | Status |
 | --- | --- |
-| `rustui-rui` parser producing a span-preserving AST | 🟥 Planned |
-| Lowering from AST to the same `WidgetNode` tree | 🟥 Planned |
-| Component declarations and registration of Rust widget constructors | 🟥 Planned |
-| Typed properties, children, bindings and named event handlers | 🟥 Planned |
-| Build-time integration (proc macro and/or build script) plus a runtime parser for tooling and optional hot reload | 🟥 Planned |
-| Diagnostics with file/line/column spans | 🟥 Planned |
+| XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | 🟥 Planned |
+| Attribute value model: quoted strings, numbers and booleans | 🟥 Planned |
+| Element and attribute registry with kebab-case naming | 🟥 Planned |
+| Span-preserving AST parser with diagnostics | 🟥 Planned |
+| Lowering to the same `WidgetNode` tree | 🟥 Planned |
+| Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | 🟥 Planned |
+| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | 🟥 Planned |
+| Optional crate boundary so applications not using `.rui` do not depend on the parser | 🟥 Planned |
+| Rust API parity: every `.rui` capability has an equivalent Rust API | 🟥 Planned |
+| Feature-parity tests building representative interfaces through both `.rui` and `.rs` | 🟥 Planned |
 | Examples showing the same interface in `.rs` and `.rui` | 🟥 Planned |
+| Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | 🟥 Planned |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | 🟥 Planned |
+| Exit criterion: no feature exists exclusively in `.rui` | 🟥 Planned |
 | Exit criterion: applications that do not use `.rui` do not depend on the parser | 🟥 Planned |
 | Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | 🟥 Planned |
 | Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | 🟥 Planned |
+| Exit criterion: feature-parity tests pass for representative UI features | 🟥 Planned |
+
+### Language design before implementation
+
+| Design task | Status |
+| --- | --- |
+| Finalize the grammar: tag names, attribute syntax, quoting, escapes, comments, whitespace and multiline attributes | 🟥 Planned |
+| Define the value model and type conversion rules for strings, numbers, booleans and bindings | 🟥 Planned |
+| Define kebab-case naming and the element/attribute registry | 🟥 Planned |
+| Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | 🟥 Planned |
+| Decide how reusable `.rui` components declare parameters, children and slots | 🟥 Planned |
+| Decide how styling, themes and class-like references map to RustUI's style system | 🟥 Planned |
+| Decide how `.rui` and `.rs` compose in one application | 🟥 Planned |
+| Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | 🟥 Planned |
+| Define diagnostics, spans, recovery and error codes | 🟥 Planned |
+| Define the parity test corpus and equivalence criteria | 🟥 Planned |
+| Treat the reference example as illustrative until the grammar is frozen | 🟥 Planned |
+
+### Developer tooling (future)
+
+| Tooling | Status |
+| --- | --- |
+| VS Code syntax highlighting | 🟥 Planned |
+| Autocomplete for elements and attributes | 🟥 Planned |
+| Formatter | 🟥 Planned |
+| Diagnostics and error reporting | 🟥 Planned |
+| Component navigation | 🟥 Planned |
+| Live preview and reload | 🟥 Planned |
 
 ## M6 - SparkPC Mail migration readiness
 
@@ -186,6 +282,11 @@ These run through every milestone:
 
 - **Testing:** unit tests for contracts, golden paint tests, IME/input tests,
   integration tests with OpenWrite, and benchmarks.
+- **Feature parity:** every `.rui` capability must have a Rust equivalent, and
+  representative features get paired `.rui`/`.rs` tests that compare the
+  resulting tree, layout, styling and behavior.
+- **Pure Rust:** core functionality must never require HTML, CSS, JavaScript or
+  a web runtime; embedded web content remains an optional integration.
 - **Accessibility:** every new widget describes a role, label, state and actions.
 - **Documentation:** architecture decisions are recorded when made, not after.
 - **Performance:** measure the editor hot path, list virtualization, layout
@@ -212,6 +313,9 @@ These run through every milestone:
 
 - A rich-text document model or editing engine (OpenWrite's job).
 - Mail accounts, IMAP/SMTP, OAuth, storage or message parsing.
-- A browser engine or JavaScript runtime.
+- A browser engine or JavaScript runtime for core framework functionality.
+- Requiring `.rui`, HTML, CSS, JavaScript or a web runtime to build a complete
+  RustUI application.
+- A feature or widget that exists only in `.rui`.
 - A scripting language for `.rui`.
 - Forcing every application into one widget set or one visual style.
