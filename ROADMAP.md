@@ -107,12 +107,12 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Font registry integration: register faces once, stable `FontId`s, face index support for collections | 🟩 Finished (`rustui-text` registers lazily into `FontRegistry`) |
 | Image decoding and `ImageId` registration; media placeholders | 🟩 Finished (`rustui-image`: PNG/JPEG/GIF/WebP, `ImageRegistry`, placeholder painting and widgets) |
 | Layer and clip support in the renderer | 🟩 Finished (`SoftwareRenderer` clip and layer stacks, opacity and affine layer transforms) |
-| Golden-image and command-level tests | 🟥 Planned |
+| Golden-image and command-level tests | 🟩 Finished (text-encoded goldens in `rustui-render-software`; widget command-sequence tests in `rustui-widgets`) |
 | Basic damage tracking so caret blink does not repaint the whole window | 🟥 Planned |
 | Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟥 Planned |
 | Exit criterion: software backend can rasterize rectangles, paths, clips and glyph runs (unit-tested at 1.0-2.0x scale) | 🟩 Finished |
 | Exit criterion: fonts from an external engine can be registered and drawn by glyph ID | 🟥 Planned |
-| Exit criterion: software output is deterministic enough for golden tests | 🟥 Planned |
+| Exit criterion: software output is deterministic enough for golden tests | 🟩 Finished (golden files for shapes, clips, layers, text, images and scaled output) |
 
 ## M3 - OpenWrite vertical slice
 

@@ -12,6 +12,7 @@
 //! surface.clear(rustui_core::color::Color::TRANSPARENT);
 //! ```
 
+pub mod golden;
 pub mod glyphs;
 pub mod raster;
 pub mod renderer;
