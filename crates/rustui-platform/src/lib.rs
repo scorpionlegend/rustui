@@ -11,5 +11,5 @@ pub mod platform;
 pub mod window;
 
 pub use accessibility::AccessibilityAdapter;
-pub use platform::{Platform, PlatformHandler};
+pub use platform::{Platform, PlatformApp, PlatformCtx, WindowHost};
 pub use window::{CursorIcon, PlatformError, WindowBackend, WindowOptions};

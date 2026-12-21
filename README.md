@@ -25,22 +25,24 @@ This repository currently contains the architectural foundation:
   capture/target/bubble event routing, focus management, theming and foundational
   controls (`Column`, `Row`, `Stack`, `Panel`, `Label`, `Button`, `TextInput`).
 - A `rustui-platform` crate defining window, input, clipboard and accessibility
-  backend contracts.
+  backend contracts, plus a `rustui-backend-winit` desktop backend.
 - A `rustui` facade and a headless example.
 
-The native window backend, production text shaping, GPU/software renderers and the
-optional `.rui` declarative frontend are planned, not implemented. See
+The native window backend now opens real windows and routes input through
+winit. A production text shaper, real GPU/software renderers, AccessKit
+integration and the optional `.rui` declarative frontend are still planned. See
 [ROADMAP.md](ROADMAP.md).
 
 ## Workspace
 
 ```text
 crates/
-  rustui-core/      no-dependency vocabulary: geometry, input, IME, clipboard, a11y
-  rustui-render/    painters, scenes, glyph runs, text contracts, font registry
-  rustui-widgets/   widget tree, layout, focus, event routing, built-in widgets
-  rustui-platform/  window and platform backend contracts
-  rustui/           facade, Ui convenience wrapper and examples
+  rustui-core/          no-dependency vocabulary: geometry, input, IME, clipboard, a11y
+  rustui-render/        painters, scenes, glyph runs, text contracts, font registry
+  rustui-widgets/       widget tree, layout, focus, event routing, built-in widgets
+  rustui-platform/      window and platform backend contracts
+  rustui-backend-winit/ winit windowing, input, clipboard and IME backend
+  rustui/               facade, Ui convenience wrapper and examples
 ```
 
 Dependency direction is strictly downward:
@@ -50,6 +52,9 @@ rustui
 ├── rustui-widgets ── rustui-render ── rustui-core
 ├── rustui-platform ─ rustui-render
 └── rustui-render
+
+rustui-backend-winit ── rustui-platform ── rustui-core
+                      └─ rustui-render
 ```
 
 No crate depends on OpenWrite, Slint or an application-specific mail type.
@@ -58,11 +63,13 @@ No crate depends on OpenWrite, Slint or an application-specific mail type.
 
 ```sh
 cargo run -p rustui --example hello
+cargo run -p rustui-backend-winit --example winit_window
 cargo test --workspace
 ```
 
-The example builds a small programmatic interface, lays it out headlessly, paints it
-into a `Scene`, and prints the recorded commands.
+The first example builds a small programmatic interface, lays it out headlessly,
+paints it into a `Scene`, and prints the recorded commands. The second opens a
+native winit window hosting the same widget system.
 
 ## Documentation
 

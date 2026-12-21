@@ -94,12 +94,12 @@ Current workspace:
 | `rustui-core` | Vocabulary shared by every layer | none |
 | `rustui-render` | Drawing and text contracts, scene recording, font registry | `rustui-core` |
 | `rustui-widgets` | Retained tree, layout, focus, event routing, built-in controls | `rustui-core`, `rustui-render` |
-| `rustui-platform` | Native backend contracts | `rustui-core`, `rustui-render` |
+| `rustui-platform` | Native backend contracts and platform services | `rustui-core`, `rustui-render` |
+| `rustui-backend-winit` | winit event loop, windows, input, clipboard and IME backend | `rustui-core`, `rustui-platform`, `rustui-render`, `winit`, `arboard` |
 | `rustui` | Facade and convenience runtime | all of the above |
 
 Planned optional crates, none required by the core:
 
-- `rustui-backend-winit` - cross-platform windowing/input backend.
 - `rustui-render-software` - CPU rasterizer.
 - `rustui-render-wgpu` - GPU renderer.
 - `rustui-text` - production shaping and font handling for built-in widgets.
@@ -333,16 +333,25 @@ must never force a rich-text engine through the built-in text pipeline.
 
 `rustui-platform` defines:
 
-- `Platform`: owns the event loop, creates windows, provides clipboard and
-  accessibility adapters.
-- `PlatformHandler`: receives events and redraw requests from the backend.
+- `Platform`: owns the event loop and runs the application.
+- `PlatformApp`: receives lifecycle callbacks (`resumed`, `suspended`), input
+  events, redraw requests and optional IME context queries.
+- `PlatformCtx`: services available during a callback - clipboard,
+  accessibility adapter, and `WindowHost`.
+- `WindowHost`: creates windows and resolves `WindowId` to a
+  `WindowBackend`.
 - `WindowBackend`: logical size, scale factor, redraw, title, IME allowed /
   cursor area / surrounding text, cursor icon, close.
 
-Backends live in separate crates. The first planned backend is a `winit`
-adapter for Windows, macOS and Linux. A native Windows backend can be added
-later if IME, accessibility or window features need closer control. No
-application code depends on `winit` types.
+`rustui-backend-winit` implements this contract with winit 0.30 and arboard.
+It owns the event loop, converts winit input into RustUI events, routes IME
+preedit/commit/disable events, pushes IME cursor areas after redraw, and keeps
+window state in the backend. winit 0.30 has no surrounding-text setter, so the
+backend retains that value for a future native extension.
+
+A native Windows backend can be added later if IME, accessibility or window
+features need closer control. No application code depends on `winit` types;
+they are confined to the backend crate.
 
 Threading model:
 
@@ -361,7 +370,8 @@ tree. A platform `AccessibilityAdapter` publishes it to the native API and
 returns requested actions.
 
 The first desktop implementation will likely use AccessKit in the platform
-backend. RustUI Core only owns the neutral data model.
+backend. The winit backend currently provides a no-op adapter that accepts tree
+updates but publishes nothing. RustUI Core only owns the neutral data model.
 
 Accessibility actions must eventually route back as events to the target
 widget, the same way pointer and keyboard input does. That routing is not
@@ -470,6 +480,8 @@ architectural commitments, not claims.
 - `rustui-render` depends only on `rustui-core`.
 - `rustui-widgets` depends only on `rustui-core` and `rustui-render`.
 - `rustui-platform` depends only on `rustui-core` and `rustui-render`.
+- `rustui-backend-winit` may depend on `winit`, `arboard` and the platform
+  crates; native types stay inside it.
 - External crates are confined to backend, renderer, text, markup, webview and
   integration crates.
 - Prefer pure-Rust crates; platform bindings stay behind adapters.

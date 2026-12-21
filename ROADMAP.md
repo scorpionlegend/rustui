@@ -43,18 +43,19 @@ Depends on: M0.
 
 | Item | Status |
 | --- | --- |
-| `rustui-backend-winit` crate implementing `Platform` and `WindowBackend` | Planned |
-| Event loop, window lifecycle, logical/physical sizing and DPI changes | Planned |
-| Pointer, wheel, keyboard and text events | Planned |
-| IME enable/disable, preedit, commit and cancel; cursor-area and surrounding-text updates on Windows | Planned |
-| Clipboard through `arboard` or an equivalent backend | Planned |
-| Cursor icons and window close behavior | Planned |
+| `rustui-backend-winit` crate implementing `Platform` and `WindowBackend` | Finished |
+| Event loop, window lifecycle, logical/physical sizing and DPI changes | Finished |
+| Pointer, wheel, keyboard and text events | Finished |
+| IME enable/disable, preedit and commit mapping; cursor-area updates | Finished |
+| Surrounding-text updates on Windows | Planned |
+| Clipboard through `arboard` or an equivalent backend | Finished |
+| Cursor icons and window close behavior | Finished |
 | First accessibility adapter (likely AccessKit) | Planned |
-| Example that opens a window and hosts the existing `TextInput` | Planned |
+| Example that opens a window and hosts the existing `TextInput` | Finished |
 | Exit criterion: typing, selection, clipboard shortcuts and IME composition work in a real window on Windows, including a CJK IME | Planned |
 | Exit criterion: the IME candidate window follows the caret | Planned |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | Planned |
-| Exit criterion: no `winit` type appears in RustUI's public widget or core API | Planned |
+| Exit criterion: no `winit` type appears in RustUI's public widget or core API | Finished |
 
 ## M2 - Rendering and production text
 

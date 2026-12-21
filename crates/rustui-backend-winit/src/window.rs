@@ -1,0 +1,151 @@
+//! Native window implemented with winit.
+
+use std::ops::Range;
+
+use rustui_core::geometry::{Rect, Size};
+use rustui_core::id::WindowId;
+use rustui_platform::window::{CursorIcon, PlatformError, WindowBackend, WindowOptions};
+use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
+use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
+use winit::window::{
+    CursorIcon as WinitCursorIcon, Window, WindowAttributes, WindowId as WinitWindowId,
+};
+
+/// Internal wake-up events sent to the winit event loop.
+#[derive(Clone, Debug)]
+pub(crate) enum UserEvent {
+    /// Close the window with this RustUI ID.
+    Close(WindowId),
+}
+
+/// A window created by the winit backend.
+pub struct WinitWindow {
+    id: WindowId,
+    window: Window,
+    proxy: EventLoopProxy<UserEvent>,
+    ime_surrounding: Option<(String, Range<usize>)>,
+}
+
+impl WinitWindow {
+    pub(crate) fn create(
+        event_loop: &ActiveEventLoop,
+        options: WindowOptions,
+        proxy: EventLoopProxy<UserEvent>,
+    ) -> Result<Self, PlatformError> {
+        let mut attributes = WindowAttributes::default()
+            .with_title(options.title)
+            .with_inner_size(LogicalSize::new(
+                f64::from(options.size.width),
+                f64::from(options.size.height),
+            ))
+            .with_resizable(options.resizable)
+            .with_decorations(options.decorations)
+            .with_transparent(options.transparent);
+
+        if let Some(min_size) = options.min_size {
+            attributes = attributes.with_min_inner_size(LogicalSize::new(
+                f64::from(min_size.width),
+                f64::from(min_size.height),
+            ));
+        }
+
+        let window = event_loop
+            .create_window(attributes)
+            .map_err(|error| PlatformError::Backend(error.to_string()))?;
+
+        Ok(Self {
+            id: WindowId::next(),
+            window,
+            proxy,
+            ime_surrounding: None,
+        })
+    }
+
+    /// The underlying winit window ID.
+    pub(crate) fn winit_id(&self) -> WinitWindowId {
+        self.window.id()
+    }
+
+    /// The surrounding text last reported to the IME.
+    ///
+    /// winit 0.30 does not expose a surrounding-text setter, so the backend
+    /// retains it for a future native extension while still implementing the
+    /// platform contract.
+    #[must_use]
+    pub fn ime_surrounding_text(&self) -> Option<(&str, Range<usize>)> {
+        self.ime_surrounding
+            .as_ref()
+            .map(|(text, selection)| (text.as_str(), selection.clone()))
+    }
+}
+
+impl WindowBackend for WinitWindow {
+    fn id(&self) -> WindowId {
+        self.id
+    }
+
+    fn size(&self) -> Size {
+        let physical = self.window.inner_size();
+        let scale = self.window.scale_factor().max(f64::EPSILON) as f32;
+        Size::new(
+            physical.width as f32 / scale,
+            physical.height as f32 / scale,
+        )
+    }
+
+    fn scale_factor(&self) -> f32 {
+        self.window.scale_factor() as f32
+    }
+
+    fn request_redraw(&mut self) {
+        self.window.request_redraw();
+    }
+
+    fn set_title(&mut self, title: &str) {
+        self.window.set_title(title);
+    }
+
+    fn set_ime_allowed(&mut self, allowed: bool) {
+        self.window.set_ime_allowed(allowed);
+    }
+
+    fn set_ime_cursor_area(&mut self, area: Rect) {
+        let scale = self.window.scale_factor();
+        let x = (f64::from(area.x) * scale).max(0.0).round() as i32;
+        let y = (f64::from(area.y) * scale).max(0.0).round() as i32;
+        let width = (f64::from(area.width) * scale).max(1.0).round() as u32;
+        let height = (f64::from(area.height) * scale).max(1.0).round() as u32;
+        self.window.set_ime_cursor_area(
+            PhysicalPosition::new(x, y),
+            PhysicalSize::new(width, height),
+        );
+    }
+
+    fn set_ime_surrounding_text(&mut self, text: Option<&str>, selection: Range<usize>) {
+        self.ime_surrounding = text.map(|text| (text.to_owned(), selection));
+    }
+
+    fn set_cursor(&mut self, cursor: CursorIcon) {
+        self.window.set_cursor(cursor_icon(cursor));
+    }
+
+    fn close(&mut self) {
+        let _ = self.proxy.send_event(UserEvent::Close(self.id));
+    }
+}
+
+fn cursor_icon(cursor: CursorIcon) -> WinitCursorIcon {
+    match cursor {
+        CursorIcon::Default => WinitCursorIcon::Default,
+        CursorIcon::Text => WinitCursorIcon::Text,
+        CursorIcon::Pointer => WinitCursorIcon::Pointer,
+        CursorIcon::Grab => WinitCursorIcon::Grab,
+        CursorIcon::Grabbing => WinitCursorIcon::Grabbing,
+        CursorIcon::ResizeHorizontal => WinitCursorIcon::EwResize,
+        CursorIcon::ResizeVertical => WinitCursorIcon::NsResize,
+        CursorIcon::Crosshair => WinitCursorIcon::Crosshair,
+        CursorIcon::NotAllowed => WinitCursorIcon::NotAllowed,
+        CursorIcon::Wait => WinitCursorIcon::Wait,
+        _ => WinitCursorIcon::Default,
+    }
+}

@@ -1,6 +1,6 @@
 # Implementation Status
 
-Snapshot of the initial foundation. "Contract" means the public abstraction
+Snapshot of the current foundation. "Contract" means the public abstraction
 exists and is tested; "planned" means the milestone is in
 [ROADMAP.md](../ROADMAP.md).
 
@@ -8,22 +8,22 @@ exists and is tested; "planned" means the milestone is in
 
 | Capability | Status | Where |
 | --- | --- | --- |
-| Window management / native integration | Contract only | `rustui-platform`; backend planned (M1) |
+| Window management / native integration | winit backend implemented | `rustui-backend-winit` (M1) |
 | Rendering and drawing | Contracts + scene recorder + debug renderer | `rustui-render`; real rasterizer planned (M2) |
 | Flexible layout | Constraints model, Column/Row/Stack/Panel | `rustui-widgets`; flex/grid/split planned (M4) |
 | Widget and component system | Retained tree, object-safe `Widget` trait | `rustui-widgets` |
 | Event handling and propagation | Capture / target / bubble, result flags | `rustui-widgets::tree` |
 | Focus management | Single focus, Tab cycling, focus callbacks | `rustui-widgets::tree` |
-| Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets` |
-| Native IME integration | IME data model and client contract | Backend planned (M1) |
-| Clipboard | Trait and event-context service | Platform backend planned (M1) |
-| Drag and drop | Event/payload types | Routing and backend planned (M4) |
-| Accessibility | Neutral `AccessNode` tree + adapter contract | AccessKit adapter planned (M1/M4) |
+| Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets`, winit backend |
+| Native IME integration | Preedit/commit/disabled mapping and cursor-area updates in the winit backend | Surrounding-text push is stored but not sent (winit 0.30 has no setter); real IME validation pending |
+| Clipboard | Trait, event-context service and arboard backend | `rustui-core`, `rustui-backend-winit` |
+| Drag and drop | Event/payload types; file hover/drop mapped in winit | Generic payload routing planned (M4) |
+| Accessibility | Neutral `AccessNode` tree + adapter contract | winit backend uses a no-op adapter; AccessKit planned (M1/M4) |
 | Styling and theming | `Theme` tokens, per-widget overrides | Token style system planned (M4) |
 | Custom widgets | Same trait as built-ins | `rustui-widgets` |
 | Custom rendering | `Painter` trait, paths, glyph runs, layers | `rustui-render` |
 | Declarative `.rui` | Design only | [rui-format.md](rui-format.md) (M5) |
-| Programmatic `.rs` | Implemented | `rustui` example |
+| Programmatic `.rs` | Implemented | `rustui` and `rustui-backend-winit` examples |
 
 ## OpenWrite integration
 

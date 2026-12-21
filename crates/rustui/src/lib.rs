@@ -40,7 +40,7 @@ pub mod prelude {
         WheelEvent,
     };
     pub use rustui_core::geometry::{Constraints, Edges, Point, Rect, Size};
-    pub use rustui_core::id::WidgetId;
+    pub use rustui_core::id::{WidgetId, WindowId};
     pub use rustui_core::ime::{ImeContext, ImeEvent, SurroundingText, TextInputKind};
     pub use rustui_core::keyboard::{Key, KeyEvent, KeyState, Modifiers, NamedKey};
     pub use rustui_core::text_input::{InputResult, TextInputClient};
