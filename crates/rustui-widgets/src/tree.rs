@@ -395,6 +395,101 @@ mod tests {
     }
 
     #[test]
+    fn resize_and_scale_changes_keep_hit_testing_consistent() {
+        use crate::context::EventServices;
+        use rustui_render::scene::Scene;
+
+        let (mut tree, id) = tree_with_input();
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        let mut services = EventServices::new();
+
+        // Focus the text input and build an active selection.
+        let tab = KeyEvent::new(
+            Key::Named(NamedKey::Tab),
+            KeyState::Pressed,
+            Modifiers::NONE,
+        );
+        tree.dispatch(&Event::Keyboard(tab), &mut services);
+        assert_eq!(tree.focused(), Some(id));
+        tree.dispatch(&Event::Text("abcdef".into()), &mut services);
+        let shift_left = KeyEvent::new(
+            Key::Named(NamedKey::ArrowLeft),
+            KeyState::Pressed,
+            Modifiers::SHIFT,
+        );
+        tree.dispatch(&Event::Keyboard(shift_left.clone()), &mut services);
+        tree.dispatch(&Event::Keyboard(shift_left), &mut services);
+
+        // Logical layout and hit testing are identical at every scale factor.
+        let mut reference = None;
+        for scale in [1.0_f32, 1.25, 1.5, 2.0] {
+            tree.layout(&mut text, &theme, Size::new(200.0, 100.0), scale);
+            let rect = tree.root().children()[0].rect();
+            if let Some(reference) = reference {
+                assert_eq!(rect, reference, "layout is scale-independent at {scale}x");
+            }
+            reference = Some(rect);
+            assert_eq!(
+                tree.root().hit_test(rect.center()),
+                Some(id),
+                "hit testing resolves the field at {scale}x"
+            );
+        }
+
+        // Resize: dispatch the window event, relayout, and confirm the rects
+        // are not stale.
+        let before = tree.root().children()[0].rect();
+        tree.dispatch(&Event::Resized(Size::new(120.0, 60.0)), &mut services);
+        tree.layout(&mut text, &theme, Size::new(120.0, 60.0), 2.0);
+        let after = tree.root().children()[0].rect();
+        assert_ne!(before, after, "the resize relayout changed the field rect");
+        assert_eq!(tree.root().hit_test(after.center()), Some(id));
+        assert_eq!(
+            tree.root().hit_test(Point::new(150.0, 50.0)),
+            None,
+            "a point outside the shrunken viewport misses; stale geometry would hit"
+        );
+
+        // A scale-factor change is dispatched and relaid out the same way.
+        tree.dispatch(&Event::ScaleFactorChanged(1.25), &mut services);
+        tree.layout(&mut text, &theme, Size::new(120.0, 60.0), 1.25);
+        let after_scale = tree.root().children()[0].rect();
+        assert_eq!(after_scale, after, "scale changes keep logical rects");
+        assert_eq!(tree.root().hit_test(after_scale.center()), Some(id));
+
+        // With the input focused and a selection active, the IME context
+        // survives; the caret is reported inside the field and follows it.
+        let mut scene = Scene::default();
+        tree.paint(&mut scene, &mut text, &theme, 1.25);
+        let context = tree.ime_context().expect("focused client");
+        assert!(context.allowed);
+        let caret = context.cursor_area;
+        assert!(
+            caret.x >= after.x && caret.x <= after.right(),
+            "the caret is inside the field horizontally"
+        );
+        assert!(
+            caret.y >= after.y && caret.y <= after.bottom(),
+            "the caret is inside the field vertically"
+        );
+
+        let right = KeyEvent::new(
+            Key::Named(NamedKey::ArrowRight),
+            KeyState::Pressed,
+            Modifiers::NONE,
+        );
+        tree.dispatch(&Event::Keyboard(right), &mut services);
+        let mut scene = Scene::default();
+        tree.paint(&mut scene, &mut text, &theme, 1.25);
+        let moved = tree.ime_context().expect("focused client").cursor_area;
+        assert!(
+            moved.x >= caret.x,
+            "the caret follows the cursor after a scale change"
+        );
+    }
+
+    #[test]
     fn focus_cycles_only_through_focusable_widgets() {
         let (mut tree, id) = tree_with_input();
         assert!(tree.focus_next(false));
