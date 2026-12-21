@@ -28,10 +28,10 @@ This repository currently contains the architectural foundation:
   backend contracts, plus a `rustui-backend-winit` desktop backend.
 - A `rustui` facade and a headless example.
 
-The native window backend now opens real windows and routes input through
-winit. A production text shaper, real GPU/software renderers, AccessKit
-integration and the optional `.rui` declarative frontend are still planned. See
-[ROADMAP.md](ROADMAP.md).
+The native window backend now opens real windows, routes input through winit,
+and publishes accessibility trees through AccessKit. A production text shaper,
+real GPU/software renderers and the optional `.rui` declarative frontend are
+still planned. See [ROADMAP.md](ROADMAP.md).
 
 ## Workspace
 

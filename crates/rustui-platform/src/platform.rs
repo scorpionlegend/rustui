@@ -15,19 +15,22 @@ use rustui_render::scene::Scene;
 use crate::accessibility::AccessibilityAdapter;
 use crate::window::{PlatformError, WindowBackend, WindowOptions};
 
-/// Window creation and lookup exposed during a platform callback.
+/// Window creation, lookup and accessibility exposed during a platform
+/// callback.
 pub trait WindowHost {
     /// Creates a native window and returns its RustUI ID.
     fn create_window(&mut self, options: WindowOptions) -> Result<WindowId, PlatformError>;
 
     /// Looks up a window created earlier.
     fn window_mut(&mut self, id: WindowId) -> Option<&mut (dyn WindowBackend + 'static)>;
+
+    /// The accessibility adapter for a window.
+    fn accessibility(&mut self, id: WindowId) -> Option<&mut (dyn AccessibilityAdapter + 'static)>;
 }
 
 /// Services available to the application during a platform callback.
 pub struct PlatformCtx<'a> {
     clipboard: &'a mut (dyn Clipboard + 'static),
-    accessibility: &'a mut (dyn AccessibilityAdapter + 'static),
     windows: &'a mut dyn WindowHost,
 }
 
@@ -36,14 +39,9 @@ impl<'a> PlatformCtx<'a> {
     #[must_use]
     pub fn new(
         clipboard: &'a mut (dyn Clipboard + 'static),
-        accessibility: &'a mut (dyn AccessibilityAdapter + 'static),
         windows: &'a mut dyn WindowHost,
     ) -> Self {
-        Self {
-            clipboard,
-            accessibility,
-            windows,
-        }
+        Self { clipboard, windows }
     }
 
     /// Platform clipboard access.
@@ -51,9 +49,12 @@ impl<'a> PlatformCtx<'a> {
         &mut *self.clipboard
     }
 
-    /// Platform accessibility adapter.
-    pub fn accessibility(&mut self) -> &mut (dyn AccessibilityAdapter + 'static) {
-        &mut *self.accessibility
+    /// The accessibility adapter for a window.
+    pub fn accessibility(
+        &mut self,
+        window: WindowId,
+    ) -> Option<&mut (dyn AccessibilityAdapter + 'static)> {
+        self.windows.accessibility(window)
     }
 
     /// Creates a window.

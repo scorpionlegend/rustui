@@ -86,7 +86,7 @@ Depends on: M0.
 | Surrounding-text updates on Windows | 🟩 Finished |
 | Clipboard through `arboard` or an equivalent backend | 🟩 Finished |
 | Cursor icons and window close behavior | 🟩 Finished |
-| First accessibility adapter (likely AccessKit) | 🟥 Planned |
+| First accessibility adapter (AccessKit) | 🟩 Finished |
 | Example that opens a window and hosts the existing `TextInput` | 🟩 Finished |
 | Exit criterion: typing, selection, clipboard shortcuts and IME composition work in a real window on Windows, including a CJK IME | 🟥 Planned |
 | Exit criterion: the IME candidate window follows the caret | 🟥 Planned |

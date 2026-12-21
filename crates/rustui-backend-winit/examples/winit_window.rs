@@ -84,8 +84,8 @@ impl PlatformApp for Demo {
 
     fn redraw(
         &mut self,
-        _ctx: &mut PlatformCtx<'_>,
-        _window: WindowId,
+        ctx: &mut PlatformCtx<'_>,
+        window: WindowId,
     ) -> Result<Scene, PlatformError> {
         if self.needs_layout {
             self.ui.layout(&mut self.text, self.viewport);
@@ -94,6 +94,12 @@ impl PlatformApp for Demo {
 
         let mut scene = Scene::default();
         self.ui.paint(&mut scene, &mut self.text);
+
+        let accessible = self.ui.tree().accessibility_tree();
+        if let Some(accessibility) = ctx.accessibility(window) {
+            accessibility.update_tree(&accessible);
+        }
+
         Ok(scene)
     }
 

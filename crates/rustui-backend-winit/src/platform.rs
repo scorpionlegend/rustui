@@ -8,6 +8,7 @@ use rustui_core::event::{
 };
 use rustui_core::geometry::Point;
 use rustui_core::id::WindowId;
+use rustui_platform::accessibility::AccessibilityAdapter;
 use rustui_platform::platform::{Platform, PlatformApp, PlatformCtx, WindowHost};
 use rustui_platform::window::{PlatformError, WindowBackend};
 use winit::application::ApplicationHandler;
@@ -16,7 +17,6 @@ use winit::event_loop::{ActiveEventLoop, EventLoop, EventLoopProxy};
 use winit::keyboard::ModifiersState;
 use winit::window::WindowId as WinitWindowId;
 
-use crate::accessibility::NoopAccessibility;
 use crate::clipboard::WinitClipboard;
 use crate::convert;
 use crate::window::{UserEvent, WinitWindow};
@@ -43,7 +43,6 @@ impl Platform for WinitPlatform {
             app,
             windows: HashMap::new(),
             clipboard: WinitClipboard::new(),
-            accessibility: NoopAccessibility,
             modifiers: ModifiersState::default(),
             cursor_position: Point::ZERO,
             proxy,
@@ -58,7 +57,6 @@ struct WinitApp<'a> {
     app: &'a mut dyn PlatformApp,
     windows: HashMap<WindowId, WinitWindow>,
     clipboard: WinitClipboard,
-    accessibility: NoopAccessibility,
     modifiers: ModifiersState,
     cursor_position: Point,
     proxy: EventLoopProxy<UserEvent>,
@@ -85,7 +83,7 @@ impl WinitApp<'_> {
             windows: &mut self.windows,
             proxy: &self.proxy,
         };
-        let mut ctx = PlatformCtx::new(&mut self.clipboard, &mut self.accessibility, &mut host);
+        let mut ctx = PlatformCtx::new(&mut self.clipboard, &mut host);
         callback(self.app, &mut ctx);
     }
 
@@ -109,7 +107,7 @@ impl WinitApp<'_> {
                 windows: &mut self.windows,
                 proxy: &self.proxy,
             };
-            let mut ctx = PlatformCtx::new(&mut self.clipboard, &mut self.accessibility, &mut host);
+            let mut ctx = PlatformCtx::new(&mut self.clipboard, &mut host);
             self.app.redraw(&mut ctx, window)
         };
 
@@ -155,6 +153,13 @@ impl ApplicationHandler<UserEvent> for WinitApp<'_> {
                     event_loop.exit();
                 }
             }
+            UserEvent::Accessibility(event) => {
+                if let Some(id) = self.rustui_window_id(event.window_id)
+                    && let Some(window) = self.windows.get_mut(&id)
+                {
+                    window.handle_accesskit_event(event.window_event);
+                }
+            }
         }
     }
 
@@ -171,6 +176,10 @@ impl ApplicationHandler<UserEvent> for WinitApp<'_> {
             .windows
             .get(&rustui_id)
             .map_or(1.0, WindowBackend::scale_factor);
+
+        if let Some(window) = self.windows.get_mut(&rustui_id) {
+            window.process_accessibility_event(&event);
+        }
 
         match event {
             WindowEvent::CloseRequested | WindowEvent::Destroyed => {
@@ -298,5 +307,11 @@ impl WindowHost for WinitWindowHost<'_> {
         self.windows
             .get_mut(&id)
             .map(|window| window as &mut (dyn WindowBackend + 'static))
+    }
+
+    fn accessibility(&mut self, id: WindowId) -> Option<&mut (dyn AccessibilityAdapter + 'static)> {
+        self.windows
+            .get_mut(&id)
+            .map(|window| window.accessibility_mut())
     }
 }

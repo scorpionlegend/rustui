@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use rustui_core::geometry::{Rect, Size};
 use rustui_core::id::WindowId;
+use rustui_platform::accessibility::AccessibilityAdapter;
 use rustui_platform::window::{CursorIcon, PlatformError, WindowBackend, WindowOptions};
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
@@ -11,11 +12,21 @@ use winit::window::{
     CursorIcon as WinitCursorIcon, Window, WindowAttributes, WindowId as WinitWindowId,
 };
 
+use crate::accessibility::WinitAccessibility;
+
 /// Internal wake-up events sent to the winit event loop.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub(crate) enum UserEvent {
     /// Close the window with this RustUI ID.
     Close(WindowId),
+    /// An AccessKit event for a window.
+    Accessibility(accesskit_winit::Event),
+}
+
+impl From<accesskit_winit::Event> for UserEvent {
+    fn from(event: accesskit_winit::Event) -> Self {
+        Self::Accessibility(event)
+    }
 }
 
 /// A window created by the winit backend.
@@ -24,6 +35,7 @@ pub struct WinitWindow {
     window: Window,
     proxy: EventLoopProxy<UserEvent>,
     ime_surrounding: Option<(String, Range<usize>)>,
+    accessibility: WinitAccessibility,
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     native_ime: isize,
 }
@@ -42,7 +54,8 @@ impl WinitWindow {
             ))
             .with_resizable(options.resizable)
             .with_decorations(options.decorations)
-            .with_transparent(options.transparent);
+            .with_transparent(options.transparent)
+            .with_visible(false);
 
         if let Some(min_size) = options.min_size {
             attributes = attributes.with_min_inner_size(LogicalSize::new(
@@ -55,11 +68,21 @@ impl WinitWindow {
             .create_window(attributes)
             .map_err(|error| PlatformError::Backend(error.to_string()))?;
 
+        // AccessKit requires the adapter to exist before the window is shown.
+        let accessibility = WinitAccessibility::new(
+            event_loop,
+            &window,
+            proxy.clone(),
+            window.scale_factor() as f32,
+        );
+        window.set_visible(true);
+
         let mut native = Self {
             id: WindowId::next(),
             window,
             proxy,
             ime_surrounding: None,
+            accessibility,
             native_ime: 0,
         };
         #[cfg(target_os = "windows")]
@@ -72,6 +95,29 @@ impl WinitWindow {
     /// The underlying winit window ID.
     pub(crate) fn winit_id(&self) -> WinitWindowId {
         self.window.id()
+    }
+
+    /// Forwards a winit event to the window's accessibility adapter.
+    pub(crate) fn process_accessibility_event(&mut self, event: &winit::event::WindowEvent) {
+        self.accessibility.process_event(&self.window, event);
+    }
+
+    /// Handles an AccessKit event delivered through the event-loop proxy.
+    pub(crate) fn handle_accesskit_event(&mut self, event: accesskit_winit::WindowEvent) {
+        match event {
+            accesskit_winit::WindowEvent::InitialTreeRequested => self.window.request_redraw(),
+            accesskit_winit::WindowEvent::ActionRequested(request) => {
+                self.accessibility.push_action(request);
+            }
+            accesskit_winit::WindowEvent::AccessibilityDeactivated => {
+                self.accessibility.clear_actions();
+            }
+        }
+    }
+
+    /// The window's accessibility adapter.
+    pub(crate) fn accessibility_mut(&mut self) -> &mut (dyn AccessibilityAdapter + 'static) {
+        &mut self.accessibility
     }
 
     /// The surrounding text last reported to the IME.

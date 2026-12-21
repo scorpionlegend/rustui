@@ -18,7 +18,7 @@ exists and is tested; "planned" means the milestone is in
 | Native IME integration | Preedit/commit/disabled mapping, cursor-area updates and `WM_IME_REQUEST` surrounding text in the winit backend | Real IME validation and candidate-window tests pending |
 | Clipboard | Trait, event-context service and arboard backend | `rustui-core`, `rustui-backend-winit` |
 | Drag and drop | Event/payload types; file hover/drop mapped in winit | Generic payload routing planned (M4) |
-| Accessibility | Neutral `AccessNode` tree + adapter contract | winit backend uses a no-op adapter; AccessKit planned (M1/M4) |
+| Accessibility | Neutral `AccessNode` tree, adapter contract and AccessKit adapter in the winit backend | Action routing into widgets planned (M4) |
 | Styling and theming | `Theme` tokens, per-widget overrides | Token style system planned (M4) |
 | Custom widgets | Same trait as built-ins | `rustui-widgets` |
 | Custom rendering | `Painter` trait, paths, glyph runs, layers | `rustui-render` |

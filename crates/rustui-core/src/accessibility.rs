@@ -148,6 +148,14 @@ impl AccessNode {
         self.actions.push(action);
         self
     }
+
+    /// Marks the node with `id` as focused and clears the flag everywhere else.
+    pub fn mark_focused(&mut self, id: WidgetId) {
+        self.focused = self.id == id;
+        for child in &mut self.children {
+            child.mark_focused(id);
+        }
+    }
 }
 
 #[cfg(test)]

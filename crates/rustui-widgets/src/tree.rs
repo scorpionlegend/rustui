@@ -280,7 +280,11 @@ impl WidgetTree {
     /// Builds the accessibility tree.
     #[must_use]
     pub fn accessibility_tree(&self) -> AccessNode {
-        self.root.accessibility()
+        let mut tree = self.root.accessibility();
+        if let Some(focus) = self.focus {
+            tree.mark_focused(focus);
+        }
+        tree
     }
 }
 

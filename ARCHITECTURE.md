@@ -368,12 +368,14 @@ Threading model:
 
 Widgets describe themselves into `AccessNode`s (role, label, value, bounds,
 state, actions, children). `WidgetTree::accessibility_tree` builds the full
-tree. A platform `AccessibilityAdapter` publishes it to the native API and
-returns requested actions.
+tree and marks the focused widget. A platform `AccessibilityAdapter` publishes
+it to the native API and returns requested actions.
 
-The first desktop implementation will likely use AccessKit in the platform
-backend. The winit backend currently provides a no-op adapter that accepts tree
-updates but publishes nothing. RustUI Core only owns the neutral data model.
+The winit backend implements this with AccessKit (`accesskit` and
+`accesskit_winit`). Each window owns an AccessKit adapter; the RustUI tree is
+translated to AccessKit nodes with widget IDs preserved as node IDs, logical
+bounds are converted to physical pixels, and action requests are queued with
+their target widget ID. RustUI Core only owns the neutral data model.
 
 Accessibility actions must eventually route back as events to the target
 widget, the same way pointer and keyboard input does. That routing is not
