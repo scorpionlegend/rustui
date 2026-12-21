@@ -250,11 +250,11 @@ fn accumulate_span(row: &mut [f32], origin_x: i32, start: f32, end: f32, _sub: u
     }
     let first = start.floor() as usize;
     let last = (end.ceil() as usize).min(row.len());
-    for index in first..last {
+    for (index, cell) in row.iter_mut().enumerate().skip(first).take(last.saturating_sub(first)) {
         let left = (index as f32).max(start);
         let right = ((index + 1) as f32).min(end);
         if right > left {
-            row[index] += (right - left) * weight;
+            *cell += (right - left) * weight;
         }
     }
 }

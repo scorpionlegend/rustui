@@ -106,7 +106,7 @@ Depends on: M1 for a window; most work can proceed headlessly.
 | Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | 🟩 Finished (`rustui-text`) |
 | Font registry integration: register faces once, stable `FontId`s, face index support for collections | 🟩 Finished (`rustui-text` registers lazily into `FontRegistry`) |
 | Image decoding and `ImageId` registration; media placeholders | 🟩 Finished (`rustui-image`: PNG/JPEG/GIF/WebP, `ImageRegistry`, placeholder painting and widgets) |
-| Layer and clip support in the renderer | 🟥 Planned |
+| Layer and clip support in the renderer | 🟩 Finished (`SoftwareRenderer` clip and layer stacks, opacity and affine layer transforms) |
 | Golden-image and command-level tests | 🟥 Planned |
 | Basic damage tracking so caret blink does not repaint the whole window | 🟥 Planned |
 | Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | 🟥 Planned |
