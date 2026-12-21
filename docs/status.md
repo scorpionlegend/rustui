@@ -1,0 +1,65 @@
+# Implementation Status
+
+Snapshot of the initial foundation. "Contract" means the public abstraction
+exists and is tested; "planned" means the milestone is in
+[ROADMAP.md](../ROADMAP.md).
+
+## Framework capabilities
+
+| Capability | Status | Where |
+| --- | --- | --- |
+| Window management / native integration | Contract only | `rustui-platform`; backend planned (M1) |
+| Rendering and drawing | Contracts + scene recorder + debug renderer | `rustui-render`; real rasterizer planned (M2) |
+| Flexible layout | Constraints model, Column/Row/Stack/Panel | `rustui-widgets`; flex/grid/split planned (M4) |
+| Widget and component system | Retained tree, object-safe `Widget` trait | `rustui-widgets` |
+| Event handling and propagation | Capture / target / bubble, result flags | `rustui-widgets::tree` |
+| Focus management | Single focus, Tab cycling, focus callbacks | `rustui-widgets::tree` |
+| Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets` |
+| Native IME integration | IME data model and client contract | Backend planned (M1) |
+| Clipboard | Trait and event-context service | Platform backend planned (M1) |
+| Drag and drop | Event/payload types | Routing and backend planned (M4) |
+| Accessibility | Neutral `AccessNode` tree + adapter contract | AccessKit adapter planned (M1/M4) |
+| Styling and theming | `Theme` tokens, per-widget overrides | Token style system planned (M4) |
+| Custom widgets | Same trait as built-ins | `rustui-widgets` |
+| Custom rendering | `Painter` trait, paths, glyph runs, layers | `rustui-render` |
+| Declarative `.rui` | Design only | [rui-format.md](rui-format.md) (M5) |
+| Programmatic `.rs` | Implemented | `rustui` example |
+
+## OpenWrite integration
+
+| Requirement | Status |
+| --- | --- |
+| OpenWrite remains independent | Enforced: no RustUI crate depends on it |
+| Custom text-input clients | `TextInputClient` implemented and tested |
+| Native keyboard input | Event contract exists; backend planned |
+| IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` |
+| Preedit text / commit / cancel | Contract; built-in `TextInput` demonstrates it |
+| Caret geometry for candidate window | `ImeContext::cursor_area` |
+| Selection and surrounding text | `SurroundingText` with byte selection |
+| Custom rendering | `Painter` + `GlyphRun` + `FontRegistry` |
+| Text selection / cursor positioning | Owned by OpenWrite; adapter design |
+| Clipboard integration | `Clipboard` trait and `EventServices` |
+| Keyboard navigation / shortcuts | Event model; adapter mapping designed |
+| No forced built-in `TextInput` | Documented and enforced by the trait boundary |
+
+The adapter itself is planned in M3; see
+[openwrite-integration.md](openwrite-integration.md).
+
+## SparkPC Mail / IncrediMail Reborn
+
+| Need | Status |
+| --- | --- |
+| Multi-panel layouts | Basic containers now; application shell planned (M4) |
+| Resizable panels | Planned (M4) |
+| Toolbars and menus | Planned (M4) |
+| Message lists / navigation | Lists and virtualization planned (M4) |
+| Themes and skins | Basic theme now; skin tokens planned (M4) |
+| Custom drawing | Implemented contract |
+| Images / multimedia | Image command + resource contract; decoding planned (M2) |
+| Animation | Planned (M4) |
+| Embedded web content | Platform widget planned (M6) |
+| Flexible styling | Basic theme; token system planned (M4) |
+| OpenWrite composer without a new rich-text engine | Integration designed (M3) |
+
+SparkPC Mail currently uses Slint; migration is M6. No mail-specific code
+exists in RustUI.

@@ -1,0 +1,359 @@
+//! The retained widget tree: layout, painting, focus and event routing.
+
+use rustui_core::accessibility::AccessNode;
+use rustui_core::event::{DragDropEvent, Event, EventPhase};
+use rustui_core::geometry::{Constraints, Point, Rect, Size};
+use rustui_core::id::WidgetId;
+use rustui_core::ime::ImeContext;
+use rustui_core::keyboard::NamedKey;
+use rustui_render::painter::Painter;
+use rustui_render::text::TextSystem;
+
+use crate::context::{EventCtx, EventServices, LayoutCtx, MeasureCtx};
+use crate::node::WidgetNode;
+use crate::theme::Theme;
+
+/// What happened during an event dispatch.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DispatchOutcome {
+    /// Whether a widget consumed the event.
+    pub handled: bool,
+    /// Whether the UI needs repainting.
+    pub redraw: bool,
+    /// Whether the IME context should be pushed to the platform again.
+    pub ime_update: bool,
+    /// Whether keyboard focus moved.
+    pub focus_changed: bool,
+}
+
+/// A widget tree with focus state.
+pub struct WidgetTree {
+    root: WidgetNode,
+    focus: Option<WidgetId>,
+}
+
+impl WidgetTree {
+    /// Creates a tree around `root`.
+    #[must_use]
+    pub fn new(root: WidgetNode) -> Self {
+        Self { root, focus: None }
+    }
+
+    /// The root node.
+    #[must_use]
+    pub fn root(&self) -> &WidgetNode {
+        &self.root
+    }
+
+    /// The root node, mutably.
+    pub fn root_mut(&mut self) -> &mut WidgetNode {
+        &mut self.root
+    }
+
+    /// The currently focused widget.
+    #[must_use]
+    pub fn focused(&self) -> Option<WidgetId> {
+        self.focus
+    }
+
+    /// Measures and arranges the tree in a viewport.
+    pub fn layout(
+        &mut self,
+        text: &mut dyn TextSystem,
+        theme: &Theme,
+        viewport: Size,
+        scale_factor: f32,
+    ) {
+        let constraints = Constraints::tight(viewport);
+        {
+            let mut ctx = MeasureCtx { text, theme };
+            self.root.measure(&mut ctx, constraints);
+        }
+        let mut ctx = LayoutCtx {
+            text,
+            theme,
+            scale_factor,
+        };
+        self.root
+            .layout(&mut ctx, Rect::from_origin_size(Point::ZERO, viewport));
+    }
+
+    /// Paints the tree.
+    pub fn paint(
+        &mut self,
+        painter: &mut dyn Painter,
+        text: &mut dyn TextSystem,
+        theme: &Theme,
+        scale_factor: f32,
+    ) {
+        self.root.paint(painter, text, theme, scale_factor);
+    }
+
+    /// Routes an event through capture, target and bubble phases.
+    pub fn dispatch(&mut self, event: &Event, services: &mut EventServices<'_>) -> DispatchOutcome {
+        let target = self.event_target(event);
+        let path = target.and_then(|id| self.root.path_to(id));
+        let fallback_target = target.unwrap_or_else(|| self.root.id());
+
+        let mut ctx = EventCtx::new(
+            EventPhase::Target,
+            fallback_target,
+            services.clipboard.as_deref_mut(),
+        );
+        let mut handled = false;
+        let mut redraw = false;
+        let mut ime_update = false;
+
+        if let Some(path) = &path {
+            let len = path.len();
+
+            for depth in 0..len {
+                if ctx.is_stopped() {
+                    break;
+                }
+                ctx.phase = EventPhase::Capture;
+                if let Some(node) = self.root.node_at_mut(&path[..depth]) {
+                    let result = node.dispatch(&mut ctx, event);
+                    handled |= result.handled;
+                    redraw |= result.redraw;
+                    ime_update |= result.ime_update;
+                    if result.stop_propagation {
+                        ctx.stop_propagation();
+                    }
+                }
+            }
+
+            if !ctx.is_stopped() {
+                ctx.phase = EventPhase::Target;
+                if let Some(node) = self.root.node_at_mut(path) {
+                    let result = node.dispatch(&mut ctx, event);
+                    handled |= result.handled;
+                    redraw |= result.redraw;
+                    ime_update |= result.ime_update;
+                    if result.stop_propagation {
+                        ctx.stop_propagation();
+                    }
+                }
+            }
+
+            for depth in (0..len).rev() {
+                if ctx.is_stopped() {
+                    break;
+                }
+                ctx.phase = EventPhase::Bubble;
+                if let Some(node) = self.root.node_at_mut(&path[..depth]) {
+                    let result = node.dispatch(&mut ctx, event);
+                    handled |= result.handled;
+                    redraw |= result.redraw;
+                    ime_update |= result.ime_update;
+                    if result.stop_propagation {
+                        ctx.stop_propagation();
+                    }
+                }
+            }
+        } else {
+            ctx.phase = EventPhase::Target;
+            let result = self.root.dispatch(&mut ctx, event);
+            handled |= result.handled;
+            redraw |= result.redraw;
+            ime_update |= result.ime_update;
+        }
+
+        let focus_request = ctx.focus_request;
+        redraw |= ctx.redraw_requested;
+        ime_update |= ctx.ime_update_requested;
+
+        let mut focus_changed = false;
+        if let Some(id) = focus_request {
+            focus_changed = self.set_focus(Some(id));
+            if focus_changed {
+                redraw = true;
+                ime_update = true;
+            }
+        }
+
+        if !handled
+            && let Event::Keyboard(key) = event
+            && key.is_pressed()
+            && key.named() == Some(NamedKey::Tab)
+            && self.focus_next(key.modifiers.shift())
+        {
+            handled = true;
+            redraw = true;
+            ime_update = true;
+            focus_changed = true;
+        }
+
+        DispatchOutcome {
+            handled,
+            redraw: redraw || handled,
+            ime_update,
+            focus_changed,
+        }
+    }
+
+    fn event_target(&self, event: &Event) -> Option<WidgetId> {
+        match event {
+            Event::Pointer(pointer) => self.root.hit_test(pointer.position),
+            Event::Wheel(wheel) => self.root.hit_test(wheel.position),
+            Event::Keyboard(_) | Event::Ime(_) | Event::Text(_) => self.focus,
+            Event::Focus(_) => self.focus,
+            Event::DragDrop(
+                DragDropEvent::Enter { position, .. }
+                | DragDropEvent::Over { position }
+                | DragDropEvent::Drop { position, .. },
+            ) => self.root.hit_test(*position),
+            _ => None,
+        }
+    }
+
+    /// Focuses `id` if it is focusable.
+    ///
+    /// Returns whether focus changed.
+    pub fn set_focus(&mut self, id: Option<WidgetId>) -> bool {
+        if self.focus == id {
+            return false;
+        }
+        if let Some(id) = id {
+            let Some(path) = self.root.path_to(id) else {
+                return false;
+            };
+            let Some(node) = self.root.node_at_mut(&path) else {
+                return false;
+            };
+            if !node.widget().focusable() {
+                return false;
+            }
+        }
+
+        if let Some(old) = self.focus
+            && let Some(path) = self.root.path_to(old)
+            && let Some(node) = self.root.node_at_mut(&path)
+        {
+            node.focus_changed(false);
+        }
+
+        self.focus = id;
+
+        if let Some(new) = id
+            && let Some(path) = self.root.path_to(new)
+            && let Some(node) = self.root.node_at_mut(&path)
+        {
+            node.focus_changed(true);
+        }
+        true
+    }
+
+    /// Moves focus to the next (or previous) focusable widget.
+    ///
+    /// Returns whether focus changed.
+    pub fn focus_next(&mut self, reverse: bool) -> bool {
+        let mut ids = Vec::new();
+        self.root.collect_focusables(&mut ids);
+        if ids.is_empty() {
+            return false;
+        }
+        let current = self
+            .focus
+            .and_then(|id| ids.iter().position(|&candidate| candidate == id));
+        let next = match (current, reverse) {
+            (Some(index), false) => (index + 1) % ids.len(),
+            (Some(index), true) => (index + ids.len() - 1) % ids.len(),
+            (None, false) => 0,
+            (None, true) => ids.len() - 1,
+        };
+        self.set_focus(Some(ids[next]))
+    }
+
+    /// Clears focus.
+    pub fn clear_focus(&mut self) -> bool {
+        self.set_focus(None)
+    }
+
+    /// The IME context of the focused text client.
+    pub fn ime_context(&mut self) -> Option<ImeContext> {
+        let id = self.focus?;
+        let path = self.root.path_to(id)?;
+        self.root.node_at_mut(&path)?.ime_context()
+    }
+
+    /// Builds the accessibility tree.
+    #[must_use]
+    pub fn accessibility_tree(&self) -> AccessNode {
+        self.root.accessibility()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::containers::Column;
+    use crate::text_input::TextInput;
+    use rustui_core::event::{PointerButton, PointerEvent, PointerKind};
+    use rustui_core::ime::ImeEvent;
+    use rustui_core::keyboard::{Key, KeyEvent, KeyState, Modifiers, NamedKey};
+    use rustui_render::text::SimpleTextSystem;
+
+    fn tree_with_input() -> (WidgetTree, WidgetId) {
+        let input = WidgetNode::new(TextInput::new());
+        let id = input.id();
+        let root = WidgetNode::new(Column::new(0.0)).child(input);
+        let mut tree = WidgetTree::new(root);
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        tree.layout(&mut text, &theme, Size::new(200.0, 100.0), 1.0);
+        (tree, id)
+    }
+
+    #[test]
+    fn tab_focuses_text_input_and_ime_routes_to_it() {
+        let (mut tree, id) = tree_with_input();
+        let mut services = EventServices::new();
+        let tab = KeyEvent::new(
+            Key::Named(NamedKey::Tab),
+            KeyState::Pressed,
+            Modifiers::NONE,
+        );
+
+        let outcome = tree.dispatch(&Event::Keyboard(tab), &mut services);
+        assert!(outcome.handled);
+        assert!(outcome.focus_changed);
+        assert_eq!(tree.focused(), Some(id));
+
+        let outcome = tree.dispatch(&Event::Ime(ImeEvent::preedit("かな")), &mut services);
+        assert!(outcome.handled);
+        assert!(outcome.ime_update);
+
+        let context = tree.ime_context().expect("focused text client");
+        assert!(context.allowed);
+        assert_eq!(
+            context
+                .surrounding_text
+                .expect("surrounding text")
+                .selection,
+            0..0
+        );
+    }
+
+    #[test]
+    fn pointer_press_focuses_the_hit_widget() {
+        let (mut tree, id) = tree_with_input();
+        let mut services = EventServices::new();
+        let pointer = PointerEvent::new(Point::new(10.0, 10.0), PointerKind::Down)
+            .with_button(PointerButton::Primary);
+
+        let outcome = tree.dispatch(&Event::Pointer(pointer), &mut services);
+        assert!(outcome.handled);
+        assert_eq!(tree.focused(), Some(id));
+    }
+
+    #[test]
+    fn focus_cycles_only_through_focusable_widgets() {
+        let (mut tree, id) = tree_with_input();
+        assert!(tree.focus_next(false));
+        assert_eq!(tree.focused(), Some(id));
+        assert!(!tree.focus_next(false), "only one focusable widget");
+        assert!(tree.clear_focus());
+        assert_eq!(tree.focused(), None);
+    }
+}

@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/rustui",
+    "crates/rustui-core",
+    "crates/rustui-platform",
+    "crates/rustui-render",
+    "crates/rustui-widgets",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+authors = ["RustUI contributors"]
+
+[workspace.dependencies]
+rustui-core = { path = "crates/rustui-core", version = "0.1.0" }
+rustui-render = { path = "crates/rustui-render", version = "0.1.0" }
+rustui-platform = { path = "crates/rustui-platform", version = "0.1.0" }
+rustui-widgets = { path = "crates/rustui-widgets", version = "0.1.0" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"

@@ -1,0 +1,17 @@
+[package]
+name = "rustui"
+description = "A pure-Rust, extensible desktop UI framework"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+rustui-core.workspace = true
+rustui-platform.workspace = true
+rustui-render.workspace = true
+rustui-widgets.workspace = true
