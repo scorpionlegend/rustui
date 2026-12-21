@@ -352,6 +352,49 @@ mod tests {
     }
 
     #[test]
+    fn hit_testing_survives_resize_and_scale_changes() {
+        let input = WidgetNode::new(TextInput::new());
+        let id = input.id();
+        let root = WidgetNode::new(Column::new(0.0)).child(input);
+        let mut tree = WidgetTree::new(root);
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+
+        // Initial layout at 1x.
+        tree.layout(&mut text, &theme, Size::new(200.0, 100.0), 1.0);
+        let field = tree.root().children()[0].rect();
+        assert_eq!(
+            tree.root().hit_test(field.center()),
+            Some(id),
+            "the field is hit before resizing"
+        );
+
+        // Shrink the window: everything is re-laid-out for the new viewport.
+        tree.layout(&mut text, &theme, Size::new(120.0, 60.0), 1.0);
+        let field = tree.root().children()[0].rect();
+        assert_eq!(
+            tree.root().hit_test(field.center()),
+            Some(id),
+            "the field is hit at its new position after resizing"
+        );
+        assert_eq!(
+            tree.root().hit_test(rustui_core::geometry::Point::new(150.0, 50.0)),
+            None,
+            "points outside the shrunken viewport miss"
+        );
+
+        // A scale-factor change keeps layout in logical pixels, so hit
+        // testing with logical pointer coordinates is unaffected.
+        tree.layout(&mut text, &theme, Size::new(120.0, 60.0), 2.0);
+        let field = tree.root().children()[0].rect();
+        assert_eq!(
+            tree.root().hit_test(field.center()),
+            Some(id),
+            "the field is hit after a scale-factor change"
+        );
+    }
+
+    #[test]
     fn focus_cycles_only_through_focusable_widgets() {
         let (mut tree, id) = tree_with_input();
         assert!(tree.focus_next(false));

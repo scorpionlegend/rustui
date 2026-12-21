@@ -399,6 +399,7 @@ impl ITextStoreACP_Impl for TsfTextStore_Impl {
     }
 
     fn RequestLock(&self, dwlockflags: u32) -> WinResult<HRESULT> {
+        println!("TSF RequestLock flags={dwlockflags:#x}");
         let sink = self.shared().sink.clone();
         let Some(sink) = sink else {
             return Err(E_UNEXPECTED.into());
@@ -437,6 +438,7 @@ impl ITextStoreACP_Impl for TsfTextStore_Impl {
         pselection: *mut TS_SELECTION_ACP,
         pcfetched: *mut u32,
     ) -> WinResult<()> {
+        println!("TSF GetSelection index={ulindex} count={ulcount}");
         unsafe {
             pcfetched.write(0);
         }
@@ -715,6 +717,7 @@ impl ITextStoreACP_Impl for TsfTextStore_Impl {
         prc: *mut RECT,
         pfclipped: *mut BOOL,
     ) -> WinResult<()> {
+        println!("TSF GetTextExt {_acpstart}..{_acpend}");
         let shared = self.shared();
         let mut rect = shared.caret;
         unsafe {

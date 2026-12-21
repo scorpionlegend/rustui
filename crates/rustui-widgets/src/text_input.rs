@@ -748,6 +748,43 @@ mod tests {
     }
 
     #[test]
+    fn caret_rect_tracks_composition_for_candidate_window() {
+        use rustui_render::scene::Scene;
+        use rustui_render::text::SimpleTextSystem;
+
+        let mut input = TextInput::with_text("ab");
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        let mut scene = Scene::default();
+        let mut ctx = PaintCtx {
+            painter: &mut scene,
+            text: &mut text,
+            theme: &theme,
+            rect: Rect::new(0.0, 0.0, 200.0, 20.0),
+            scale_factor: 1.0,
+        };
+
+        input.paint(&mut ctx, &[]);
+        let idle = input.caret_rect;
+        assert!(idle.x > 0.0, "the caret follows the two typed characters");
+
+        // The preedit cursor at the start of the marked text keeps the caret
+        // where composition began.
+        input.ime_event(ImeEvent::preedit("かな").with_cursor(0..3));
+        input.paint(&mut ctx, &[]);
+        let composing = input.caret_rect;
+        assert_eq!(composing.x, idle.x);
+
+        // Committing advances the caret past the inserted text, and the IME
+        // context reports the same rectangle for the candidate window.
+        input.ime_event(ImeEvent::Commit("かな".into()));
+        input.paint(&mut ctx, &[]);
+        let committed = input.caret_rect;
+        assert!(committed.x > idle.x);
+        assert_eq!(input.ime_context().cursor_area, committed);
+    }
+
+    #[test]
     fn ime_context_reports_selection_and_caret() {
         let mut input = TextInput::with_text("hello");
         input.caret_rect = Rect::new(1.0, 2.0, 1.0, 10.0);
