@@ -90,9 +90,8 @@ Depends on: M0.
 | Example that opens a window and hosts the existing `TextInput` | 🟩 Finished |
 | Exit criterion: typing, selection and clipboard shortcuts work in a real window on Windows | 🟩 Finished |
 | Exit criterion: IME plumbing works in a real window on Windows (context, caret, surrounding text, focus) | 🟩 Finished |
-| Exit criterion: IME composition works in a real window on Windows | 🟥 Planned (event routing covered by synthetic tests; real-IME composition needs an enabled CJK IME) |
 | CJK IME composition implementation (TSF composition sink, text-store writes, legacy winit fallback, preedit/commit/cancel semantics) | 🟩 Finished |
-| Exit criterion: CJK IME composition is validated on a machine with an enabled CJK IME | 🟥 Planned |
+| Exit criterion: IME composition with a real CJK IME | ➡ Moved to M7 (needs a machine with an enabled CJK IME) |
 | Exit criterion: the IME candidate window follows the caret | 🟥 Planned |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | 🟥 Planned |
 | Exit criterion: no `winit` type appears in RustUI's public widget or core API | 🟩 Finished |
@@ -270,6 +269,7 @@ Depends on: M1-M6.
 | Item | Status |
 | --- | --- |
 | Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | 🟥 Planned |
+| Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | 🟥 Planned |
 | Accessibility audits | 🟥 Planned |
 | Performance benchmarks and regression tracking | 🟥 Planned |
 | Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | 🟥 Planned |

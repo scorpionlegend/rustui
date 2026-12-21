@@ -32,7 +32,7 @@ exists and is tested; "planned" means the milestone is in
 | OpenWrite remains independent | Enforced: no RustUI crate depends on it |
 | Custom text-input clients | `TextInputClient` implemented and tested |
 | Native keyboard input | Event contract exists; backend planned |
-| IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` from the TSF composition sink, text-store writes, or legacy winit IME events; implementation complete, routing covered by synthetic tests; validation with a real CJK IME pending a machine with one enabled |
+| IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` from the TSF composition sink, text-store writes, or legacy winit IME events; implementation complete and routing covered by synthetic tests; real-IME validation is tracked in M7 because it needs a machine with an enabled CJK IME |
 | Preedit text / commit / cancel | Contract; built-in `TextInput` demonstrates it |
 | Caret geometry for candidate window | `ImeContext::cursor_area` |
 | Selection and surrounding text | `SurroundingText` with byte selection |
