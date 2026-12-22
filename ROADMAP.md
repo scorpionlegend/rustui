@@ -147,7 +147,7 @@ Depends on: M0 and M2; can overlap with M3.
 | Scroll views with clipping and virtualization | 🟩 Finished (`ScrollView` with clipped viewport and scrollbars; `VirtualList` paints only visible rows) |
 | Split panes and resizable panels | 🟩 Finished (`SplitPane` with horizontal/vertical dividers, minimum sizes and pointer dragging) |
 | Overlays, popups, menus, context menus and toolbars | 🟩 Finished (`Overlay` with scrim, anchored `Popup`, keyboard-navigable `Menu`/`MenuItem`, pointer-opened `ContextMenu`, `Toolbar`) |
-| Lists, tables, tabs, trees and dialogs | 🟥 Planned |
+| Lists, tables, tabs, trees and dialogs | 🟩 Finished (`List`, `Table`, `Tabs`, `Tree`/`TreeNode`, `Dialog`) |
 | Pointer capture, hover tracking, drag-and-drop payload handling and keyboard accelerators | 🟥 Planned |
 | Token-based style system with state selectors and theme switching | 🟥 Planned |
 | Animation primitives (timeline, easing, transitions) with a pluggable clock | 🟥 Planned |

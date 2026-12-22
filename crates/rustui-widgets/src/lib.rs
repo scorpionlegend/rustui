@@ -11,20 +11,26 @@
 pub mod button;
 pub mod containers;
 pub mod context;
+pub mod dialog;
 pub mod label;
+pub mod list;
 pub mod media;
 pub mod menu;
 pub mod node;
 pub mod overlay;
 pub mod scroll;
 pub mod split;
+pub mod tabs;
 pub mod text_input;
 pub mod toolbar;
+pub mod tree_view;
 pub mod theme;
 pub mod tree;
 pub mod widget;
 
 pub use button::Button;
+pub use dialog::Dialog;
+pub use list::{List, Table};
 pub use containers::{
     Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, Stack,
 };
@@ -36,7 +42,9 @@ pub use node::WidgetNode;
 pub use overlay::{Overlay, Popup};
 pub use scroll::{ScrollDirection, ScrollView, VirtualList};
 pub use split::{SplitDirection, SplitPane};
+pub use tabs::Tabs;
 pub use toolbar::Toolbar;
+pub use tree_view::{Tree, TreeNode};
 pub use text_input::TextInput;
 pub use theme::Theme;
 pub use tree::{DispatchOutcome, WidgetTree};
