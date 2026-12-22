@@ -16,7 +16,7 @@
 //! assert_eq!(editor.text(), "Hello, world");
 //! ```
 
-use openwrite::{Editor, Movement, Selection, TextShaper};
+use openwrite::{Editor, Movement, Selection};
 
 use crate::rustui::core::accessibility::{AccessAction, AccessNode, Role};
 use crate::rustui::core::event::{Event, EventResult};
@@ -39,7 +39,6 @@ use crate::{DIPS_PER_POINT, document_from_text};
 /// the document model, layout, editing commands and undo history.
 pub struct OpenWriteEditor {
     editor: Editor,
-    shaper: TextShaper,
     focused: bool,
     caret_visible: bool,
     caret_rect: Rect,
@@ -58,7 +57,6 @@ impl OpenWriteEditor {
     pub fn new(document: openwrite::Document) -> Self {
         Self {
             editor: Editor::new(document),
-            shaper: TextShaper::with_system_fonts(),
             focused: false,
             caret_visible: true,
             caret_rect: Rect::ZERO,
@@ -506,14 +504,6 @@ mod tests {
     use crate::rustui::render::text::SimpleTextSystem;
     use crate::rustui::widgets::Theme;
 
-    fn key(named: NamedKey, modifiers: Modifiers) -> Event {
-        Event::Keyboard(KeyEvent::new(
-            Key::Named(named),
-            KeyState::Pressed,
-            modifiers,
-        ))
-    }
-
     #[test]
     fn typing_appends_and_moves_the_caret() {
         let mut editor = OpenWriteEditor::empty();
@@ -685,4 +675,5 @@ mod tests {
         assert!(TextInputClient::caret_rect(&editor).is_some());
     }
 }
+
 

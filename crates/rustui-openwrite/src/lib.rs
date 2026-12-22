@@ -26,8 +26,10 @@
 #![forbid(unsafe_code)]
 
 pub mod editor;
+pub mod paint;
 
 pub use editor::OpenWriteEditor;
+pub use paint::{FontResolver, MediaResolver, NoFonts, PaintBridge};
 
 pub use openwrite;
 pub use rustui;
@@ -59,6 +61,17 @@ pub fn document_from_text(text: &str) -> openwrite::Result<openwrite::Document> 
 #[must_use]
 pub fn color(color: openwrite::Color) -> Color {
     Color::rgba(color.red, color.green, color.blue, color.alpha)
+}
+
+/// Converts an OpenWrite layout rectangle to logical pixels.
+#[must_use]
+pub fn layout_rect(rect: openwrite::Rect, points_to_logical: f32) -> rustui::core::geometry::Rect {
+    rustui::core::geometry::Rect::new(
+        rect.x * points_to_logical,
+        rect.y * points_to_logical,
+        rect.width * points_to_logical,
+        rect.height * points_to_logical,
+    )
 }
 
 /// Applies OpenWrite character formatting on top of `base`.
