@@ -18,8 +18,12 @@
 
 pub mod ast;
 pub mod parser;
+pub mod registry;
 pub mod span;
 
 pub use ast::{Attribute, AttributeValue, Comment, Document, Element, Node, Text};
 pub use parser::{Error, ParseResult, parse};
+pub use registry::{
+    AttributeDef, ChildPolicy, ElementDef, Registry, ValueKind, kebab_case,
+};
 pub use span::Span;

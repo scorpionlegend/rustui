@@ -194,7 +194,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | --- | --- |
 | XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | 🟩 Finished (`rustui-rui`: span-preserving AST and recovering parser) |
 | Attribute value model: quoted strings, numbers and booleans | 🟩 Finished (`AttributeValue::{String, Number, Boolean}` with typed element accessors) |
-| Element and attribute registry with kebab-case naming | 🟥 Planned |
+| Element and attribute registry with kebab-case naming | 🟩 Finished (`Registry::builtin` with `ElementDef`/`AttributeDef`, `ValueKind`, `ChildPolicy` and `kebab_case` normalization) |
 | Span-preserving AST parser with diagnostics | 🟥 Planned |
 | Lowering to the same `WidgetNode` tree | 🟥 Planned |
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | 🟥 Planned |
