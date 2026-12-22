@@ -155,7 +155,7 @@ Depends on: M0 and M2; can overlap with M3.
 | Widget tests for focus order, event propagation and layout invariants | 🟩 Finished (`crates/rustui-widgets/tests/invariants.rs`: depth-first focus and wrapping, capture/target/bubble order, stop-propagation, root fallback, containment and determinism) |
 | Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | 🟩 Finished (`crates/rustui-widgets/tests/mail_shell.rs` assembles and paints all seven regions with general-purpose widgets) |
 | Exit criterion: panels resize correctly and the layout remains stable | 🟩 Finished (`crates/rustui-widgets/tests/resizable.rs`: dragging nested divides, window resize without stale rects, minimum sizes and idempotent layout) |
-| Exit criterion: light and dark themes switch without rebuilding the tree | 🟥 Planned |
+| Exit criterion: light and dark themes switch without rebuilding the tree | 🟩 Finished (`crates/rustui-widgets/tests/themes.rs`: identical widget IDs, rects and command kinds; only colors change, plus `Ui::set_theme`) |
 | Exit criterion: no mail-specific widget exists in RustUI | 🟥 Planned |
 
 ## M5 - XML/HTML-inspired `.rui` frontend

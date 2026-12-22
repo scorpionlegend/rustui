@@ -49,6 +49,14 @@ impl Ui {
         &self.theme
     }
 
+    /// Replaces the theme without touching the widget tree.
+    ///
+    /// The next paint uses the new colors; widget identity and layout are
+    /// unchanged.
+    pub fn set_theme(&mut self, theme: Theme) {
+        self.theme = theme;
+    }
+
     /// The active theme, mutably.
     pub fn theme_mut(&mut self) -> &mut Theme {
         &mut self.theme
