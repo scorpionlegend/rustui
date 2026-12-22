@@ -39,7 +39,7 @@ pub use dialog::Dialog;
 pub use drop::DropTarget;
 pub use list::{List, Table};
 pub use containers::{
-    Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, Stack,
+    Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, SizedBox, Stack,
 };
 pub use context::{EventCtx, EventServices, LayoutCtx, MeasureCtx, PaintCtx};
 pub use label::Label;

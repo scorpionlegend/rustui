@@ -426,6 +426,89 @@ impl Widget for Flex {
 }
 
 
+/// Forces a child to a given width and/or height.
+///
+/// A missing dimension follows the incoming constraints, so
+/// `SizedBox::height(200.0)` takes the available width and a fixed height.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SizedBox {
+    /// Fixed width, or `None` to follow constraints.
+    pub width: Option<f32>,
+    /// Fixed height, or `None` to follow constraints.
+    pub height: Option<f32>,
+}
+
+impl SizedBox {
+    /// Fixes both dimensions.
+    #[must_use]
+    pub fn new(size: Size) -> Self {
+        Self {
+            width: Some(size.width),
+            height: Some(size.height),
+        }
+    }
+
+    /// Fixes the width, following constraints for the height.
+    #[must_use]
+    pub fn width(width: f32) -> Self {
+        Self {
+            width: Some(width),
+            height: None,
+        }
+    }
+
+    /// Fixes the height, following constraints for the width.
+    #[must_use]
+    pub fn height(height: f32) -> Self {
+        Self {
+            width: None,
+            height: Some(height),
+        }
+    }
+}
+
+impl Widget for SizedBox {
+    fn measure(
+        &mut self,
+        ctx: &mut MeasureCtx<'_>,
+        children: &mut [WidgetNode],
+        constraints: Constraints,
+    ) -> Size {
+        let desired = Size::new(
+            self.width.unwrap_or_else(|| {
+                if constraints.max.width.is_finite() {
+                    constraints.max.width
+                } else {
+                    constraints.min.width
+                }
+            }),
+            self.height.unwrap_or_else(|| {
+                if constraints.max.height.is_finite() {
+                    constraints.max.height
+                } else {
+                    constraints.min.height
+                }
+            }),
+        );
+        let size = constraints.constrain(desired);
+        let inner = Constraints::tight(size);
+        for child in children {
+            child.measure(ctx, inner);
+        }
+        size
+    }
+
+    fn layout(&mut self, ctx: &mut LayoutCtx<'_>, children: &mut [WidgetNode], rect: Rect) {
+        for child in children {
+            child.layout(ctx, rect);
+        }
+    }
+
+    fn accessibility(&self, node: &mut rustui_core::accessibility::AccessNode) {
+        node.role = Role::Panel;
+    }
+}
+
 /// Overlays children in the same rectangle.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Stack;

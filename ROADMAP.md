@@ -153,7 +153,7 @@ Depends on: M0 and M2; can overlap with M3.
 | Animation primitives (timeline, easing, transitions) with a pluggable clock | 🟩 Finished (`Easing`, `Timeline`, `Transition`, `Clock` with `RealClock`/`ManualClock`) |
 | Accessibility actions routed back to widgets | 🟩 Finished (`Widget::access_action`, `WidgetTree::dispatch_accessibility`, handled by buttons, text inputs, menu items, tree nodes, scroll views and the OpenWrite editor) |
 | Widget tests for focus order, event propagation and layout invariants | 🟩 Finished (`crates/rustui-widgets/tests/invariants.rs`: depth-first focus and wrapping, capture/target/bubble order, stop-propagation, root fallback, containment and determinism) |
-| Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | 🟥 Planned |
+| Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | 🟩 Finished (`crates/rustui-widgets/tests/mail_shell.rs` assembles and paints all seven regions with general-purpose widgets) |
 | Exit criterion: panels resize correctly and the layout remains stable | 🟥 Planned |
 | Exit criterion: light and dark themes switch without rebuilding the tree | 🟥 Planned |
 | Exit criterion: no mail-specific widget exists in RustUI | 🟥 Planned |
