@@ -28,19 +28,18 @@
 pub mod editor;
 pub mod fonts;
 pub mod paint;
+pub mod units;
 
 pub use editor::OpenWriteEditor;
 pub use fonts::FontBridge;
 pub use paint::{FontResolver, MediaResolver, NoFonts, PaintBridge};
+pub use units::{DIPS_PER_POINT, UnitScale};
 
 pub use openwrite;
 pub use rustui;
 
 use rustui::core::color::Color;
 use rustui::render::text::TextStyle;
-
-/// Logical pixels per typographic point at the 96 DPI baseline.
-pub const DIPS_PER_POINT: f32 = 4.0 / 3.0;
 
 /// Builds a document with one paragraph per line of `text`.
 ///
@@ -65,17 +64,6 @@ pub fn color(color: openwrite::Color) -> Color {
     Color::rgba(color.red, color.green, color.blue, color.alpha)
 }
 
-/// Converts an OpenWrite layout rectangle to logical pixels.
-#[must_use]
-pub fn layout_rect(rect: openwrite::Rect, points_to_logical: f32) -> rustui::core::geometry::Rect {
-    rustui::core::geometry::Rect::new(
-        rect.x * points_to_logical,
-        rect.y * points_to_logical,
-        rect.width * points_to_logical,
-        rect.height * points_to_logical,
-    )
-}
-
 /// Applies OpenWrite character formatting on top of `base`.
 ///
 /// Font sizes convert from typographic points to logical pixels; bold maps to
@@ -83,7 +71,7 @@ pub fn layout_rect(rect: openwrite::Rect, points_to_logical: f32) -> rustui::cor
 #[must_use]
 pub fn text_style(format: &openwrite::CharacterFormat, mut base: TextStyle) -> TextStyle {
     if let Some(size) = format.font_size_pt {
-        base.size = size * DIPS_PER_POINT;
+        base.size = UnitScale::default().points_to_dips(size);
     }
     if let Some(fill) = format.color {
         base.color = color(fill);

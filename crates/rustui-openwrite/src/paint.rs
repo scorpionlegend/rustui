@@ -42,7 +42,7 @@ use crate::color;
 use crate::rustui::core::geometry::{Point, Rect};
 use crate::rustui::render::command::{FontId, Glyph, GlyphRun, ImageFit, ImageId};
 use crate::rustui::render::painter::Painter;
-use crate::{DIPS_PER_POINT, layout_rect};
+use crate::units::UnitScale;
 
 /// Maps an OpenWrite font face to a RustUI [`FontId`].
 ///
@@ -93,7 +93,7 @@ pub struct PaintBridge<'a> {
     fonts: &'a mut dyn FontResolver,
     media: Option<&'a mut dyn MediaResolver>,
     origin: Point,
-    points_to_logical: f32,
+    units: UnitScale,
 }
 
 impl<'a> PaintBridge<'a> {
@@ -104,7 +104,7 @@ impl<'a> PaintBridge<'a> {
             fonts,
             media: None,
             origin: Point::ZERO,
-            points_to_logical: DIPS_PER_POINT,
+            units: UnitScale::default(),
         }
     }
 
@@ -118,7 +118,14 @@ impl<'a> PaintBridge<'a> {
     /// Sets the logical pixels per typographic point.
     #[must_use]
     pub fn with_units(mut self, points_to_logical: f32) -> Self {
-        self.points_to_logical = points_to_logical;
+        self.units = UnitScale::new(points_to_logical);
+        self
+    }
+
+    /// Sets the full unit conversion.
+    #[must_use]
+    pub fn with_unit_scale(mut self, units: UnitScale) -> Self {
+        self.units = units;
         self
     }
 
@@ -130,7 +137,7 @@ impl<'a> PaintBridge<'a> {
     }
 
     fn map_rect(&self, rect: openwrite::layout::Rect) -> Rect {
-        let mapped = layout_rect(rect, self.points_to_logical);
+        let mapped = self.units.rect_to_dips(rect);
         Rect::new(
             mapped.x + self.origin.x,
             mapped.y + self.origin.y,
@@ -156,7 +163,7 @@ impl RenderBackend for PaintBridge<'_> {
             } => {
                 self.painter.stroke_rect(
                     self.map_rect(*rect),
-                    width * self.points_to_logical,
+                    self.units.points_to_dips(*width),
                     color(*line),
                 );
             }
@@ -209,7 +216,7 @@ impl RenderBackend for PaintBridge<'_> {
             text.color,
             &text.glyphs,
             self.origin,
-            self.points_to_logical,
+            self.units,
         );
         if run.glyphs.is_empty() {
             return Ok(());
@@ -218,7 +225,7 @@ impl RenderBackend for PaintBridge<'_> {
             &run,
             text.underline,
             text.strikethrough,
-            self.points_to_logical,
+            self.units,
         );
         self.painter.draw_text(self.origin, &run);
         for rect in decorations {
@@ -235,27 +242,32 @@ fn glyph_run(
     text_color: openwrite::Color,
     glyphs: &[DisplayGlyph],
     origin: Point,
-    units: f32,
+    units: UnitScale,
 ) -> GlyphRun {
     GlyphRun {
         font,
-        size: size_pt * units,
+        size: units.points_to_dips(size_pt),
         color: color(text_color),
         glyphs: glyphs
             .iter()
             .map(|glyph| Glyph {
                 glyph_id: glyph.glyph_id,
                 cluster: glyph.cluster,
-                x: origin.x + glyph.x * units,
-                y: origin.y + glyph.y * units,
-                advance: glyph.advance * units,
+                x: origin.x + units.points_to_dips(glyph.x),
+                y: origin.y + units.points_to_dips(glyph.y),
+                advance: units.points_to_dips(glyph.advance),
             })
             .collect(),
     }
 }
 
 /// Underline and strikethrough rectangles for a run.
-fn decoration_rects(run: &GlyphRun, underline: bool, strikethrough: bool, units: f32) -> Vec<Rect> {
+fn decoration_rects(
+    run: &GlyphRun,
+    underline: bool,
+    strikethrough: bool,
+    units: UnitScale,
+) -> Vec<Rect> {
     if run.glyphs.is_empty() || (!underline && !strikethrough) {
         return Vec::new();
     }
@@ -276,7 +288,7 @@ fn decoration_rects(run: &GlyphRun, underline: bool, strikethrough: bool, units:
     if underline {
         rects.push(Rect::new(
             left,
-            baseline + 1.0 * units,
+            baseline + units.points_to_dips(1.0),
             width,
             thickness,
         ));
@@ -368,7 +380,7 @@ mod tests {
             .unwrap();
         match &scene.commands()[0] {
             PaintCommand::StrokeRect { width, color, .. } => {
-                assert_eq!(*width, 2.0 * DIPS_PER_POINT);
+                assert_eq!(*width, UnitScale::default().points_to_dips(2.0));
                 assert_eq!(*color, Color::rgb(1, 2, 3));
             }
             other => panic!("unexpected {other:?}"),
@@ -438,7 +450,7 @@ mod tests {
             openwrite::Color::rgb(1, 2, 3),
             &glyphs,
             Point::new(100.0, 200.0),
-            2.0,
+            UnitScale::new(2.0),
         );
         assert_eq!(run.font, FontId::from_raw(3));
         assert_eq!(run.size, 24.0);

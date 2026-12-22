@@ -30,7 +30,7 @@ use crate::rustui::widgets::{
     EventCtx, MeasureCtx, PaintCtx, Widget, WidgetNode,
 };
 
-use crate::{DIPS_PER_POINT, document_from_text};
+use crate::document_from_text;
 
 /// A multi-line rich-text editor backed by OpenWrite.
 ///
@@ -488,11 +488,6 @@ fn caret_geometry(
     )
 }
 
-/// Converts a point measurement to logical pixels.
-#[must_use]
-pub fn points_to_logical(points: f32) -> f32 {
-    points * DIPS_PER_POINT
-}
 
 #[cfg(test)]
 mod tests {
@@ -675,5 +670,6 @@ mod tests {
         assert!(TextInputClient::caret_rect(&editor).is_some());
     }
 }
+
 
 
