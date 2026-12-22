@@ -22,6 +22,7 @@ pub mod node;
 pub mod overlay;
 pub mod scroll;
 pub mod split;
+pub mod style;
 pub mod tabs;
 pub mod text_input;
 pub mod toolbar;
@@ -46,6 +47,10 @@ pub use node::WidgetNode;
 pub use overlay::{Overlay, Popup};
 pub use scroll::{ScrollDirection, ScrollView, VirtualList};
 pub use split::{SplitDirection, SplitPane};
+pub use style::{
+    Declaration, Property, ResolvedStyle, State, StateSet, StyleRule, StyleSheet, StyleTheme,
+    Token, TokenSet, TokenValue,
+};
 pub use tabs::Tabs;
 pub use toolbar::Toolbar;
 pub use tree_view::{Tree, TreeNode};
