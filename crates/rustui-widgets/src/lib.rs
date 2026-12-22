@@ -20,7 +20,9 @@ pub mod tree;
 pub mod widget;
 
 pub use button::Button;
-pub use containers::{Align, Border, Column, Panel, Row, Stack};
+pub use containers::{
+    Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, Stack,
+};
 pub use context::{EventCtx, EventServices, LayoutCtx, MeasureCtx, PaintCtx};
 pub use label::Label;
 pub use media::{Image, MediaPlaceholder};

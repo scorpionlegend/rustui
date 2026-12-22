@@ -15,6 +15,7 @@ pub struct Label {
     text: String,
     style: Option<TextStyle>,
     wrap: bool,
+    baseline: f32,
 }
 
 impl Label {
@@ -25,6 +26,7 @@ impl Label {
             text: text.into(),
             style: None,
             wrap: false,
+            baseline: 0.0,
         }
     }
 
@@ -67,6 +69,7 @@ impl Widget for Label {
             None
         };
         let metrics = ctx.text.measure(&self.text, &style, max_width);
+        self.baseline = metrics.baseline;
         constraints.constrain(metrics.size)
     }
 
@@ -81,6 +84,14 @@ impl Widget for Label {
         let origin = Point::new(ctx.rect.x, ctx.rect.y);
         for run in shaped.runs() {
             ctx.painter.draw_text(origin, run);
+        }
+    }
+
+    fn baseline(&self) -> Option<f32> {
+        if self.text.is_empty() {
+            None
+        } else {
+            Some(self.baseline)
         }
     }
 

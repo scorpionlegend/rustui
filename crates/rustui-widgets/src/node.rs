@@ -210,6 +210,12 @@ impl WidgetNode {
         self.widget.focus_changed(focused);
     }
 
+    /// The widget's text baseline from the last measure, if any.
+    #[must_use]
+    pub fn baseline(&self) -> Option<f32> {
+        self.widget.baseline()
+    }
+
     /// The rectangle of the node with `id`, from the last layout.
     #[must_use]
     pub fn rect_of(&self, id: WidgetId) -> Option<Rect> {

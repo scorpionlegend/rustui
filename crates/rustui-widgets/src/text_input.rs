@@ -36,6 +36,7 @@ pub struct TextInput {
     focused: bool,
     caret_visible: bool,
     caret_rect: Rect,
+    baseline: f32,
     padding: Edges,
     placeholder: String,
     font_size: Option<f32>,
@@ -59,6 +60,7 @@ impl TextInput {
             focused: false,
             caret_visible: true,
             caret_rect: Rect::ZERO,
+            baseline: 0.0,
             padding: Edges::new(6.0, 8.0, 6.0, 8.0),
             placeholder: String::new(),
             font_size: None,
@@ -418,6 +420,7 @@ impl Widget for TextInput {
         let style = self.style(ctx.theme);
         let display = self.display_text();
         let metrics = ctx.text.measure(&display, &style, None);
+        self.baseline = self.padding.top + metrics.baseline;
         let size = Size::new(
             metrics.size.width + self.padding.horizontal_sum(),
             metrics.size.height.max(style.line_height()) + self.padding.vertical_sum(),
@@ -598,6 +601,10 @@ impl Widget for TextInput {
         }
         self.caret_visible = !self.caret_visible;
         Some(self.caret_rect)
+    }
+
+    fn baseline(&self) -> Option<f32> {
+        Some(self.baseline)
     }
 
     fn accessibility(&self, node: &mut AccessNode) {

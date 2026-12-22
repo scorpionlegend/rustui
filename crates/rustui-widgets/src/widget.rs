@@ -81,6 +81,15 @@ pub trait Widget: 'static {
         None
     }
 
+    /// Distance from the widget's top edge to its first text baseline.
+    ///
+    /// Containers use it to align children along a shared baseline. The value
+    /// is normally cached during [`measure`](Self::measure); the default `None`
+    /// means the widget has no meaningful baseline.
+    fn baseline(&self) -> Option<f32> {
+        None
+    }
+
     /// Fills in accessibility data for this widget.
     fn accessibility(&self, node: &mut AccessNode) {
         let _ = node;
