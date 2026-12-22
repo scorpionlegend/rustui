@@ -31,7 +31,7 @@ exists and is tested; "planned" means the milestone is in
 
 | Requirement | Status |
 | --- | --- |
-| OpenWrite remains independent | Enforced: no RustUI crate depends on it |
+| OpenWrite remains independent | Enforced: only the separate `rustui-openwrite` adapter crate depends on it |
 | Custom text-input clients | `TextInputClient` implemented and tested |
 | Native keyboard input | Event contract exists; backend planned |
 | IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` from the TSF composition sink, text-store writes, or legacy winit IME events; implementation complete and routing covered by synthetic tests; real-IME validation is tracked in M7 because it needs a machine with an enabled CJK IME |
@@ -44,7 +44,8 @@ exists and is tested; "planned" means the milestone is in
 | Keyboard navigation / shortcuts | Event model; adapter mapping designed |
 | No forced built-in `TextInput` | Documented and enforced by the trait boundary |
 
-The adapter itself is planned in M3; see
+The `rustui-openwrite` adapter crate now exists with initial unit and style
+bridges; the editor widget and remaining bridges are being built in M3. See
 [openwrite-integration.md](openwrite-integration.md).
 
 ## SparkPC Mail / IncrediMail Reborn

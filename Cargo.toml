@@ -5,6 +5,7 @@ members = [
     "crates/rustui-backend-winit",
     "crates/rustui-core",
     "crates/rustui-image",
+    "crates/rustui-openwrite",
     "crates/rustui-platform",
     "crates/rustui-render",
     "crates/rustui-render-software",

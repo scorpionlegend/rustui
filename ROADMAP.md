@@ -122,7 +122,7 @@ Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk int
 
 | Item | Status |
 | --- | --- |
-| Separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates | 🟥 Planned |
+| Separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates | 🟩 Finished (`rustui-openwrite`; only that crate depends on `openwrite`) |
 | `OpenWriteEditor` implementing `Widget` and `TextInputClient` | 🟥 Planned |
 | Paint bridge implementing OpenWrite's `RenderBackend` on top of RustUI's `Painter` | 🟥 Planned |
 | Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | 🟥 Planned |
