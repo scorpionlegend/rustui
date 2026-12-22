@@ -44,8 +44,8 @@ exists and is tested; "planned" means the milestone is in
 | Keyboard navigation / shortcuts | Event model; adapter mapping designed |
 | No forced built-in `TextInput` | Documented and enforced by the trait boundary |
 
-The `rustui-openwrite` adapter crate now exists with initial unit and style
-bridges; the editor widget and remaining bridges are being built in M3. See
+The `rustui-openwrite` adapter implements the editor widget plus the paint,
+font, unit and IME bridges; M3 is complete. See
 [openwrite-integration.md](openwrite-integration.md).
 
 ## SparkPC Mail / IncrediMail Reborn

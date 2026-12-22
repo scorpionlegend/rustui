@@ -467,6 +467,24 @@ impl Widget for OpenWriteEditor {
                             let _ = self.editor.redo();
                             return EventResult::HANDLED;
                         }
+                        "b" => {
+                            let _ = self
+                                .editor
+                                .format(openwrite::CharacterFormatChange::Bold(true));
+                            return EventResult::HANDLED;
+                        }
+                        "i" => {
+                            let _ = self
+                                .editor
+                                .format(openwrite::CharacterFormatChange::Italic(true));
+                            return EventResult::HANDLED;
+                        }
+                        "u" => {
+                            let _ = self
+                                .editor
+                                .format(openwrite::CharacterFormatChange::Underline(true));
+                            return EventResult::HANDLED;
+                        }
                         _ => {}
                     }
                 }

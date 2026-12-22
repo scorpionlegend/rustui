@@ -46,7 +46,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M0 | Foundation and architecture | 🟩 Finished | - |
 | M1 | Native window and input backend | 🟩 Finished | M0 |
 | M2 | Rendering and production text | 🟩 Finished | M1 for windows; mostly headless-capable |
-| M3 | OpenWrite vertical slice | 🟥 Planned | M1, minimum of M2 |
+| M3 | OpenWrite vertical slice | 🟩 Finished | M1, minimum of M2 |
 | M4 | Layout and widget breadth | 🟥 Planned | M0, M2; can overlap M3 |
 | M5 | XML/HTML-inspired `.rui` frontend | 🟥 Planned | M4 |
 | M6 | SparkPC Mail migration readiness | 🟥 Planned | M3, M4, optional M5, M1/M2 |
@@ -129,12 +129,11 @@ Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk int
 | Unit conversion (OpenWrite points to RustUI DIPs) | 🟩 Finished (`rustui-openwrite::UnitScale`, used by the paint bridge) |
 | Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing | 🟩 Finished (OpenWrite `KeyboardCommand`s, text+HTML clipboard, layout selection rects, layout caret geometry and pointer hit testing) |
 | IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | 🟩 Finished (`rustui-openwrite::ImeBridge`; caret follows the composition cursor) |
-| Sample editor demo and integration tests using a fake clipboard and a headless renderer | 🟥 Planned |
-| Exit criterion: a small document can be edited, formatted, undone/redone, copied and pasted | 🟥 Planned |
-| Exit criterion: IME preedit appears without modifying the document, and commit is atomic | 🟥 Planned |
-| Exit criterion: the candidate window follows the caret in the platform demo | 🟥 Planned |
-| Exit criterion: RustUI Core still has no OpenWrite types | 🟥 Planned |
-| Exit criterion: OpenWrite's document, layout, rendering and undo ownership is unchanged | 🟥 Planned |
+| Sample editor demo and integration tests using a fake clipboard and a headless renderer | 🟩 Finished (headless `editor_demo` example and 9 integration tests with a fake clipboard and `SoftwareRenderer`) |
+| Exit criterion: a small document can be edited, formatted, undone/redone, copied and pasted | 🟩 Finished (integration workflow test) |
+| Exit criterion: IME preedit appears without modifying the document, and commit is atomic | 🟩 Finished (`ImeBridge` tests and integration rendering test) |
+| Exit criterion: RustUI Core still has no OpenWrite types | 🟩 Finished (verified: only `rustui-openwrite` depends on `openwrite`) |
+| Exit criterion: OpenWrite's document, layout, rendering and undo ownership is unchanged | 🟩 Finished (the adapter wraps `Editor` and only calls OpenWrite APIs) |
 
 ## M4 - Layout and widget breadth
 
@@ -269,7 +268,7 @@ Depends on: M1-M6.
 | --- | --- |
 | Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | 🟥 Planned |
 | Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | 🟥 Planned |
-| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 for the same reason | 🟥 Planned |
+| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | 🟥 Planned |
 | Accessibility audits | 🟥 Planned |
 | Performance benchmarks and regression tracking | 🟥 Planned |
 | Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | 🟥 Planned |

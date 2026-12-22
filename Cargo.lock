@@ -2174,6 +2174,7 @@ version = "0.1.0"
 dependencies = [
  "openwrite",
  "rustui",
+ "rustui-render-software",
 ]
 
 [[package]]
