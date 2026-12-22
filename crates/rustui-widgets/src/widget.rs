@@ -1,6 +1,6 @@
 //! The widget trait.
 
-use rustui_core::accessibility::AccessNode;
+use rustui_core::accessibility::{AccessAction, AccessNode};
 use rustui_core::event::{Event, EventResult};
 use rustui_core::geometry::{Constraints, Rect, Size};
 use rustui_core::text_input::TextInputClient;
@@ -88,6 +88,16 @@ pub trait Widget: 'static {
     /// means the widget has no meaningful baseline.
     fn baseline(&self) -> Option<f32> {
         None
+    }
+
+    /// Handles an accessibility action requested by assistive technology.
+    ///
+    /// Widgets advertise the actions they support in
+    /// [`accessibility`](Self::accessibility); the platform routes a request
+    /// back here with the target widget's context.
+    fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        let _ = (ctx, action);
+        EventResult::IGNORED
     }
 
     /// Fills in accessibility data for this widget.

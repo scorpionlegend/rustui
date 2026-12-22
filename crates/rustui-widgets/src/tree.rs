@@ -1,6 +1,6 @@
 //! The retained widget tree: layout, painting, focus and event routing.
 
-use rustui_core::accessibility::AccessNode;
+use rustui_core::accessibility::{AccessAction, AccessNode};
 use rustui_core::event::{DragDropEvent, Event, EventPhase, PointerEvent, PointerKind};
 use rustui_core::geometry::{Constraints, Point, Rect, Size};
 use rustui_core::id::WidgetId;
@@ -287,6 +287,56 @@ impl WidgetTree {
             redraw,
             damage,
             ime_update,
+            focus_changed,
+        }
+    }
+
+    /// Routes an accessibility action to the widget with `id`.
+    ///
+    /// Platform adapters hand actions back as `(WidgetId, AccessAction)`;
+    /// applications forward them here. A `Focus` action also sets keyboard
+    /// focus on the widget.
+    pub fn dispatch_accessibility(
+        &mut self,
+        id: WidgetId,
+        action: AccessAction,
+        services: &mut EventServices<'_>,
+    ) -> DispatchOutcome {
+        let Some(path) = self.root.path_to(id) else {
+            return DispatchOutcome::default();
+        };
+        let mut ctx = EventCtx::new(EventPhase::Target, id, services.clipboard.as_deref_mut());
+        let mut handled = false;
+        let mut redraw = false;
+        if let Some(node) = self.root.node_at_mut(&path) {
+            let result = node.access_action(&mut ctx, &action);
+            handled = result.handled;
+            redraw = result.redraw;
+            if result.stop_propagation {
+                ctx.stop_propagation();
+            }
+        }
+        let mut focus_changed = false;
+        if matches!(action, AccessAction::Focus) {
+            focus_changed = self.set_focus(Some(id));
+            handled = true;
+            redraw = true;
+        }
+        let mut damage = DamageRegion::new();
+        for rect in ctx.damaged() {
+            damage.add(*rect);
+        }
+        if redraw
+            && damage.is_empty()
+            && let Some(rect) = self.root.rect_of(id)
+        {
+            damage.add(rect);
+        }
+        DispatchOutcome {
+            handled,
+            redraw: redraw || handled,
+            damage,
+            ime_update: false,
             focus_changed,
         }
     }
@@ -709,6 +759,19 @@ mod tests {
                 _ => EventResult::IGNORED,
             }
         }
+
+        fn access_action(
+            &mut self,
+            _ctx: &mut EventCtx<'_>,
+            action: &AccessAction,
+        ) -> EventResult {
+            self.log.borrow_mut().push(match action {
+                AccessAction::Click => "access-click",
+                AccessAction::Focus => "access-focus",
+                _ => "access",
+            });
+            EventResult::HANDLED
+        }
     }
 
     fn recorder(
@@ -772,6 +835,67 @@ mod tests {
         tree.dispatch(&pointer_event(Point::new(150.0, 80.0), PointerKind::Move), &mut services);
         assert_eq!(*second.borrow(), vec!["enter", "move", "leave"]);
         assert_eq!(tree.hovered(), Some(tree.root().id()), "hover falls back to the root");
+    }
+
+    #[test]
+    fn accessibility_actions_route_to_the_target_widget() {
+        let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let child = recorder(&log, false);
+        let id = child.id();
+        let mut tree = WidgetTree::new(WidgetNode::new(Column::new(0.0)).child(child));
+        let mut services = EventServices::new();
+
+        let outcome = tree.dispatch_accessibility(id, AccessAction::Click, &mut services);
+        assert!(outcome.handled);
+        assert_eq!(*log.borrow(), vec!["access-click"]);
+
+        let outcome = tree.dispatch_accessibility(
+            WidgetId::from_raw(9999),
+            AccessAction::Click,
+            &mut services,
+        );
+        assert!(!outcome.handled, "unknown widget ids are ignored");
+    }
+
+    #[test]
+    fn accessibility_focus_sets_keyboard_focus() {
+        let (mut tree, id) = tree_with_input();
+        let mut services = EventServices::new();
+        let outcome = tree.dispatch_accessibility(id, AccessAction::Focus, &mut services);
+        assert!(outcome.focus_changed);
+        assert_eq!(tree.focused(), Some(id));
+    }
+
+    #[test]
+    fn accessibility_click_activates_a_button() {
+        let activated = std::rc::Rc::new(std::cell::Cell::new(false));
+        let flag = std::rc::Rc::clone(&activated);
+        let button =
+            WidgetNode::new(crate::button::Button::new("go").on_click(move || flag.set(true)));
+        let id = button.id();
+        let mut tree = WidgetTree::new(WidgetNode::new(Column::new(0.0)).child(button));
+        let mut services = EventServices::new();
+        let outcome = tree.dispatch_accessibility(id, AccessAction::Click, &mut services);
+        assert!(outcome.handled);
+        assert!(activated.get());
+    }
+
+    #[test]
+    fn accessibility_set_value_updates_a_text_input() {
+        let (mut tree, id) = tree_with_input();
+        tree.set_focus(Some(id));
+        let mut services = EventServices::new();
+        let outcome = tree.dispatch_accessibility(
+            id,
+            AccessAction::SetValue("hello".into()),
+            &mut services,
+        );
+        assert!(outcome.handled);
+        let context = tree.ime_context().expect("focused context");
+        assert_eq!(
+            context.surrounding_text.expect("surrounding").text,
+            "hello"
+        );
     }
 
     #[test]

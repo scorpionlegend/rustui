@@ -1,7 +1,9 @@
 //! A convenience wrapper around a widget tree, theme and scale factor.
 
+use rustui_core::accessibility::AccessAction;
 use rustui_core::event::Event;
 use rustui_core::geometry::Size;
+use rustui_core::id::WidgetId;
 use rustui_render::painter::Painter;
 use rustui_render::text::TextSystem;
 use rustui_widgets::context::EventServices;
@@ -78,5 +80,15 @@ impl Ui {
     /// Routes an event.
     pub fn dispatch(&mut self, event: &Event, services: &mut EventServices<'_>) -> DispatchOutcome {
         self.tree.dispatch(event, services)
+    }
+
+    /// Routes an accessibility action requested by assistive technology.
+    pub fn dispatch_accessibility(
+        &mut self,
+        id: WidgetId,
+        action: AccessAction,
+        services: &mut EventServices<'_>,
+    ) -> DispatchOutcome {
+        self.tree.dispatch_accessibility(id, action, services)
     }
 }

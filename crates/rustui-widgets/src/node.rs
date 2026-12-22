@@ -218,6 +218,16 @@ impl WidgetNode {
         self.widget.focus_changed(focused);
     }
 
+    /// Delivers an accessibility action to this node's widget.
+    pub fn access_action(
+        &mut self,
+        ctx: &mut EventCtx<'_>,
+        action: &rustui_core::accessibility::AccessAction,
+    ) -> EventResult {
+        ctx.rect = self.rect;
+        self.widget.access_action(ctx, action)
+    }
+
     /// The widget's text baseline from the last measure, if any.
     #[must_use]
     pub fn baseline(&self) -> Option<f32> {

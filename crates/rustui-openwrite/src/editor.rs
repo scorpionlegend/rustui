@@ -516,6 +516,24 @@ impl Widget for OpenWriteEditor {
         Some(self.caret_rect)
     }
 
+    fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        match action {
+            AccessAction::Focus | AccessAction::Click => {
+                let target = ctx.target;
+                ctx.request_focus(target);
+                EventResult::HANDLED
+            }
+            AccessAction::SetValue(value) => {
+                self.editor.select_all();
+                let _ = self.editor.type_plain_text(value);
+                ctx.request_redraw();
+                ctx.request_ime_update();
+                EventResult::HANDLED
+            }
+            _ => EventResult::IGNORED,
+        }
+    }
+
     fn accessibility(&self, node: &mut AccessNode) {
         node.role = Role::MultilineTextInput;
         node.value = Some(self.text());

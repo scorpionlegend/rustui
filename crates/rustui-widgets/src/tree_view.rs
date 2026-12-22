@@ -283,6 +283,27 @@ impl Widget for TreeNode {
         }
     }
 
+    fn access_action(
+        &mut self,
+        ctx: &mut EventCtx<'_>,
+        action: &AccessAction,
+    ) -> EventResult {
+        match action {
+            AccessAction::Expand => {
+                self.expanded = true;
+            }
+            AccessAction::Collapse => {
+                self.expanded = false;
+            }
+            AccessAction::Click => {
+                self.expanded = !self.expanded;
+            }
+            _ => return EventResult::IGNORED,
+        }
+        ctx.request_redraw();
+        EventResult::HANDLED
+    }
+
     fn accessibility(&self, node: &mut rustui_core::accessibility::AccessNode) {
         node.role = Role::TreeItem;
         node.label = Some(self.label.clone());

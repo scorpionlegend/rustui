@@ -607,6 +607,23 @@ impl Widget for TextInput {
         Some(self.baseline)
     }
 
+    fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        match action {
+            AccessAction::Focus | AccessAction::Click => {
+                let target = ctx.target;
+                ctx.request_focus(target);
+                EventResult::HANDLED
+            }
+            AccessAction::SetValue(value) => {
+                self.set_text(value.clone());
+                ctx.request_redraw();
+                ctx.request_ime_update();
+                EventResult::HANDLED
+            }
+            _ => EventResult::IGNORED,
+        }
+    }
+
     fn accessibility(&self, node: &mut AccessNode) {
         node.role = Role::TextInput;
         node.value = Some(self.text.clone());

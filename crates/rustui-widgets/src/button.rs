@@ -165,6 +165,22 @@ impl Widget for Button {
         self.focused = focused;
     }
 
+    fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        match action {
+            AccessAction::Click => {
+                self.activate();
+                ctx.request_redraw();
+                EventResult::HANDLED
+            }
+            AccessAction::Focus => {
+                let target = ctx.target;
+                ctx.request_focus(target);
+                EventResult::HANDLED
+            }
+            _ => EventResult::IGNORED,
+        }
+    }
+
     fn accessibility(&self, node: &mut AccessNode) {
         node.role = Role::Button;
         node.label = Some(self.label.clone());

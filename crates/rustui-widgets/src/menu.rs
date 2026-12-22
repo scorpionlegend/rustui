@@ -401,6 +401,18 @@ impl Widget for MenuItem {
         }
     }
 
+    fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        match action {
+            AccessAction::Click => self.activate(ctx),
+            AccessAction::Focus => {
+                let target = ctx.target;
+                ctx.request_focus(target);
+                EventResult::HANDLED
+            }
+            _ => EventResult::IGNORED,
+        }
+    }
+
     fn accessibility(&self, node: &mut AccessNode) {
         node.role = Role::MenuItem;
         node.label = Some(self.label.clone());

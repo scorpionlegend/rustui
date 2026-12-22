@@ -304,6 +304,22 @@ impl Widget for ScrollView {
         Some(self.viewport)
     }
 
+    fn access_action(
+        &mut self,
+        ctx: &mut EventCtx<'_>,
+        action: &rustui_core::accessibility::AccessAction,
+    ) -> EventResult {
+        if let rustui_core::accessibility::AccessAction::ScrollBy(delta) = action {
+            self.offset.x += delta.x;
+            self.offset.y += delta.y;
+            self.clamp_offset();
+            ctx.request_redraw();
+            EventResult::HANDLED
+        } else {
+            EventResult::IGNORED
+        }
+    }
+
     fn accessibility(&self, node: &mut rustui_core::accessibility::AccessNode) {
         node.role = Role::ScrollView;
     }
