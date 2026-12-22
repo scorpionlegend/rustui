@@ -1,0 +1,569 @@
+﻿//! Recursive-descent parser for the XML/HTML-inspired `.rui` grammar.
+//!
+//! Supported syntax:
+//!
+//! - opening tags `<column spacing="8">`
+//! - closing tags `</column>`
+//! - self-closing tags `<label text="Hi" />`
+//! - attributes with double-quoted, single-quoted or bare values, or no value
+//! - comments `<!-- ... -->`
+//! - text content
+//!
+//! Whitespace, including newlines, is allowed between attributes, which makes
+//! multiline attributes natural. The parser recovers from errors: it always
+//! returns a [`Document`] plus every [`Error`] it found.
+
+use std::fmt;
+
+use crate::ast::{Attribute, Comment, Document, Element, Node, Text};
+use crate::span::Span;
+
+/// A parse diagnostic.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Error {
+    /// What went wrong.
+    pub message: String,
+    /// Where it went wrong.
+    pub span: Span,
+}
+
+impl Error {
+    /// Creates an error.
+    #[must_use]
+    pub fn new(message: impl Into<String>, span: Span) -> Self {
+        Self {
+            message: message.into(),
+            span,
+        }
+    }
+
+    /// One-based line and column of the error.
+    #[must_use]
+    pub fn line_column(&self, source: &str) -> (usize, usize) {
+        self.span.line_column(source)
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{}", self.message)
+    }
+}
+
+impl std::error::Error for Error {}
+
+/// A parsed document together with any diagnostics.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ParseResult {
+    /// The recovered syntax tree.
+    pub document: Document,
+    /// Diagnostics in source order.
+    pub errors: Vec<Error>,
+}
+
+impl ParseResult {
+    /// Whether parsing produced no diagnostics.
+    #[must_use]
+    pub fn is_ok(&self) -> bool {
+        self.errors.is_empty()
+    }
+}
+
+/// Parses `.rui` source.
+#[must_use]
+pub fn parse(source: &str) -> ParseResult {
+    Parser::new(source).parse()
+}
+
+struct Parser<'a> {
+    source: &'a str,
+    position: usize,
+    errors: Vec<Error>,
+}
+
+impl<'a> Parser<'a> {
+    fn new(source: &'a str) -> Self {
+        Self {
+            source,
+            position: 0,
+            errors: Vec::new(),
+        }
+    }
+
+    fn parse(mut self) -> ParseResult {
+        let mut nodes = Vec::new();
+        while !self.eof() {
+            let before = self.position;
+            if let Some(node) = self.parse_node() {
+                nodes.push(node);
+            }
+            if self.position == before {
+                self.bump();
+            }
+        }
+        ParseResult {
+            document: Document { nodes },
+            errors: self.errors,
+        }
+    }
+
+    fn eof(&self) -> bool {
+        self.position >= self.source.len()
+    }
+
+    fn rest(&self) -> &'a str {
+        &self.source[self.position..]
+    }
+
+    fn starts_with(&self, pattern: &str) -> bool {
+        self.rest().starts_with(pattern)
+    }
+
+    fn peek(&self) -> Option<char> {
+        self.rest().chars().next()
+    }
+
+    fn bump(&mut self) {
+        if let Some(character) = self.peek() {
+            self.position += character.len_utf8();
+        }
+    }
+
+    fn skip_whitespace(&mut self) {
+        while self.peek().is_some_and(char::is_whitespace) {
+            self.bump();
+        }
+    }
+
+    fn error(&mut self, message: impl Into<String>, span: Span) {
+        self.errors.push(Error::new(message, span));
+    }
+
+    // -- nodes -------------------------------------------------------------
+
+    fn parse_node(&mut self) -> Option<Node> {
+        if self.starts_with("<!--") {
+            return self.parse_comment().map(Node::Comment);
+        }
+        if self.starts_with("</") {
+            let start = self.position;
+            self.position += 2;
+            let name = self.parse_name().unwrap_or_default();
+            self.skip_whitespace();
+            if self.starts_with(">") {
+                self.position += 1;
+            }
+            self.error(
+                format!("unexpected closing tag `</{name}>`"),
+                Span::new(start, self.position),
+            );
+            return None;
+        }
+        if self.starts_with("<") {
+            return self.parse_element().map(Node::Element);
+        }
+        self.parse_text().map(Node::Text)
+    }
+
+    fn parse_text(&mut self) -> Option<Text> {
+        let start = self.position;
+        while !self.eof() && !self.starts_with("<") {
+            self.bump();
+        }
+        let span = Span::new(start, self.position);
+        let text = span.text(self.source).to_string();
+        if text.trim().is_empty() {
+            None
+        } else {
+            Some(Text { text, span })
+        }
+    }
+
+    fn parse_comment(&mut self) -> Option<Comment> {
+        let start = self.position;
+        self.position += "<!--".len();
+        match self.rest().find("-->") {
+            Some(index) => {
+                let text_end = self.position + index;
+                let text = self.source[self.position..text_end].to_string();
+                self.position = text_end + "-->".len();
+                Some(Comment {
+                    text,
+                    span: Span::new(start, self.position),
+                })
+            }
+            None => {
+                self.position = self.source.len();
+                self.error("unterminated comment", Span::new(start, self.position));
+                None
+            }
+        }
+    }
+
+    // -- elements ----------------------------------------------------------
+
+    fn parse_element(&mut self) -> Option<Element> {
+        let start = self.position;
+        self.position += 1; // '<'
+        let name_start = self.position;
+        let Some(name) = self.parse_name() else {
+            self.error("expected a tag name", Span::new(start, self.position));
+            return None;
+        };
+        let name_span = Span::new(name_start, self.position);
+
+        let mut attributes = Vec::new();
+        loop {
+            self.skip_whitespace();
+            if self.eof() {
+                self.error(
+                    format!("unterminated tag `<{name}>`"),
+                    Span::new(start, self.position),
+                );
+                return None;
+            }
+            if self.starts_with("/>") {
+                self.position += 2;
+                return Some(Element {
+                    name,
+                    name_span,
+                    attributes,
+                    children: Vec::new(),
+                    self_closing: true,
+                    span: Span::new(start, self.position),
+                });
+            }
+            if self.starts_with(">") {
+                self.position += 1;
+                break;
+            }
+            let before = self.position;
+            if let Some(attribute) = self.parse_attribute() {
+                attributes.push(attribute);
+            }
+            if self.position == before {
+                self.error(
+                    "expected an attribute or the end of the tag",
+                    Span::empty(self.position),
+                );
+                self.bump();
+            }
+        }
+
+        let mut children = Vec::new();
+        loop {
+            if self.eof() {
+                self.error(
+                    format!("unclosed element `<{name}>`"),
+                    Span::new(start, self.position),
+                );
+                break;
+            }
+            if self.starts_with("</") {
+                let close_start = self.position;
+                self.position += 2;
+                let close_name = self.parse_name().unwrap_or_default();
+                self.skip_whitespace();
+                if self.starts_with(">") {
+                    self.position += 1;
+                } else {
+                    self.error(
+                        "expected `>` to end the closing tag",
+                        Span::new(close_start, self.position),
+                    );
+                }
+                if close_name != name {
+                    self.error(
+                        format!("mismatched closing tag: expected `</{name}>`, found `</{close_name}>`"),
+                        Span::new(close_start, self.position),
+                    );
+                }
+                break;
+            }
+            let before = self.position;
+            if let Some(node) = self.parse_node() {
+                children.push(node);
+            }
+            if self.position == before {
+                self.bump();
+            }
+        }
+
+        Some(Element {
+            name,
+            name_span,
+            attributes,
+            children,
+            self_closing: false,
+            span: Span::new(start, self.position),
+        })
+    }
+
+    fn parse_attribute(&mut self) -> Option<Attribute> {
+        let start = self.position;
+        let name = self.parse_name()?;
+        let name_span = Span::new(start, self.position);
+        self.skip_whitespace();
+        if !self.starts_with("=") {
+            return Some(Attribute {
+                name,
+                name_span,
+                value: None,
+                value_span: None,
+                span: name_span,
+            });
+        }
+        self.position += 1;
+        self.skip_whitespace();
+        let (value, value_span) = self.parse_value()?;
+        Some(Attribute {
+            name,
+            name_span,
+            value: Some(value),
+            value_span: Some(value_span),
+            span: Span::new(start, self.position),
+        })
+    }
+
+    fn parse_value(&mut self) -> Option<(String, Span)> {
+        let Some(first) = self.peek() else {
+            self.error("expected an attribute value", Span::empty(self.position));
+            return None;
+        };
+        if first == '"' || first == '\'' {
+            let quote = first;
+            let quote_start = self.position;
+            self.bump();
+            let start = self.position;
+            while let Some(character) = self.peek() {
+                if character == quote {
+                    break;
+                }
+                self.bump();
+            }
+            let end = self.position;
+            let value = self.source[start..end].to_string();
+            if self.eof() {
+                self.error(
+                    "unterminated attribute value",
+                    Span::new(quote_start, self.position),
+                );
+            } else {
+                self.bump();
+            }
+            Some((value, Span::new(quote_start, self.position)))
+        } else {
+            let start = self.position;
+            while let Some(character) = self.peek() {
+                if character.is_whitespace() || matches!(character, '>' | '/') {
+                    break;
+                }
+                self.bump();
+            }
+            if start == self.position {
+                self.error(
+                    "expected an attribute value",
+                    Span::empty(self.position),
+                );
+                None
+            } else {
+                Some((
+                    self.source[start..self.position].to_string(),
+                    Span::new(start, self.position),
+                ))
+            }
+        }
+    }
+
+    fn parse_name(&mut self) -> Option<String> {
+        let start = self.position;
+        while let Some(character) = self.peek() {
+            if character.is_whitespace()
+                || matches!(character, '<' | '>' | '/' | '=' | '"' | '\'')
+            {
+                break;
+            }
+            self.bump();
+        }
+        if start == self.position {
+            None
+        } else {
+            Some(self.source[start..self.position].to_string())
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn document(source: &str) -> Document {
+        let result = parse(source);
+        assert!(result.is_ok(), "unexpected errors: {:?}", result.errors);
+        result.document
+    }
+
+    #[test]
+    fn parses_nested_elements() {
+        let document = document(
+            r#"<window title="Main"><column><label text="Hi" /></column></window>"#,
+        );
+        let window = document.element("window").expect("window");
+        assert_eq!(window.attribute_value("title"), Some("Main"));
+        assert!(!window.self_closing);
+        let column = window.elements().next().expect("column");
+        let label = column.elements().next().expect("label");
+        assert_eq!(label.name, "label");
+        assert!(label.self_closing);
+        assert!(document.element("missing").is_none());
+    }
+
+    #[test]
+    fn parses_multiline_attributes() {
+        let document = document(
+            "<button\n    label=\"Send\"\n    enabled = \"false\"\n    primary\n/>",
+        );
+        let button = document.element("button").expect("button");
+        assert_eq!(button.attributes.len(), 3);
+        assert_eq!(button.attribute_value("label"), Some("Send"));
+        assert_eq!(button.attribute_value("enabled"), Some("false"));
+        assert_eq!(button.attribute("primary").expect("primary").value(), None);
+        assert!(button.self_closing);
+    }
+
+    #[test]
+    fn parses_both_quote_styles() {
+        let document = document("<a one='single' two=\"double\" />");
+        let element = document.element("a").expect("a");
+        assert_eq!(element.attribute_value("one"), Some("single"));
+        assert_eq!(element.attribute_value("two"), Some("double"));
+    }
+
+    #[test]
+    fn parses_bare_values() {
+        let document = document("<a width=100 count=3 />");
+        let element = document.element("a").expect("a");
+        assert_eq!(element.attribute_value("width"), Some("100"));
+        assert_eq!(element.attribute_value("count"), Some("3"));
+    }
+
+    #[test]
+    fn parses_comments() {
+        let document = document("<!-- hello <not a tag> --><a />");
+        assert_eq!(document.nodes.len(), 2);
+        match &document.nodes[0] {
+            Node::Comment(comment) => assert_eq!(comment.text, " hello <not a tag> "),
+            other => panic!("unexpected {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parses_text_content() {
+        let document = document("<label>hello world</label>");
+        let label = document.element("label").expect("label");
+        assert_eq!(label.text(), "hello world");
+        assert!(matches!(&label.children[0], Node::Text(text) if text.text == "hello world"));
+    }
+
+    #[test]
+    fn skips_whitespace_only_text() {
+        let document = document("<column>\n    <a />\n    <b />\n</column>");
+        let column = document.element("column").expect("column");
+        assert_eq!(column.children.len(), 2, "only elements: {:?}", column.children);
+        assert_eq!(column.elements().count(), 2);
+    }
+
+    #[test]
+    fn spans_cover_the_source() {
+        let source = "<a x=\"1\" />";
+        let document = document(source);
+        let element = document.element("a").expect("a");
+        assert_eq!(element.span.text(source), source);
+        assert_eq!(element.name_span.text(source), "a");
+        let attribute = element.attribute("x").expect("x");
+        assert_eq!(attribute.name_span.text(source), "x");
+        assert_eq!(attribute.value_span.expect("value").text(source), "\"1\"");
+        assert_eq!(attribute.span.text(source), "x=\"1\"");
+    }
+
+    #[test]
+    fn reports_mismatched_closing_tags() {
+        let result = parse("<a><b></a>");
+        assert!(!result.is_ok());
+        assert!(
+            result.errors.iter().any(|error| error.message.contains("mismatched")),
+            "errors: {:?}",
+            result.errors
+        );
+        assert!(result.document.element("a").is_some(), "recovers");
+    }
+
+    #[test]
+    fn reports_unterminated_comment() {
+        let result = parse("<a /><!-- oops");
+        assert!(!result.is_ok());
+        assert!(result.errors[0].message.contains("unterminated comment"));
+    }
+
+    #[test]
+    fn reports_unterminated_tag() {
+        let result = parse("<a x=\"1\"");
+        assert!(!result.is_ok());
+        assert!(
+            result.errors.iter().any(|error| error.message.contains("unterminated")),
+            "errors: {:?}",
+            result.errors
+        );
+    }
+
+    #[test]
+    fn reports_unclosed_element() {
+        let result = parse("<a><b />");
+        assert!(!result.is_ok());
+        assert!(
+            result.errors.iter().any(|error| error.message.contains("unclosed")),
+            "errors: {:?}",
+            result.errors
+        );
+    }
+
+    #[test]
+    fn reports_unterminated_attribute_value() {
+        let result = parse("<a x=\"oops />");
+        assert!(!result.is_ok());
+        assert!(
+            result.errors.iter().any(|error| error.message.contains("unterminated attribute")),
+            "errors: {:?}",
+            result.errors
+        );
+    }
+
+    #[test]
+    fn errors_report_line_and_column() {
+        let source = "<a>\n  <b>\n</a>";
+        let result = parse(source);
+        let error = result
+            .errors
+            .iter()
+            .find(|error| error.message.contains("mismatched"))
+            .expect("mismatch error");
+        assert_eq!(error.line_column(source), (3, 1));
+    }
+
+    #[test]
+    fn unexpected_closing_tag_is_an_error() {
+        let result = parse("</a>");
+        assert!(!result.is_ok());
+        assert!(result.errors[0].message.contains("unexpected closing tag"));
+        assert!(result.document.nodes.is_empty());
+    }
+
+    #[test]
+    fn empty_input_is_an_empty_document() {
+        let result = parse("   \n  ");
+        assert!(result.is_ok());
+        assert!(result.document.is_empty());
+        assert!(result.document.nodes.is_empty());
+    }
+}
+

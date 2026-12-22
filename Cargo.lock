@@ -2204,6 +2204,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustui-rui"
+version = "0.1.0"
+
+[[package]]
 name = "rustui-text"
 version = "0.1.0"
 dependencies = [

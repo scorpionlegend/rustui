@@ -9,6 +9,7 @@ members = [
     "crates/rustui-platform",
     "crates/rustui-render",
     "crates/rustui-render-software",
+    "crates/rustui-rui",
     "crates/rustui-text",
     "crates/rustui-widgets",
 ]
