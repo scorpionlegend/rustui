@@ -128,7 +128,7 @@ Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk int
 | Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | 🟩 Finished (`rustui-openwrite::FontBridge`) |
 | Unit conversion (OpenWrite points to RustUI DIPs) | 🟩 Finished (`rustui-openwrite::UnitScale`, used by the paint bridge) |
 | Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing | 🟩 Finished (OpenWrite `KeyboardCommand`s, text+HTML clipboard, layout selection rects, layout caret geometry and pointer hit testing) |
-| IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | 🟥 Planned |
+| IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | 🟩 Finished (`rustui-openwrite::ImeBridge`; caret follows the composition cursor) |
 | Sample editor demo and integration tests using a fake clipboard and a headless renderer | 🟥 Planned |
 | Exit criterion: a small document can be edited, formatted, undone/redone, copied and pasted | 🟥 Planned |
 | Exit criterion: IME preedit appears without modifying the document, and commit is atomic | 🟥 Planned |

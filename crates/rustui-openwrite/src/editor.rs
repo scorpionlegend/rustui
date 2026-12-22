@@ -25,11 +25,12 @@ use openwrite::{
 };
 
 use crate::fonts::FontBridge;
+use crate::ime::ImeBridge;
 use crate::paint::PaintBridge;
 use crate::rustui::core::accessibility::{AccessAction, AccessNode, Role};
 use crate::rustui::core::event::{Event, EventResult, PointerButton, PointerKind};
 use crate::rustui::core::geometry::{Constraints, Edges, Point, Rect, Size};
-use crate::rustui::core::ime::{ImeContext, ImeEvent, SurroundingText, TextInputKind};
+use crate::rustui::core::ime::{ImeContext, ImeEvent, TextInputKind};
 use crate::rustui::core::keyboard::{Key, KeyEvent, NamedKey};
 use crate::rustui::core::text_input::{InputResult, TextInputClient};
 use crate::rustui::render::command::Path;
@@ -215,52 +216,16 @@ impl OpenWriteEditor {
 
 impl TextInputClient for OpenWriteEditor {
     fn ime_context(&self) -> ImeContext {
-        let document = self.editor.document();
-        let selection = self.editor.selection();
-        let range = document.offset_of(selection.start())..document.offset_of(selection.end());
-        ImeContext::enabled(self.caret_rect)
-            .with_kind(TextInputKind::Multiline)
-            .with_surrounding_text(SurroundingText::new(document.plain_text(), range))
+        ImeBridge::context(
+            self.editor.document(),
+            self.editor.selection(),
+            self.caret_rect,
+            TextInputKind::Multiline,
+        )
     }
 
     fn ime_event(&mut self, event: ImeEvent) -> InputResult {
-        match event {
-            ImeEvent::Preedit { text, cursor } => {
-                if !self.editor.is_composing() {
-                    let selection = self.editor.selection();
-                    if self.editor.start_composition(selection).is_err() {
-                        return InputResult::IGNORED;
-                    }
-                }
-                let cursor = cursor.map(|range| range.start);
-                if self.editor.set_composition_text(&text, cursor).is_ok() {
-                    InputResult::IME_UPDATED
-                } else {
-                    InputResult::IGNORED
-                }
-            }
-            ImeEvent::Commit(text) => {
-                if self.editor.is_composing() {
-                    if !text.is_empty() {
-                        let _ = self.editor.set_composition_text(&text, None);
-                    }
-                    let _ = self.editor.commit_composition();
-                } else if !text.is_empty() {
-                    let _ = self.editor.type_plain_text(&text);
-                }
-                InputResult::IME_UPDATED
-            }
-            ImeEvent::Cancel => {
-                if self.editor.is_composing() {
-                    let _ = self.editor.cancel_composition();
-                    InputResult::IME_UPDATED
-                } else {
-                    InputResult::IGNORED
-                }
-            }
-            ImeEvent::Enabled | ImeEvent::Disabled => InputResult::IGNORED,
-            _ => InputResult::IGNORED,
-        }
+        ImeBridge::event(&mut self.editor, event)
     }
 
     fn key_event(&mut self, event: &KeyEvent) -> InputResult {
@@ -406,7 +371,12 @@ impl Widget for OpenWriteEditor {
                 let _ = openwrite::render(&layout.display_list(), &mut bridge);
             }
 
-            if let Some(rect) = layout.caret_rect(self.editor.selection().focus()) {
+            // During composition the caret follows the preedit cursor.
+            let caret_position = self
+                .editor
+                .composition_caret()
+                .map_or_else(|| self.editor.selection().focus(), |selection| selection.focus());
+            if let Some(rect) = layout.caret_rect(caret_position) {
                 self.caret_rect = self.map_rect(rect, origin);
             }
             if self.focused && self.caret_visible {

@@ -27,11 +27,13 @@
 
 pub mod editor;
 pub mod fonts;
+pub mod ime;
 pub mod paint;
 pub mod units;
 
 pub use editor::OpenWriteEditor;
 pub use fonts::FontBridge;
+pub use ime::ImeBridge;
 pub use paint::{FontResolver, MediaResolver, NoFonts, PaintBridge};
 pub use units::{DIPS_PER_POINT, UnitScale};
 
