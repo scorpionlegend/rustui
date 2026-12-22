@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 pub mod accelerator;
+pub mod animation;
 pub mod button;
 pub mod containers;
 pub mod context;
@@ -32,6 +33,7 @@ pub mod tree;
 pub mod widget;
 
 pub use accelerator::Accelerator;
+pub use animation::{Clock, Easing, Keyframe, ManualClock, RealClock, Timeline, Transition};
 pub use button::Button;
 pub use dialog::Dialog;
 pub use drop::DropTarget;

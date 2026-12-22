@@ -150,7 +150,7 @@ Depends on: M0 and M2; can overlap with M3.
 | Lists, tables, tabs, trees and dialogs | 🟩 Finished (`List`, `Table`, `Tabs`, `Tree`/`TreeNode`, `Dialog`) |
 | Pointer capture, hover tracking, drag-and-drop payload handling and keyboard accelerators | 🟩 Finished (`EventCtx` capture, tree hover Enter/Leave, `DropTarget`, and parsed `Accelerator` routing) |
 | Token-based style system with state selectors and theme switching | 🟩 Finished (`TokenSet`, `StateSet` selectors, `StyleSheet` rules, `StyleTheme` light/dark switching) |
-| Animation primitives (timeline, easing, transitions) with a pluggable clock | 🟥 Planned |
+| Animation primitives (timeline, easing, transitions) with a pluggable clock | 🟩 Finished (`Easing`, `Timeline`, `Transition`, `Clock` with `RealClock`/`ManualClock`) |
 | Accessibility actions routed back to widgets | 🟥 Planned |
 | Widget tests for focus order, event propagation and layout invariants | 🟥 Planned |
 | Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | 🟥 Planned |
