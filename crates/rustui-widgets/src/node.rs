@@ -147,6 +147,14 @@ impl WidgetNode {
         self.widget.event(ctx, &mut self.children, event)
     }
 
+    /// Dispatches an event to this node's widget with its own children.
+    ///
+    /// Unlike [`dispatch`](Self::dispatch) this does not overwrite
+    /// [`EventCtx::rect`], so callers can supply a rect.
+    pub fn dispatch_event(&mut self, ctx: &mut EventCtx<'_>, event: &Event) -> EventResult {
+        self.widget.event(ctx, &mut self.children, event)
+    }
+
     /// The deepest node containing `point`.
     #[must_use]
     pub fn hit_test(&self, point: Point) -> Option<WidgetId> {
