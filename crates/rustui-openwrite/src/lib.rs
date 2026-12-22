@@ -25,6 +25,10 @@
 
 #![forbid(unsafe_code)]
 
+pub mod editor;
+
+pub use editor::OpenWriteEditor;
+
 pub use openwrite;
 pub use rustui;
 

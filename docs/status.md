@@ -32,7 +32,7 @@ exists and is tested; "planned" means the milestone is in
 | Requirement | Status |
 | --- | --- |
 | OpenWrite remains independent | Enforced: only the separate `rustui-openwrite` adapter crate depends on it |
-| Custom text-input clients | `TextInputClient` implemented and tested |
+| Custom text-input clients | `TextInputClient` implemented and tested; `OpenWriteEditor` in `rustui-openwrite` hosts an OpenWrite editor |
 | Native keyboard input | Event contract exists; backend planned |
 | IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` from the TSF composition sink, text-store writes, or legacy winit IME events; implementation complete and routing covered by synthetic tests; real-IME validation is tracked in M7 because it needs a machine with an enabled CJK IME |
 | Preedit text / commit / cancel | Contract; built-in `TextInput` demonstrates it |
