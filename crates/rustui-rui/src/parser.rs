@@ -15,7 +15,7 @@
 
 use std::fmt;
 
-use crate::ast::{Attribute, Comment, Document, Element, Node, Text};
+use crate::ast::{Attribute, AttributeValue, Comment, Document, Element, Node, Text};
 use crate::span::Span;
 
 /// A parse diagnostic.
@@ -325,7 +325,7 @@ impl<'a> Parser<'a> {
         })
     }
 
-    fn parse_value(&mut self) -> Option<(String, Span)> {
+    fn parse_value(&mut self) -> Option<(AttributeValue, Span)> {
         let Some(first) = self.peek() else {
             self.error("expected an attribute value", Span::empty(self.position));
             return None;
@@ -351,7 +351,10 @@ impl<'a> Parser<'a> {
             } else {
                 self.bump();
             }
-            Some((value, Span::new(quote_start, self.position)))
+            Some((
+                AttributeValue::parse(&value, true),
+                Span::new(quote_start, self.position),
+            ))
         } else {
             let start = self.position;
             while let Some(character) = self.peek() {
@@ -367,8 +370,9 @@ impl<'a> Parser<'a> {
                 );
                 None
             } else {
+                let raw = &self.source[start..self.position];
                 Some((
-                    self.source[start..self.position].to_string(),
+                    AttributeValue::parse(raw, false),
                     Span::new(start, self.position),
                 ))
             }
@@ -409,7 +413,7 @@ mod tests {
             r#"<window title="Main"><column><label text="Hi" /></column></window>"#,
         );
         let window = document.element("window").expect("window");
-        assert_eq!(window.attribute_value("title"), Some("Main"));
+        assert_eq!(window.string("title"), Some("Main"));
         assert!(!window.self_closing);
         let column = window.elements().next().expect("column");
         let label = column.elements().next().expect("label");
@@ -425,26 +429,60 @@ mod tests {
         );
         let button = document.element("button").expect("button");
         assert_eq!(button.attributes.len(), 3);
-        assert_eq!(button.attribute_value("label"), Some("Send"));
-        assert_eq!(button.attribute_value("enabled"), Some("false"));
+        assert_eq!(button.string("label"), Some("Send"));
+        assert_eq!(button.string("enabled"), Some("false"));
         assert_eq!(button.attribute("primary").expect("primary").value(), None);
         assert!(button.self_closing);
+    }
+
+    #[test]
+    fn classifies_numbers_and_booleans() {
+        let document = document(
+            r#"<a int=12 float=-3.5 exp=1e2 yes=true no=false word=main quoted="42" nan=NaN inf=inf />"#,
+        );
+        let element = document.element("a").expect("a");
+        assert_eq!(element.number("int"), Some(12.0));
+        assert_eq!(element.number("float"), Some(-3.5));
+        assert_eq!(element.number("exp"), Some(100.0));
+        assert_eq!(element.boolean("yes"), Some(true));
+        assert_eq!(element.boolean("no"), Some(false));
+        assert_eq!(element.string("word"), Some("main"));
+        assert_eq!(
+            element.string("quoted"),
+            Some("42"),
+            "quoted numbers stay strings"
+        );
+        assert_eq!(element.string("nan"), Some("NaN"), "non-finite is a string");
+        assert_eq!(element.string("inf"), Some("inf"));
+        assert_eq!(element.number("word"), None);
+        assert_eq!(element.boolean("int"), None);
+        assert_eq!(element.string("int"), None);
+    }
+
+    #[test]
+    fn quoted_booleans_are_strings() {
+        let document = document(r#"<a flag="true" /><b flag=true />"#);
+        assert_eq!(document.element("a").expect("a").string("flag"), Some("true"));
+        assert_eq!(
+            document.element("b").expect("b").boolean("flag"),
+            Some(true)
+        );
     }
 
     #[test]
     fn parses_both_quote_styles() {
         let document = document("<a one='single' two=\"double\" />");
         let element = document.element("a").expect("a");
-        assert_eq!(element.attribute_value("one"), Some("single"));
-        assert_eq!(element.attribute_value("two"), Some("double"));
+        assert_eq!(element.string("one"), Some("single"));
+        assert_eq!(element.string("two"), Some("double"));
     }
 
     #[test]
     fn parses_bare_values() {
         let document = document("<a width=100 count=3 />");
         let element = document.element("a").expect("a");
-        assert_eq!(element.attribute_value("width"), Some("100"));
-        assert_eq!(element.attribute_value("count"), Some("3"));
+        assert_eq!(element.number("width"), Some(100.0));
+        assert_eq!(element.number("count"), Some(3.0));
     }
 
     #[test]
@@ -566,4 +604,5 @@ mod tests {
         assert!(result.document.nodes.is_empty());
     }
 }
+
 

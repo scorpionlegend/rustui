@@ -97,10 +97,28 @@ impl Element {
         self.attributes.iter().find(|attribute| attribute.name == name)
     }
 
-    /// The value of the attribute named `name`.
+    /// The typed value of the attribute named `name`.
     #[must_use]
-    pub fn attribute_value(&self, name: &str) -> Option<&str> {
+    pub fn attribute_value(&self, name: &str) -> Option<&AttributeValue> {
         self.attribute(name).and_then(Attribute::value)
+    }
+
+    /// The string value of the attribute named `name`.
+    #[must_use]
+    pub fn string(&self, name: &str) -> Option<&str> {
+        self.attribute_value(name).and_then(AttributeValue::as_str)
+    }
+
+    /// The numeric value of the attribute named `name`.
+    #[must_use]
+    pub fn number(&self, name: &str) -> Option<f32> {
+        self.attribute_value(name).and_then(AttributeValue::as_number)
+    }
+
+    /// The boolean value of the attribute named `name`.
+    #[must_use]
+    pub fn boolean(&self, name: &str) -> Option<bool> {
+        self.attribute_value(name).and_then(AttributeValue::as_bool)
     }
 
     /// Child elements.
@@ -122,14 +140,14 @@ impl Element {
 }
 
 /// One `name="value"` attribute.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Attribute {
     /// Attribute name.
     pub name: String,
     /// Span of the name.
     pub name_span: Span,
-    /// The value, already unquoted; `None` for boolean attributes.
-    pub value: Option<String>,
+    /// The typed value; `None` for valueless attributes like `disabled`.
+    pub value: Option<AttributeValue>,
     /// Span of the value including quotes.
     pub value_span: Option<Span>,
     /// Span from the name to the end of the value.
@@ -137,10 +155,84 @@ pub struct Attribute {
 }
 
 impl Attribute {
-    /// The value as a string slice.
+    /// The typed value.
     #[must_use]
-    pub fn value(&self) -> Option<&str> {
-        self.value.as_deref()
+    pub fn value(&self) -> Option<&AttributeValue> {
+        self.value.as_ref()
+    }
+}
+
+/// A typed attribute value.
+///
+/// Quoted values are always strings. Bare values are booleans (`true`,
+/// `false`), finite numbers (`12`, `-3.5`) or strings for anything else.
+///
+/// ```
+/// use rustui_rui::parse;
+///
+/// let result = parse(r#"<a x="42" y=42 z=true name=main />"#);
+/// let a = result.document.element("a").expect("a");
+/// assert_eq!(a.string("x"), Some("42"), "quoted stays a string");
+/// assert_eq!(a.number("y"), Some(42.0));
+/// assert_eq!(a.boolean("z"), Some(true));
+/// assert_eq!(a.string("name"), Some("main"));
+/// ```
+#[derive(Clone, Debug, PartialEq)]
+pub enum AttributeValue {
+    /// A quoted value or a bare word.
+    String(String),
+    /// A finite bare number.
+    Number(f32),
+    /// A bare `true` or `false`.
+    Boolean(bool),
+}
+
+impl AttributeValue {
+    /// Classifies a raw value.
+    ///
+    /// `quoted` values are always strings; bare values become booleans for
+    /// `true`/`false`, numbers for finite numeric tokens and strings
+    /// otherwise.
+    #[must_use]
+    pub fn parse(raw: &str, quoted: bool) -> Self {
+        if quoted {
+            return Self::String(raw.to_string());
+        }
+        match raw {
+            "true" => Self::Boolean(true),
+            "false" => Self::Boolean(false),
+            _ => match raw.parse::<f32>() {
+                Ok(number) if number.is_finite() => Self::Number(number),
+                _ => Self::String(raw.to_string()),
+            },
+        }
+    }
+
+    /// The string value, if this is a string.
+    #[must_use]
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Self::String(text) => Some(text),
+            Self::Number(_) | Self::Boolean(_) => None,
+        }
+    }
+
+    /// The number, if this is a number.
+    #[must_use]
+    pub fn as_number(&self) -> Option<f32> {
+        match self {
+            Self::Number(number) => Some(*number),
+            Self::String(_) | Self::Boolean(_) => None,
+        }
+    }
+
+    /// The boolean, if this is a boolean.
+    #[must_use]
+    pub fn as_bool(&self) -> Option<bool> {
+        match self {
+            Self::Boolean(value) => Some(*value),
+            Self::String(_) | Self::Number(_) => None,
+        }
     }
 }
 

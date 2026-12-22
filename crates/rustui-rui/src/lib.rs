@@ -10,7 +10,7 @@
 //! let result = parse(r#"<column spacing="8"><label text="Hi" /></column>"#);
 //! assert!(result.is_ok());
 //! let column = result.document.element("column").expect("column");
-//! assert_eq!(column.attribute_value("spacing"), Some("8"));
+//! assert_eq!(column.string("spacing"), Some("8"));
 //! assert_eq!(column.elements().count(), 1);
 //! ```
 
@@ -20,6 +20,6 @@ pub mod ast;
 pub mod parser;
 pub mod span;
 
-pub use ast::{Attribute, Comment, Document, Element, Node, Text};
+pub use ast::{Attribute, AttributeValue, Comment, Document, Element, Node, Text};
 pub use parser::{Error, ParseResult, parse};
 pub use span::Span;
