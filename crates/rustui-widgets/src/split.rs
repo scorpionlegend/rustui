@@ -256,6 +256,7 @@ impl Widget for SplitPane {
                     && self.split(self.rect).2.contains(pointer.position) =>
             {
                 self.dragging = true;
+                ctx.capture_pointer();
                 ctx.request_redraw();
                 ctx.stop_propagation();
                 EventResult::HANDLED
@@ -267,6 +268,7 @@ impl Widget for SplitPane {
             }
             PointerKind::Up if self.dragging && pointer.button == Some(PointerButton::Primary) => {
                 self.dragging = false;
+                ctx.release_pointer();
                 ctx.request_redraw();
                 EventResult::HANDLED
             }

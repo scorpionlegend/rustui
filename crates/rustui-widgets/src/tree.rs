@@ -1,7 +1,7 @@
 //! The retained widget tree: layout, painting, focus and event routing.
 
 use rustui_core::accessibility::AccessNode;
-use rustui_core::event::{DragDropEvent, Event, EventPhase};
+use rustui_core::event::{DragDropEvent, Event, EventPhase, PointerEvent, PointerKind};
 use rustui_core::geometry::{Constraints, Point, Rect, Size};
 use rustui_core::id::WidgetId;
 use rustui_core::ime::ImeContext;
@@ -10,6 +10,7 @@ use rustui_render::damage::DamageRegion;
 use rustui_render::painter::Painter;
 use rustui_render::text::TextSystem;
 
+use crate::accelerator::Accelerator;
 use crate::context::{EventCtx, EventServices, LayoutCtx, MeasureCtx};
 use crate::node::WidgetNode;
 use crate::theme::Theme;
@@ -32,17 +33,81 @@ pub struct DispatchOutcome {
     pub focus_changed: bool,
 }
 
-/// A widget tree with focus state.
+/// A widget tree with focus, pointer capture, hover and accelerator state.
 pub struct WidgetTree {
     root: WidgetNode,
     focus: Option<WidgetId>,
+    pointer_capture: Option<WidgetId>,
+    hovered: Option<WidgetId>,
+    accelerators: Vec<(Accelerator, WidgetId)>,
 }
 
 impl WidgetTree {
     /// Creates a tree around `root`.
     #[must_use]
     pub fn new(root: WidgetNode) -> Self {
-        Self { root, focus: None }
+        Self {
+            root,
+            focus: None,
+            pointer_capture: None,
+            hovered: None,
+            accelerators: Vec::new(),
+        }
+    }
+
+    /// The widget holding pointer capture, if any.
+    #[must_use]
+    pub fn pointer_capture(&self) -> Option<WidgetId> {
+        self.pointer_capture
+    }
+
+    /// The widget under the pointer, if any.
+    #[must_use]
+    pub fn hovered(&self) -> Option<WidgetId> {
+        self.hovered
+    }
+
+    /// Routes `accelerator` to `id` whenever it is pressed.
+    pub fn add_accelerator(&mut self, id: WidgetId, accelerator: Accelerator) {
+        self.accelerators.push((accelerator, id));
+    }
+
+    /// Removes every registered accelerator.
+    pub fn clear_accelerators(&mut self) {
+        self.accelerators.clear();
+    }
+
+    /// Sends a synthetic pointer event to one widget.
+    fn send_pointer(&mut self, id: WidgetId, position: Point, kind: PointerKind) {
+        let Some(path) = self.root.path_to(id) else {
+            return;
+        };
+        let mut ctx = EventCtx::new(EventPhase::Target, id, None);
+        let event = Event::Pointer(PointerEvent::new(position, kind));
+        if let Some(node) = self.root.node_at_mut(&path) {
+            node.dispatch(&mut ctx, &event);
+        }
+    }
+
+    /// Updates hover state, sending Leave and Enter events on changes.
+    fn update_hover(&mut self, position: Point) {
+        let candidate = self.root.hit_test(position);
+        if candidate == self.hovered {
+            return;
+        }
+        if let Some(old) = self.hovered.take() {
+            self.send_pointer(old, position, PointerKind::Leave);
+        }
+        if let Some(new) = candidate {
+            self.send_pointer(new, position, PointerKind::Enter);
+            self.hovered = Some(new);
+        }
+    }
+
+    fn clear_hover(&mut self, position: Point) {
+        if let Some(old) = self.hovered.take() {
+            self.send_pointer(old, position, PointerKind::Leave);
+        }
     }
 
     /// The root node.
@@ -97,6 +162,13 @@ impl WidgetTree {
 
     /// Routes an event through capture, target and bubble phases.
     pub fn dispatch(&mut self, event: &Event, services: &mut EventServices<'_>) -> DispatchOutcome {
+        if let Event::Pointer(pointer) = event {
+            match pointer.kind {
+                PointerKind::Move => self.update_hover(pointer.position),
+                PointerKind::Leave => self.clear_hover(pointer.position),
+                _ => {}
+            }
+        }
         let target = self.event_target(event);
         let path = target.and_then(|id| self.root.path_to(id));
         let fallback_target = target.unwrap_or_else(|| self.root.id());
@@ -169,6 +241,13 @@ impl WidgetTree {
         redraw |= ctx.redraw_requested;
         ime_update |= ctx.ime_update_requested;
 
+        if matches!(event, Event::Pointer(pointer) if pointer.kind == PointerKind::Up) {
+            self.pointer_capture = None;
+        }
+        if let Some(capture) = ctx.take_capture_request() {
+            self.pointer_capture = capture;
+        }
+
         let mut focus_changed = false;
         if let Some(id) = focus_request {
             focus_changed = self.set_focus(Some(id));
@@ -226,8 +305,19 @@ impl WidgetTree {
     }
 
     fn event_target(&self, event: &Event) -> Option<WidgetId> {
+        if let Event::Keyboard(key) = event
+            && key.is_pressed()
+            && let Some((_, id)) = self
+                .accelerators
+                .iter()
+                .find(|(accelerator, _)| accelerator.matches(key))
+        {
+            return Some(*id);
+        }
         match event {
-            Event::Pointer(pointer) => self.root.hit_test(pointer.position),
+            Event::Pointer(pointer) => self
+                .pointer_capture
+                .or_else(|| self.root.hit_test(pointer.position)),
             Event::Wheel(wheel) => self.root.hit_test(wheel.position),
             Event::Keyboard(_) | Event::Ime(_) | Event::Text(_) => self.focus,
             Event::Focus(_) => self.focus,
@@ -326,10 +416,12 @@ mod tests {
     use super::*;
     use crate::containers::Column;
     use crate::text_input::TextInput;
-    use rustui_core::event::{PointerButton, PointerEvent, PointerKind};
+    use rustui_core::event::{EventResult, PointerButton, PointerEvent, PointerKind};
     use rustui_core::ime::ImeEvent;
     use rustui_core::keyboard::{Key, KeyEvent, KeyState, Modifiers, NamedKey};
     use rustui_render::text::SimpleTextSystem;
+
+    use crate::widget::Widget;
 
     fn tree_with_input() -> (WidgetTree, WidgetId) {
         let input = WidgetNode::new(TextInput::new());
@@ -558,6 +650,158 @@ mod tests {
         // Blinking again damages the same small area.
         let again = tree.blink_caret().bounds().expect("caret damage");
         assert_eq!(again, caret);
+    }
+
+    struct Recorder {
+        log: std::rc::Rc<std::cell::RefCell<Vec<&'static str>>>,
+        size: Size,
+        capture: bool,
+    }
+
+    impl Widget for Recorder {
+        fn measure(
+            &mut self,
+            _ctx: &mut MeasureCtx<'_>,
+            _children: &mut [WidgetNode],
+            constraints: Constraints,
+        ) -> Size {
+            constraints.constrain(self.size)
+        }
+
+        fn event(
+            &mut self,
+            ctx: &mut EventCtx<'_>,
+            _children: &mut [WidgetNode],
+            event: &Event,
+        ) -> EventResult {
+            match event {
+                Event::Pointer(pointer) => match pointer.kind {
+                    PointerKind::Down => {
+                        self.log.borrow_mut().push("down");
+                        if self.capture {
+                            ctx.capture_pointer();
+                        }
+                        EventResult::HANDLED
+                    }
+                    PointerKind::Move => {
+                        self.log.borrow_mut().push("move");
+                        EventResult::HANDLED
+                    }
+                    PointerKind::Up => {
+                        self.log.borrow_mut().push("up");
+                        ctx.release_pointer();
+                        EventResult::HANDLED
+                    }
+                    PointerKind::Enter => {
+                        self.log.borrow_mut().push("enter");
+                        EventResult::IGNORED
+                    }
+                    PointerKind::Leave => {
+                        self.log.borrow_mut().push("leave");
+                        EventResult::IGNORED
+                    }
+                    _ => EventResult::IGNORED,
+                },
+                Event::Keyboard(_) => {
+                    self.log.borrow_mut().push("key");
+                    EventResult::HANDLED
+                }
+                _ => EventResult::IGNORED,
+            }
+        }
+    }
+
+    fn recorder(
+        log: &std::rc::Rc<std::cell::RefCell<Vec<&'static str>>>,
+        capture: bool,
+    ) -> WidgetNode {
+        WidgetNode::new(Recorder {
+            log: std::rc::Rc::clone(log),
+            size: Size::new(20.0, 20.0),
+            capture,
+        })
+    }
+
+    fn pointer_event(position: Point, kind: PointerKind) -> Event {
+        Event::Pointer(PointerEvent::new(position, kind))
+    }
+
+    #[test]
+    fn captured_pointer_keeps_receiving_events_outside_its_rect() {
+        let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let child = recorder(&log, true);
+        let id = child.id();
+        let mut tree = WidgetTree::new(WidgetNode::new(Column::new(0.0)).child(child));
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        tree.layout(&mut text, &theme, Size::new(200.0, 100.0), 1.0);
+        let mut services = EventServices::new();
+
+        tree.dispatch(&pointer_event(Point::new(5.0, 5.0), PointerKind::Down), &mut services);
+        assert_eq!(tree.pointer_capture(), Some(id));
+
+        tree.dispatch(&pointer_event(Point::new(150.0, 80.0), PointerKind::Move), &mut services);
+        assert_eq!(*log.borrow(), vec!["down", "move"]);
+
+        tree.dispatch(&pointer_event(Point::new(150.0, 80.0), PointerKind::Up), &mut services);
+        assert_eq!(tree.pointer_capture(), None);
+
+        tree.dispatch(&pointer_event(Point::new(150.0, 80.0), PointerKind::Move), &mut services);
+        assert_eq!(*log.borrow(), vec!["down", "move", "up"]);
+    }
+
+    #[test]
+    fn hover_sends_enter_and_leave() {
+        let first = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let second = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let mut tree = WidgetTree::new(
+            WidgetNode::new(Column::new(0.0))
+                .child(recorder(&first, false))
+                .child(recorder(&second, false)),
+        );
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        tree.layout(&mut text, &theme, Size::new(200.0, 100.0), 1.0);
+        let mut services = EventServices::new();
+
+        tree.dispatch(&pointer_event(Point::new(5.0, 5.0), PointerKind::Move), &mut services);
+        assert_eq!(*first.borrow(), vec!["enter", "move"]);
+        tree.dispatch(&pointer_event(Point::new(5.0, 25.0), PointerKind::Move), &mut services);
+        assert_eq!(*first.borrow(), vec!["enter", "move", "leave"]);
+        assert_eq!(*second.borrow(), vec!["enter", "move"]);
+        tree.dispatch(&pointer_event(Point::new(150.0, 80.0), PointerKind::Move), &mut services);
+        assert_eq!(*second.borrow(), vec!["enter", "move", "leave"]);
+        assert_eq!(tree.hovered(), Some(tree.root().id()), "hover falls back to the root");
+    }
+
+    #[test]
+    fn accelerators_route_keys_to_registered_widgets() {
+        let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let child = recorder(&log, false);
+        let id = child.id();
+        let mut tree = WidgetTree::new(WidgetNode::new(Column::new(0.0)).child(child));
+        let theme = Theme::light();
+        let mut text = SimpleTextSystem::default();
+        tree.layout(&mut text, &theme, Size::new(200.0, 100.0), 1.0);
+        tree.add_accelerator(id, Accelerator::parse("Ctrl+S").expect("accelerator"));
+        let mut services = EventServices::new();
+
+        let save = Event::Keyboard(KeyEvent::new(
+            Key::Character("s".into()),
+            KeyState::Pressed,
+            Modifiers::CONTROL,
+        ));
+        tree.dispatch(&save, &mut services);
+        assert_eq!(*log.borrow(), vec!["key"]);
+
+        // An unregistered chord goes to the focused widget instead.
+        let other = Event::Keyboard(KeyEvent::new(
+            Key::Character("x".into()),
+            KeyState::Pressed,
+            Modifiers::CONTROL,
+        ));
+        tree.dispatch(&other, &mut services);
+        assert_eq!(*log.borrow(), vec!["key"], "no focus, no delivery");
     }
 
     #[test]

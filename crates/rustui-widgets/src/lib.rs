@@ -8,10 +8,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod accelerator;
 pub mod button;
 pub mod containers;
 pub mod context;
 pub mod dialog;
+pub mod drop;
 pub mod label;
 pub mod list;
 pub mod media;
@@ -28,8 +30,10 @@ pub mod theme;
 pub mod tree;
 pub mod widget;
 
+pub use accelerator::Accelerator;
 pub use button::Button;
 pub use dialog::Dialog;
+pub use drop::DropTarget;
 pub use list::{List, Table};
 pub use containers::{
     Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, Stack,

@@ -79,6 +79,7 @@ pub struct EventCtx<'a> {
     /// A widget requested keyboard focus.
     pub focus_request: Option<WidgetId>,
     damage: Vec<Rect>,
+    capture_request: Option<Option<WidgetId>>,
     clipboard: Option<&'a mut (dyn Clipboard + 'static)>,
     propagation_stopped: bool,
 }
@@ -98,6 +99,7 @@ impl<'a> EventCtx<'a> {
             redraw_requested: false,
             ime_update_requested: false,
             focus_request: None,
+            capture_request: None,
             damage: Vec::new(),
             clipboard,
             propagation_stopped: false,
@@ -128,6 +130,26 @@ impl<'a> EventCtx<'a> {
     /// Requests a repaint.
     pub fn request_redraw(&mut self) {
         self.redraw_requested = true;
+    }
+
+    /// Asks the tree to route pointer events to this widget until release.
+    ///
+    /// Useful for drags that continue outside the widget rectangle, such as a
+    /// split-pane divider.
+    pub fn capture_pointer(&mut self) {
+        self.capture_request = Some(Some(self.target));
+    }
+
+    /// Releases a previous pointer capture.
+    pub fn release_pointer(&mut self) {
+        self.capture_request = Some(None);
+    }
+
+    /// Takes a pending capture change: `Some(Some(id))` captures, `Some(None)`
+    /// releases, `None` leaves the state unchanged.
+    #[must_use]
+    pub fn take_capture_request(&mut self) -> Option<Option<WidgetId>> {
+        self.capture_request.take()
     }
 
     /// Marks `rect` as needing repaint.
