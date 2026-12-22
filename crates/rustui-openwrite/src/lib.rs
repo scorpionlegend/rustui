@@ -26,9 +26,11 @@
 #![forbid(unsafe_code)]
 
 pub mod editor;
+pub mod fonts;
 pub mod paint;
 
 pub use editor::OpenWriteEditor;
+pub use fonts::FontBridge;
 pub use paint::{FontResolver, MediaResolver, NoFonts, PaintBridge};
 
 pub use openwrite;

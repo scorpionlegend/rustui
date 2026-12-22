@@ -125,7 +125,7 @@ Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk int
 | Separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates | 🟩 Finished (`rustui-openwrite`; only that crate depends on `openwrite`) |
 | `OpenWriteEditor` implementing `Widget` and `TextInputClient` | 🟩 Finished (`rustui-openwrite::OpenWriteEditor`) |
 | Paint bridge implementing OpenWrite's `RenderBackend` on top of RustUI's `Painter` | 🟩 Finished (`PaintBridge` with font and media resolver seams) |
-| Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | 🟥 Planned |
+| Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | 🟩 Finished (`rustui-openwrite::FontBridge`) |
 | Unit conversion (OpenWrite points to RustUI DIPs) | 🟥 Planned |
 | Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing | 🟥 Planned |
 | IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | 🟥 Planned |
