@@ -5,12 +5,14 @@
 //! - opening tags `<column spacing="8">`
 //! - closing tags `</column>`
 //! - self-closing tags `<label text="Hi" />`
-//! - attributes with double-quoted, single-quoted or bare values, or no value
-//! - comments `<!-- ... -->`
-//! - text content
+//! - attributes separated by whitespace, with double-quoted, single-quoted or
+//!   bare values, or no value
+//! - quoted-value escapes: `\\`, `\"`, `\\'`, `\n`, `\r` and `\t`
+//! - comments `<!-- ... -->` and text content
 //!
 //! Whitespace, including newlines, is allowed between attributes, which makes
-//! multiline attributes natural. The parser recovers from errors: it always
+//! multiline attributes natural. Unknown escapes and missing separators are
+//! diagnostics. The parser recovers from errors: it always
 //! returns a [`Document`] plus every [`Error`] it found.
 
 use std::fmt;
@@ -251,6 +253,7 @@ impl<'a> Parser<'a> {
 
         let mut attributes = Vec::new();
         loop {
+            let before_whitespace = self.position;
             self.skip_whitespace();
             if self.eof() {
                 self.error(
@@ -273,6 +276,13 @@ impl<'a> Parser<'a> {
             if self.starts_with(">") {
                 self.position += 1;
                 break;
+            }
+            let had_separator = self.position > before_whitespace;
+            if !had_separator {
+                self.error(
+                    "attributes must be separated by whitespace",
+                    Span::empty(self.position),
+                );
             }
             let before = self.position;
             if let Some(attribute) = self.parse_attribute() {
@@ -371,22 +381,49 @@ impl<'a> Parser<'a> {
             let quote = first;
             let quote_start = self.position;
             self.bump();
-            let start = self.position;
-            while let Some(character) = self.peek() {
+            let mut value = String::new();
+            loop {
+                let Some(character) = self.peek() else {
+                    self.error(
+                        "unterminated attribute value",
+                        Span::new(quote_start, self.position),
+                    );
+                    return None;
+                };
                 if character == quote {
+                    self.bump();
                     break;
                 }
-                self.bump();
-            }
-            let end = self.position;
-            let value = self.source[start..end].to_string();
-            if self.eof() {
-                self.error(
-                    "unterminated attribute value",
-                    Span::new(quote_start, self.position),
-                );
-            } else {
-                self.bump();
+                if character == '\\' {
+                    let escape_start = self.position;
+                    self.bump();
+                    let Some(escaped) = self.peek() else {
+                        self.error(
+                            "unterminated escape sequence",
+                            Span::new(escape_start, self.position),
+                        );
+                        return None;
+                    };
+                    self.bump();
+                    match escaped {
+                        '\\' => value.push('\\'),
+                        '"' => value.push('"'),
+                        '\'' => value.push('\''),
+                        'n' => value.push('\n'),
+                        'r' => value.push('\r'),
+                        't' => value.push('\t'),
+                        _ => {
+                            self.error(
+                                format!("unsupported escape sequence `\\{escaped}`"),
+                                Span::new(escape_start, self.position),
+                            );
+                            value.push(escaped);
+                        }
+                    }
+                } else {
+                    value.push(character);
+                    self.bump();
+                }
             }
             Some((
                 AttributeValue::parse(&value, true),
@@ -473,6 +510,13 @@ mod tests {
     }
 
     #[test]
+    fn attributes_require_whitespace_separators() {
+        let result = parse(r#"<a first="1"second="2" />"#);
+        assert!(!result.is_ok());
+        assert!(result.errors.iter().any(|error| error.message.contains("separated by whitespace")));
+    }
+
+    #[test]
     fn classifies_numbers_and_booleans() {
         let document = document(
             r#"<a int=12 float=-3.5 exp=1e2 yes=true no=false word=main quoted="42" nan=NaN inf=inf />"#,
@@ -512,6 +556,24 @@ mod tests {
         let element = document.element("a").expect("a");
         assert_eq!(element.string("one"), Some("single"));
         assert_eq!(element.string("two"), Some("double"));
+    }
+
+    #[test]
+    fn parses_quoted_escape_sequences() {
+        let document = document(
+            r#"<a double="say \"hello\"" single='it\'s' controls="line\nnext\t\\end" />"#,
+        );
+        let element = document.element("a").expect("element");
+        assert_eq!(element.string("double"), Some("say \"hello\""));
+        assert_eq!(element.string("single"), Some("it's"));
+        assert_eq!(element.string("controls"), Some("line\nnext\t\\end"));
+    }
+
+    #[test]
+    fn unsupported_escape_sequences_are_diagnosed() {
+        let result = parse(r#"<a value="bad\q" />"#);
+        assert!(!result.is_ok());
+        assert!(result.errors[0].message.contains("unsupported escape sequence"));
     }
 
     #[test]

@@ -1,9 +1,8 @@
 # The `.rui` Declarative Frontend
 
-Status: the XML/HTML-inspired parser, registry and lowering exist in
-`rustui-rui`; [rui-capabilities.md](rui-capabilities.md) fixes the capability
-semantics. The brace-based sketch in section 3 is historical and superseded by
-the XML/HTML-inspired direction described in the roadmap.
+Status: the XML/HTML-inspired grammar, parser, registry and lowering are
+implemented in `rustui-rui`; [rui-capabilities.md](rui-capabilities.md) defines
+the higher-level capability semantics.
 
 ## 1. Goals
 
@@ -35,41 +34,65 @@ Both paths share:
 - text input and IME;
 - rendering and accessibility.
 
-## 3. Syntax sketch
+## 3. Finalized XML/HTML-inspired grammar
 
-```rui
-// composer.rui
-component Composer(body, status) {
-    Panel(padding: 12) {
-        Column(spacing: 8) {
-            Toolbar {
-                Button(label: "Bold", on_click: bold)
-                Button(label: "Italic", on_click: italic)
-            }
-
-            OpenWriteEditor(bind: body, grow: 1)
-
-            StatusBar(text: status)
-        }
-    }
-}
-```
-
-Grammar outline:
+The parser accepts elements, attributes, comments and text. This is the syntax
+implemented by `rustui-rui` (not the older brace-based sketch).
 
 ```text
-file       := item*
-item       := component | use_decl
-component  := "component" ident "(" params? ")" "{" element "}"
-params     := ident ("," ident)*
-element    := ident "(" props? ")" ("{" element* "}")?
-props      := prop ("," prop)*
-prop       := ident ":" value
-value      := string | number | bool | ident | ident ":" ident
+ document       := node*
+ node           := element | comment | text
+ element        := "<" name (space attribute)* space? "/>"
+                 | "<" name (space attribute)* space? ">" node* "</" name space? ">"
+ attribute      := name (space? "=" space? value)?
+ value          := quoted | bare
+ quoted         := '"' double_char* '"' | "'" single_char* "'"
+ bare           := bare_char+
+ comment        := "<!--" comment_char* "-->"
+ name           := name_char+
+ space          := Unicode whitespace+
 ```
 
-The concrete grammar will be finalized with the parser. Comments and trailing
-commas should follow Rust conventions.
+Lexical rules and semantics:
+
+- A name cannot contain whitespace or `<`, `>`, `/`, `=`, `"` or `'`. The
+  registry normalizes element/attribute names to kebab-case and validates
+  registered names. Closing element names must match the opening spelling.
+- At least one whitespace character separates the tag name and each attribute,
+  and separates adjacent attributes. Whitespace/newlines around `=` are allowed.
+- Attributes may be valueless (`disabled`), in which case the AST stores no
+  value. Otherwise values can use single quotes, double quotes or a bare token.
+  Bare tokens end at whitespace, `>` or `/`; quote values to include spaces or
+  `/`.
+- Quoted values may contain newlines. In either quote style, `\\` decodes to a
+  backslash, `\"` and `\'` decode to the corresponding quote, and `\n`, `\r`
+  and `\t` decode to newline, carriage return and tab. Unknown or unfinished
+  escapes are diagnostics. Text nodes are literal; escapes are not interpreted
+  in text content.
+- Comments start with `<!--` and end at the first `-->`; comments do not nest.
+  Comments are permitted between document or element child nodes.
+- Text runs from the current position to the next `<`. Non-whitespace text is
+  preserved as-is in the AST; whitespace-only text nodes are omitted.
+- Whitespace is ignored between child nodes and around a closing tag name and
+  its `>`. Closing tag names themselves are case-sensitive and must match.
+- Values are classified as strings when quoted. Bare `true`/`false` become
+  booleans; finite numeric tokens become numbers; other bare tokens remain
+  strings.
+
+Examples:
+
+```xml
+<window title="Welcome">
+    <!-- Newlines separate attributes naturally. -->
+    <button
+        label="Say \"hello\""
+        enabled="true"
+    />
+</window>
+```
+
+Every AST node and attribute keeps a source span. The parser reports malformed
+syntax with recoverable, span-based diagnostics.
 
 ## 4. Element and property semantics
 
