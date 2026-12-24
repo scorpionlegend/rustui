@@ -1,0 +1,107 @@
+{
+  "name": "RUI",
+  "scopeName": "source.rui",
+  "fileTypes": [".rui"],
+  "patterns": [
+    {
+      "name": "comment.rui",
+      "match": "<!---",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.rui",
+          "constant": "comment.rui"
+        }
+      }
+    },
+    {
+      "name": "comment.rui",
+      "match": "-->",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.rui",
+          "constant": "comment.rui"
+        }
+      }
+    },
+    {
+      "name": "entity.name.tag.rui",
+      "match": "<[a-zA-Z_][a-zA-Z0-9_-]*",
+      "captures": {
+        "0": {
+          "name": "entity.name.tag.rui",
+          "constant": "entity.name.tag.rui"
+        }
+      }
+    },
+    {
+      "name": "support.constant.boolean.rui",
+      "match": "\\b(true|false)\\b",
+      "captures": {
+        "0": {
+          "name": "support.constant.boolean.rui",
+          "constant": "support.constant.boolean.rui"
+        }
+      }
+    },
+    {
+      "name": "support.number.rui",
+      "match": "\\b[0-9]+\\.?[0-9]*\\b",
+      "captures": {
+        "0": {
+          "name": "support.number.rui",
+          "constant": "support.number.rui"
+        }
+      }
+    },
+    {
+      "name": "string.quoted.double.rui",
+      "match": "\"([^\\\"]|\\\\.)*\"",
+      "captures": {
+        "0": {
+          "name": "string.quoted.double.rui",
+          "constant": "string.quoted.double.rui"
+        }
+      }
+    },
+    {
+      "name": "string.quoted.single.rui",
+      "match": "'([^'\\\\]|\\\\.)*'",
+      "captures": {
+        "0": {
+          "name": "string.quoted.single.rui",
+          "constant": "string.quoted.single.rui"
+        }
+      }
+    },
+    {
+      "name": "keyword.other.rui",
+      "match": "\\b(component|param|slot|if|else|for)\\b",
+      "captures": {
+        "0": {
+          "name": "keyword.other.rui",
+          "constant": "keyword.other.rui"
+        }
+      }
+    },
+    {
+      "name": "attribute.name.rui",
+      "match": "(?<=<[a-zA-Z_][a-zA-Z0-9_-]*\\s)[a-zA-Z_][a-zA-Z0-9_-]*(?==)",
+      "captures": {
+        "0": {
+          "name": "attribute.name.rui",
+          "constant": "attribute.name.rui"
+        }
+      }
+    },
+    {
+      "name": "operator.equal.rui",
+      "match": "=",
+      "captures": {
+        "0": {
+          "name": "operator.equal.rui",
+          "constant": "operator.equal.rui"
+        }
+      }
+    }
+  ]
+}

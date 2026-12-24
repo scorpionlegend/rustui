@@ -1,0 +1,9 @@
+{
+  "languageId": "rui",
+  "openingBrackets": ["<"],
+  "closingBrackets": [">", "/>"],
+  "brackets": [
+    ["<", ">"],
+    ["<!--", "-->"]
+  ]
+}

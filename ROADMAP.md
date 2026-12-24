@@ -238,7 +238,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 | Tooling | Status |
 | --- | --- |
-| VS Code syntax highlighting | [ ] |
+| VS Code syntax highlighting | [x] (`.vscode` language definition: `.rui` extensions) |
 | Autocomplete for elements and attributes | [ ] |
 | Formatter | [ ] |
 | Diagnostics and error reporting | [ ] |

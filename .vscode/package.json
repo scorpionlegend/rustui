@@ -1,0 +1,21 @@
+{
+  "name": "rustui-rui",
+  "version": "0.1.0",
+  "publisher": "scorpionlegend",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "contributes": {
+    "languages": [{
+      "id": "rui",
+      "aliases": [".rui"],
+      "extensions": [".rui"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "rui",
+      "scopeName": "source.rui",
+      "path": "syntaxes/rui.tmLanguage.json"
+    }]
+  }
+}
