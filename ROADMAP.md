@@ -17,7 +17,7 @@ requirement.
 | Every styling and theming capability is accessible through Rust | [ ] |
 | Every event, interaction and data-binding capability has a Rust equivalent | [ ] |
 | Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
-| Applications can combine `.rui` and `.rs` freely | [ ] |
+| Applications can combine `.rui` and `.rs` freely | [x] |
 | No feature exists exclusively in `.rui` | [x] |
 | Both approaches use the same RustUI Core and rendering architecture | [x] |
 
@@ -228,7 +228,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [x] (`docs/rui-language-semantics.md`; implementations remain planned) |
 | Decide how reusable `.rui` components declare parameters, children and slots | [x] (`docs/rui-components.md`; component expansion remains planned) |
 | Decide how styling, themes and class-like references map to RustUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
-| Decide how `.rui` and `.rs` compose in one application | [ ] |
+| Decide how `.rui` and `.rs` compose in one application | [x] (`docs/rui-composition.md`; same core and rendering architecture) |
 | Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
 | Define diagnostics, spans, recovery and error codes | [ ] |
 | Define the parity test corpus and equivalence criteria | [x] |
