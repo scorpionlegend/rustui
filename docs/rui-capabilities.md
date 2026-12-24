@@ -138,31 +138,14 @@ runtime.
 
 ## 6. Reusable custom components
 
-Two kinds, both lowering to ordinary nodes:
+The component contract is decided in [rui-components.md](rui-components.md):
+typed `<param>` declarations, one template root, a default slot plus optional
+named slots, and explicit slot assignment at invocation. Components expand to
+ordinary `WidgetNode`s without runtime identity. Rust functions/builders provide
+the direct Rust equivalent.
 
-```rui
-<component name="card" params="title">
-    <panel padding="8">
-        <label text=@title />
-        <slot />
-    </panel>
-</component>
-
-<card title="Composer">
-    <text-input placeholder="Write..." />
-</card>
-```
-
-- `.rui` components declare typed parameters and an optional `<slot />`.
-- Invocation passes attributes and children; children fill the slot.
-- Parameters are the only names in scope inside the component body.
-- Components are expanded during lowering; they have no runtime identity.
-- Rust components are registered by name in the integration context
-  (`open-write-editor`, `virtual-list`), giving markup access to any widget
-  constructor the application exposes.
-
-Recursion is detected and reported. Unknown parameters, missing required
-parameters and slot content in a component without a slot are errors.
+This syntax is designed but not implemented yet; the current parser/lowerer does
+not collect or expand component declarations.
 
 ## 7. Styling and themes
 
@@ -194,16 +177,15 @@ rui source ──parse──▶ Document ──validate──▶ ElementDef/Attr
                     ──build──▶ WidgetTree / Ui
 ```
 
-- The runtime entry point takes the source, a `Registry`, and a context of
-  bindings, handlers and Rust component constructors:
-  `lower_with(source, &registry, &mut context)`.
-- The context is generic over the application's state; `.rui` has no global
-  state of its own.
-- Errors carry spans and are rendered with source excerpts.
-- `rustui` never depends on `rustui-rui`; applications opt in. A build-time
-  code generator or proc macro can reuse the same parser and lowering later.
-- OpenWrite, mail and document logic stay in application crates; the context
-  exposes them as Rust components and handlers.
+- The future binding-aware entry point receives a `Registry` and a Rust-owned
+  context of bindings, handlers and registered Rust components. This layer is
+  not implemented yet; plain `lower` reports unresolved bindings and callbacks.
+- The context is owned by the application; `.rui` has no global state of its
+  own. Errors carry source spans.
+- `rustui` never depends on `rustui-rui`; applications opt in. The selected
+  direction is build-time Rust generation, reusing the parser and lowering.
+- OpenWrite, mail and document logic stay in application crates and are exposed
+  by those crates as Rust components and handlers.
 
 ## 9. Capability matrix
 
@@ -223,6 +205,4 @@ rui source ──parse──▶ Document ──validate──▶ ElementDef/Attr
 
 ## 10. Open questions
 
-- How component parameters are typed and how diagnostics point into component definitions and invocations.
 - Whether `class` styles are resolved at lowering time or paint time.
-- How slots with multiple named regions are expressed.
