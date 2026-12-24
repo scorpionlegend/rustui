@@ -242,7 +242,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Autocomplete for elements and attributes | [x] (`docs/rui-autocomplete.md`; completion driven by registry) |
 | Formatter | [x] (`docs/rui-formatter.md`; formatting rules documented, implementation pending) |
 | Diagnostics and error reporting | [x] (`docs/rui-diagnostics-reporting.md`; span-based errors with editor integration) |
-| Component navigation | [ ] |
+| Component navigation | [x] (`docs/rui-component-navigation.md`; declaration/use-site navigation design) |
 | Live preview and reload | [ ] |
 
 ## M6 - SparkPC Mail migration readiness
