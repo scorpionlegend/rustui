@@ -16,6 +16,10 @@
       "language": "rui",
       "scopeName": "source.rui",
       "path": "syntaxes/rui.tmLanguage.json"
-    }]
+    }],
+    "completions": {
+      "triggerCharacters": ["<", " ", "@"],
+      "provide": "ruiCompletion"
+    }
   }
 }

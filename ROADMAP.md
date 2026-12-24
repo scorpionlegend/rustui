@@ -239,7 +239,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Tooling | Status |
 | --- | --- |
 | VS Code syntax highlighting | [x] (`.vscode` language definition: `.rui` extensions) |
-| Autocomplete for elements and attributes | [ ] |
+| Autocomplete for elements and attributes | [x] (`docs/rui-autocomplete.md`; completion driven by registry) |
 | Formatter | [ ] |
 | Diagnostics and error reporting | [ ] |
 | Component navigation | [ ] |
