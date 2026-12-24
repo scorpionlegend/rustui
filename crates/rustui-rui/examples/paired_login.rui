@@ -1,0 +1,13 @@
+<window title="Welcome" width="360" height="240">
+    <panel padding="12" background="#ffffff" border="#d1d5db" radius="6">
+        <column spacing="8" align="stretch">
+            <label text="Welcome back" size="24" color="#2563eb" />
+            <label wrap="true">Sign in to continue</label>
+            <text-input placeholder="Email" value="ada@example.test" />
+            <row spacing="8" align="center">
+                <button label="Sign in" />
+                <button label="Cancel" enabled="false" />
+            </row>
+        </column>
+    </panel>
+</window>

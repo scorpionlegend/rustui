@@ -40,6 +40,12 @@ Capabilities that [rui-capabilities.md](rui-capabilities.md) designs but lowerin
 does not implement yet (handlers, bindings, `if`, `for`, components, `class`)
 must each ship with a Rust equivalent.
 
+## Paired example
+
+Run `cargo run -p rustui-rui --example paired_login --offline` to compare the
+same login panel built in Rust and in `examples/paired_login.rui`. The example
+checks layout rectangles, accessibility data, and paint commands.
+
 ## Parity tests
 
 `crates/rustui-rui/tests/feature_parity.rs` builds three interfaces (a login form,

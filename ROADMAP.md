@@ -208,7 +208,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`rustui-rui`, guarded by `tests/optional.rs`) |
 | Rust API parity: every `.rui` capability has an equivalent Rust API | [x] (`docs/rui-parity.md`) |
 | Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [x] |
-| Examples showing the same interface in `.rs` and `.rui` | [ ] |
+| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/rustui-rui/examples/paired_login.rs` and `.rui`; executable checks layout, accessibility and paint parity) |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [ ] |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
 | Exit criterion: no feature exists exclusively in `.rui` | [x] |
