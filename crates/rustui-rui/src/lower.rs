@@ -1,4 +1,4 @@
-﻿//! Lowering the `.rui` AST into the same [`WidgetNode`] tree that Rust code builds.
+//! Lowering the `.rui` AST into the same [`WidgetNode`] tree that Rust code builds.
 //!
 //! The registry defines the vocabulary. Lowering checks element and attribute
 //! names, value kinds, required attributes and child policies, then constructs
@@ -18,7 +18,6 @@
 use rustui::core::color::Color;
 use rustui::core::geometry::{Edges, Size};
 use rustui::render::command::{ImageFit, ImageId};
-use rustui::render::text::TextStyle;
 use rustui::widgets::{
     Align, AlignItems, Button, Column, ContextMenu, Dialog, Flex, FlexDirection, Image, Justify,
     Label, List, MediaPlaceholder, Menu, MenuItem, Overlay, Panel, Popup, Row, ScrollDirection,
@@ -339,22 +338,23 @@ impl<'a> Lowerer<'a> {
                     .or_else(|| Some(element.text()))
                     .filter(|text| !text.is_empty())
                     .unwrap_or_default();
-                let mut style = TextStyle::new(
-                    self.number(element, "size")
-                        .unwrap_or(14.0),
-                );
-                if let Some(color) = self.color(element, "color") {
-                    style = style.with_color(color);
-                }
                 let wrap = self.boolean(element, "wrap").unwrap_or(false);
-                WidgetNode::new(Label::new(text).with_style(style).with_wrap(wrap))
+                let mut label = Label::new(text).with_wrap(wrap);
+                if let Some(size) = self.number(element, "size") {
+                    label = label.with_font_size(size);
+                }
+                if let Some(color) = self.color(element, "color") {
+                    label = label.with_color(color);
+                }
+                WidgetNode::new(label)
             }
             "button" => {
                 let label = self
                     .string(element, "label")
                     .or_else(|| Some(element.text()).filter(|text| !text.is_empty()))
                     .unwrap_or_default();
-                WidgetNode::new(Button::new(label))
+                let enabled = self.boolean(element, "enabled").unwrap_or(true);
+                WidgetNode::new(Button::new(label).enabled(enabled))
             }
             "text-input" => {
                 let mut input = TextInput::new();
@@ -712,6 +712,34 @@ fn attribute<'e>(element: &'e Element, name: &str) -> Option<&'e Attribute> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn disabled_buttons_stay_disabled() {
+        let lowered = lower_ok(r#"<button label="Send" enabled="false" />"#);
+        assert!(!lowered.roots[0].widget().focusable());
+    }
+
+    #[test]
+    fn labels_follow_the_theme_unless_overridden() {
+        use rustui::widgets::{MeasureCtx, Theme};
+
+        let mut theme = Theme::light();
+        theme.font_size = 30.0;
+        theme.line_height = 40.0;
+        let mut text = rustui::render::text::SimpleTextSystem::default();
+        let mut height = |source: &str| {
+            let mut lowered = lower_ok(source);
+            let mut ctx = MeasureCtx {
+                text: &mut text,
+                theme: &theme,
+            };
+            let limits = rustui::core::geometry::Constraints::loose(
+                rustui::core::geometry::Size::new(500.0, 500.0),
+            );
+            lowered.roots[0].measure(&mut ctx, limits).height
+        };
+        assert!(height("<label text='a' />") > height("<label text='a' size='10' />"));
+    }
+
     use super::*;
     use crate::parse;
 

@@ -18,6 +18,7 @@ pub struct Button {
     hovered: bool,
     focused: bool,
     padding: Edges,
+    enabled: bool,
 }
 
 impl Button {
@@ -31,6 +32,7 @@ impl Button {
             hovered: false,
             focused: false,
             padding: Edges::new(10.0, 16.0, 10.0, 16.0),
+            enabled: true,
         }
     }
 
@@ -45,6 +47,13 @@ impl Button {
     #[must_use]
     pub fn padding(mut self, padding: Edges) -> Self {
         self.padding = padding;
+        self
+    }
+
+    /// Enables or disables the button. A disabled button ignores input.
+    #[must_use]
+    pub fn enabled(mut self, enabled: bool) -> Self {
+        self.enabled = enabled;
         self
     }
 
@@ -73,7 +82,9 @@ impl Widget for Button {
 
     fn paint(&mut self, ctx: &mut PaintCtx<'_>, _children: &[WidgetNode]) {
         let rect = ctx.rect;
-        let background = if self.pressed {
+        let background = if !self.enabled {
+            ctx.theme.border
+        } else if self.pressed {
             ctx.theme.accent.with_alpha(190)
         } else if self.hovered {
             ctx.theme.accent.with_alpha(225)
@@ -86,7 +97,12 @@ impl Widget for Button {
             ctx.painter.stroke_path(&shape, 2.0, ctx.theme.accent_text);
         }
 
-        let style = ctx.theme.text_style().with_color(ctx.theme.accent_text);
+        let text_color = if self.enabled {
+            ctx.theme.accent_text
+        } else {
+            ctx.theme.muted_text
+        };
+        let style = ctx.theme.text_style().with_color(text_color);
         let shaped = ctx.text.shape(
             &self.label,
             &style,
@@ -108,6 +124,9 @@ impl Widget for Button {
         _children: &mut [WidgetNode],
         event: &Event,
     ) -> EventResult {
+        if !self.enabled {
+            return EventResult::IGNORED;
+        }
         match event {
             Event::Pointer(pointer) => match pointer.kind {
                 PointerKind::Down if pointer.button == Some(PointerButton::Primary) => {
@@ -158,7 +177,7 @@ impl Widget for Button {
     }
 
     fn focusable(&self) -> bool {
-        true
+        self.enabled
     }
 
     fn focus_changed(&mut self, focused: bool) {
@@ -166,6 +185,9 @@ impl Widget for Button {
     }
 
     fn access_action(&mut self, ctx: &mut EventCtx<'_>, action: &AccessAction) -> EventResult {
+        if !self.enabled {
+            return EventResult::IGNORED;
+        }
         match action {
             AccessAction::Click => {
                 self.activate();
@@ -184,7 +206,10 @@ impl Widget for Button {
     fn accessibility(&self, node: &mut AccessNode) {
         node.role = Role::Button;
         node.label = Some(self.label.clone());
-        node.actions.push(AccessAction::Focus);
-        node.actions.push(AccessAction::Click);
+        node.disabled = !self.enabled;
+        if self.enabled {
+            node.actions.push(AccessAction::Focus);
+            node.actions.push(AccessAction::Click);
+        }
     }
 }

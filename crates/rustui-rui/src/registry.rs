@@ -344,6 +344,7 @@ impl Registry {
             .register(
                 ElementDef::new("button")
                     .attribute("label", String)
+                    .attribute("enabled", Boolean)
                     .children(Text),
             )
             .register(

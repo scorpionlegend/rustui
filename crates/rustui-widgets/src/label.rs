@@ -1,6 +1,7 @@
 //! Static text.
 
 use rustui_core::accessibility::Role;
+use rustui_core::color::Color;
 use rustui_core::geometry::{Constraints, Point, Size};
 use rustui_render::text::TextStyle;
 
@@ -14,6 +15,8 @@ use crate::widget::Widget;
 pub struct Label {
     text: String,
     style: Option<TextStyle>,
+    font_size: Option<f32>,
+    color: Option<Color>,
     wrap: bool,
     baseline: f32,
 }
@@ -25,6 +28,8 @@ impl Label {
         Self {
             text: text.into(),
             style: None,
+            font_size: None,
+            color: None,
             wrap: false,
             baseline: 0.0,
         }
@@ -34,6 +39,20 @@ impl Label {
     #[must_use]
     pub fn with_style(mut self, style: TextStyle) -> Self {
         self.style = Some(style);
+        self
+    }
+
+    /// Overrides only the font size, keeping the rest of the style.
+    #[must_use]
+    pub fn with_font_size(mut self, size: f32) -> Self {
+        self.font_size = Some(size);
+        self
+    }
+
+    /// Overrides only the text color, keeping the rest of the style.
+    #[must_use]
+    pub fn with_color(mut self, color: Color) -> Self {
+        self.color = Some(color);
         self
     }
 
@@ -51,7 +70,16 @@ impl Label {
     }
 
     fn resolved_style(&self, theme: &Theme) -> TextStyle {
-        self.style.clone().unwrap_or_else(|| theme.text_style())
+        let mut style = self.style.clone().unwrap_or_else(|| theme.text_style());
+        if let Some(size) = self.font_size {
+            style.size = size;
+            // The theme's line height belongs to the theme's font size.
+            style.line_height = None;
+        }
+        if let Some(color) = self.color {
+            style.color = color;
+        }
+        style
     }
 }
 

@@ -1,6 +1,6 @@
 # `.rui` Compilation Strategy
 
-Status: investigation complete; decision pending.
+Status: decided. The recommendation below is the chosen strategy.
 
 ## Today
 
@@ -51,8 +51,8 @@ This differs from `rui-format.md`, which recommends a proc macro first.
 emitting Rust, which only applies to code generation; runtime lowering has to
 interpret them.
 
-## Parity gaps found in current lowering
+## Parity gaps (fixed)
 
-- `<button enabled="false">` passes validation, but `enabled` is ignored.
-- Every `<label>` gets an explicit text style (size 14 by default), so it does
-  not pick up the theme's text style as `Label::new` does.
+- `<button enabled="false">` now disables the button, through `Button::enabled`.
+- `<label>` now follows the theme's text style; `size` and `color` override only
+  those values, through `Label::with_font_size` and `Label::with_color`.
