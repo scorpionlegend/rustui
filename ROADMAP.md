@@ -213,7 +213,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
 | Exit criterion: no feature exists exclusively in `.rui` | [x] |
 | Exit criterion: applications that do not use `.rui` do not depend on the parser | [x] |
-| Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | [ ] |
+| Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | [x] |
 | Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | [ ] |
 | Exit criterion: feature-parity tests pass for representative UI features | [x] |
 
