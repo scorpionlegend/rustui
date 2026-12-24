@@ -227,7 +227,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Define kebab-case naming and the element/attribute registry | [x] (`docs/rui-registry.md`; normalization and custom registry aliases are tested) |
 | Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [x] (`docs/rui-language-semantics.md`; implementations remain planned) |
 | Decide how reusable `.rui` components declare parameters, children and slots | [x] (`docs/rui-components.md`; component expansion remains planned) |
-| Decide how styling, themes and class-like references map to RustUI's style system | [ ] |
+| Decide how styling, themes and class-like references map to RustUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
 | Decide how `.rui` and `.rs` compose in one application | [ ] |
 | Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
 | Define diagnostics, spans, recovery and error codes | [ ] |
