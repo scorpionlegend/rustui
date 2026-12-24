@@ -258,27 +258,6 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | 🟥 Planned |
 | Exit criterion: RustUI contains no account, mail, OAuth or message-store code | 🟥 Planned |
 
-## M7 - Hardening and release
-
-Goal: a dependable framework release.
-
-Depends on: M1-M6.
-
-| Item | Status |
-| --- | --- |
-| Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | 🟥 Planned |
-| Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | 🟥 Planned |
-| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | 🟥 Planned |
-| Accessibility audits | 🟥 Planned |
-| Performance benchmarks and regression tracking | 🟥 Planned |
-| Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | 🟥 Planned |
-| API review, semver policy, migration guides and docs | 🟥 Planned |
-| Packaging and release automation | 🟥 Planned |
-| Security review for clipboard, drag-and-drop, web content and file handling | 🟥 Planned |
-| Exit criterion: documented support matrix and known limitations | 🟥 Planned |
-| Exit criterion: no critical accessibility or input regressions in the supported applications | 🟥 Planned |
-| Exit criterion: the OpenWrite adapter is released independently from RustUI Core | 🟥 Planned |
-
 ## M8 - RustCraft Foundation
 
 Goal: define core state management, reactivity model, test strategy, and project structure
@@ -365,6 +344,27 @@ Depends on: M12 (Polish & Verify).
 | Exit criterion: multi-account, multi-panel workflows remain usable | 🟥 Planned |
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | 🟥 Planned |
 | Exit criterion: RustUI contains no account, mail, OAuth or message-store code | 🟥 Planned |
+
+## M7 - Hardening and release
+
+Goal: a dependable framework release.
+
+Depends on: M1-M6.
+
+| Item | Status |
+| --- | --- |
+| Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | 🟥 Planned |
+| Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | 🟥 Planned |
+| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | 🟥 Planned |
+| Accessibility audits | 🟥 Planned |
+| Performance benchmarks and regression tracking | 🟥 Planned |
+| Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | 🟥 Planned |
+| API review, semver policy, migration guides and docs | 🟥 Planned |
+| Packaging and release automation | 🟥 Planned |
+| Security review for clipboard, drag-and-drop, web content and file handling | 🟥 Planned |
+| Exit criterion: documented support matrix and known limitations | 🟥 Planned |
+| Exit criterion: no critical accessibility or input regressions in the supported applications | 🟥 Planned |
+| Exit criterion: the OpenWrite adapter is released independently from RustUI Core | 🟥 Planned |
 
 ## Cross-cutting tracks
 
