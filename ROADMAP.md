@@ -204,7 +204,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Span-preserving AST parser with diagnostics | [x] (`rustui-rui`: span-preserving AST and recovering parser) |
 | Lowering to the same `WidgetNode` tree | [x] |
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
-| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [ ] |
+| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [x] (`docs/rui-compilation.md`) |
 | Optional crate boundary so applications not using `.rui` do not depend on the parser | [ ] |
 | Rust API parity: every `.rui` capability has an equivalent Rust API | [ ] |
 | Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [ ] |
