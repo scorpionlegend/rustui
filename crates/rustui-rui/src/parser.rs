@@ -7,6 +7,7 @@
 //! - self-closing tags `<label text="Hi" />`
 //! - attributes separated by whitespace, with double-quoted, single-quoted or
 //!   bare values, or no value
+//! - bare binding references `@name` / `@user.field`
 //! - quoted-value escapes: `\\`, `\"`, `\\'`, `\n`, `\r` and `\t`
 //! - comments `<!-- ... -->` and text content
 //!
@@ -445,10 +446,12 @@ impl<'a> Parser<'a> {
                 None
             } else {
                 let raw = &self.source[start..self.position];
-                Some((
-                    AttributeValue::parse(raw, false),
-                    Span::new(start, self.position),
-                ))
+                let value = AttributeValue::parse(raw, false);
+                let span = Span::new(start, self.position);
+                if raw.starts_with('@') && !matches!(value, AttributeValue::Binding(_)) {
+                    self.error("malformed binding reference", span);
+                }
+                Some((value, span))
             }
         }
     }
@@ -548,6 +551,30 @@ mod tests {
             document.element("b").expect("b").boolean("flag"),
             Some(true)
         );
+    }
+
+    #[test]
+    fn bare_bindings_are_typed_and_quoted_at_signs_stay_strings() {
+        let document = document(r#"<a value=@user.name literal="@user.name" />"#);
+        let element = document.element("a").expect("element");
+        assert_eq!(
+            element.attribute_value("value"),
+            Some(&AttributeValue::Binding(crate::BindingRef {
+                path: vec!["user".into(), "name".into()],
+            }))
+        );
+        assert_eq!(element.string("literal"), Some("@user.name"));
+    }
+
+    #[test]
+    fn malformed_bare_bindings_are_diagnosed() {
+        for source in ["<a value=@ />", "<a value=@user..name />", "<a value=@1user />"] {
+            let result = parse(source);
+            assert!(
+                result.errors.iter().any(|error| error.message.contains("malformed binding reference")),
+                "source {source:?} should be rejected: {:?}", result.errors
+            );
+        }
     }
 
     #[test]

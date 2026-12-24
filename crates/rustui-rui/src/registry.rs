@@ -72,13 +72,14 @@ pub enum ValueKind {
 }
 
 impl ValueKind {
-    /// Whether `value` fits this kind.
+    /// Whether `value` fits this kind. Bindings are provisionally accepted for
+    /// every kind; a binding context must validate the resolved value.
     #[must_use]
     pub fn accepts(self, value: &AttributeValue) -> bool {
         match self {
-            Self::String => matches!(value, AttributeValue::String(_)),
-            Self::Number => matches!(value, AttributeValue::Number(_)),
-            Self::Boolean => matches!(value, AttributeValue::Boolean(_)),
+            Self::String => matches!(value, AttributeValue::String(_) | AttributeValue::Binding(_)),
+            Self::Number => matches!(value, AttributeValue::Number(_) | AttributeValue::Binding(_)),
+            Self::Boolean => matches!(value, AttributeValue::Boolean(_) | AttributeValue::Binding(_)),
             Self::Any => true,
         }
     }
@@ -485,6 +486,15 @@ mod tests {
             ValueKind::Number
         );
         assert!(input.attribute_named("missing").is_none());
+    }
+
+    #[test]
+    fn every_typed_attribute_kind_accepts_deferred_bindings() {
+        let binding = AttributeValue::parse("@user.name", false);
+        assert!(ValueKind::String.accepts(&binding));
+        assert!(ValueKind::Number.accepts(&binding));
+        assert!(ValueKind::Boolean.accepts(&binding));
+        assert!(ValueKind::Any.accepts(&binding));
     }
 
     #[test]

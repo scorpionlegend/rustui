@@ -132,16 +132,19 @@ Rust parity: `List::new()`, `Table::new(2)`, `Tabs::new(["Compose",
 </column>
 ```
 
-- `@name` reads a value provided by the Rust side for this build.
-- Dotted access (`@user.name`) is field access on a bound value.
-- The initial design is one-way: `value="@draft"` plus `on-change` to write
+- `@name` names a value provided by the Rust side; dotted access (`@user.name`)
+  names a field on that bound value. The finalized syntax and type-conversion
+  rules are in [rui-values.md](rui-values.md).
+- The intended data flow is one-way: `value="@draft"` plus `on-change` to write
   back. Two-way `bind:` is deliberately deferred; explicit value/change pairs
   keep data flow visible.
-- Bindings are resolved during lowering; there is no hidden reactive runtime
-  in `.rui`.
+- A Rust-owned binding context must resolve the name and check the property's
+  expected type. There is no hidden reactive runtime in `.rui`. The current
+  plain `lower` API does not accept a binding context and reports unresolved
+  bindings rather than substituting a value.
 
-Rust parity: the application passes `&str`, numbers or handles into the
-lowering function and receives events through callbacks.
+Rust parity: applications own the bound values and update them in response to
+RustUI events.
 
 ## 7. Conditional rendering
 

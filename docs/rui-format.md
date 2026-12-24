@@ -75,9 +75,9 @@ Lexical rules and semantics:
   preserved as-is in the AST; whitespace-only text nodes are omitted.
 - Whitespace is ignored between child nodes and around a closing tag name and
   its `>`. Closing tag names themselves are case-sensitive and must match.
-- Values are classified as strings when quoted. Bare `true`/`false` become
-  booleans; finite numeric tokens become numbers; other bare tokens remain
-  strings.
+- Value classification and conversion are defined in
+  [rui-values.md](rui-values.md). Quoted tokens are strings; bare booleans,
+  finite numbers and `@` binding paths are typed distinctly.
 
 Examples:
 

@@ -162,37 +162,76 @@ impl Attribute {
     }
 }
 
+/// A Rust-provided binding reference such as `@draft` or `@user.name`.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct BindingRef {
+    /// Path segments after the `@` sigil.
+    pub path: Vec<String>,
+}
+
+impl BindingRef {
+    /// Parses `@identifier(.identifier)*`; identifiers use ASCII letters,
+    /// digits and underscores, and must start with a letter or underscore.
+    #[must_use]
+    pub fn parse(raw: &str) -> Option<Self> {
+        let path = raw.strip_prefix('@')?;
+        let segments: Vec<_> = path.split('.').collect();
+        let valid_identifier = |segment: &str| {
+            let mut chars = segment.chars();
+            chars
+                .next()
+                .is_some_and(|first| first.is_ascii_alphabetic() || first == '_')
+                && chars.all(|character| character.is_ascii_alphanumeric() || character == '_')
+        };
+        if segments.is_empty() || !segments.iter().all(|segment| valid_identifier(segment)) {
+            return None;
+        }
+        Some(Self {
+            path: segments.into_iter().map(str::to_owned).collect(),
+        })
+    }
+
+    /// The source-level reference, including its leading `@`.
+    #[must_use]
+    pub fn as_reference(&self) -> String {
+        format!("@{}", self.path.join("."))
+    }
+}
+
 /// A typed attribute value.
 ///
-/// Quoted values are always strings. Bare values are booleans (`true`,
-/// `false`), finite numbers (`12`, `-3.5`) or strings for anything else.
+/// Quoted values are always strings. Bare `true` and `false` are booleans;
+/// finite Rust `f32` numeric tokens are numbers; `@identifier(.identifier)*`
+/// is a [`BindingRef`]; other bare tokens are strings. Binding resolution is
+/// intentionally separate from parsing.
 ///
 /// ```
-/// use rustui_rui::parse;
+/// use rustui_rui::{AttributeValue, parse};
 ///
-/// let result = parse(r#"<a x="42" y=42 z=true name=main />"#);
+/// let result = parse(r#"<a x="42" y=42 z=true name=main value=@user.name />"#);
 /// let a = result.document.element("a").expect("a");
 /// assert_eq!(a.string("x"), Some("42"), "quoted stays a string");
 /// assert_eq!(a.number("y"), Some(42.0));
 /// assert_eq!(a.boolean("z"), Some(true));
 /// assert_eq!(a.string("name"), Some("main"));
+/// assert!(matches!(a.attribute_value("value"), Some(AttributeValue::Binding(_))));
 /// ```
 #[derive(Clone, Debug, PartialEq)]
 pub enum AttributeValue {
-    /// A quoted value or a bare word.
+    /// A quoted value or an unrecognized bare token.
     String(String),
     /// A finite bare number.
     Number(f32),
     /// A bare `true` or `false`.
     Boolean(bool),
+    /// A typed reference to a Rust-provided value.
+    Binding(BindingRef),
 }
 
 impl AttributeValue {
-    /// Classifies a raw value.
-    ///
-    /// `quoted` values are always strings; bare values become booleans for
-    /// `true`/`false`, numbers for finite numeric tokens and strings
-    /// otherwise.
+    /// Classifies a raw value. Quoted values never undergo special
+    /// interpretation. Bare values are classified in order: booleans, finite
+    /// numbers, binding references, then strings.
     #[must_use]
     pub fn parse(raw: &str, quoted: bool) -> Self {
         if quoted {
@@ -203,7 +242,10 @@ impl AttributeValue {
             "false" => Self::Boolean(false),
             _ => match raw.parse::<f32>() {
                 Ok(number) if number.is_finite() => Self::Number(number),
-                _ => Self::String(raw.to_string()),
+                _ => BindingRef::parse(raw).map_or_else(
+                    || Self::String(raw.to_string()),
+                    Self::Binding,
+                ),
             },
         }
     }
@@ -213,7 +255,7 @@ impl AttributeValue {
     pub fn as_str(&self) -> Option<&str> {
         match self {
             Self::String(text) => Some(text),
-            Self::Number(_) | Self::Boolean(_) => None,
+            Self::Number(_) | Self::Boolean(_) | Self::Binding(_) => None,
         }
     }
 
@@ -222,7 +264,7 @@ impl AttributeValue {
     pub fn as_number(&self) -> Option<f32> {
         match self {
             Self::Number(number) => Some(*number),
-            Self::String(_) | Self::Boolean(_) => None,
+            Self::String(_) | Self::Boolean(_) | Self::Binding(_) => None,
         }
     }
 
@@ -231,7 +273,7 @@ impl AttributeValue {
     pub fn as_bool(&self) -> Option<bool> {
         match self {
             Self::Boolean(value) => Some(*value),
-            Self::String(_) | Self::Number(_) => None,
+            Self::String(_) | Self::Number(_) | Self::Binding(_) => None,
         }
     }
 }

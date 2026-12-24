@@ -222,7 +222,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Design task | Status |
 | --- | --- |
 | Finalize the grammar: tag names, attribute syntax, quoting, escapes, comments, whitespace and multiline attributes | [x] (`docs/rui-format.md`; parser defines escape and separator rules, covered by tests) |
-| Define the value model and type conversion rules for strings, numbers, booleans and bindings | [ ] |
+| Define the value model and type conversion rules for strings, numbers, booleans and bindings | [x] (`docs/rui-values.md`; typed `BindingRef` AST and conversion tests) |
 | Define kebab-case naming and the element/attribute registry | [ ] |
 | Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [ ] |
 | Decide how reusable `.rui` components declare parameters, children and slots | [ ] |

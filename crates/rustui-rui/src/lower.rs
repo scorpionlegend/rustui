@@ -510,6 +510,13 @@ impl<'a> Lowerer<'a> {
         let attribute = attribute(element, name)?;
         match &attribute.value {
             Some(AttributeValue::String(text)) => Some(text.clone()),
+            Some(AttributeValue::Binding(binding)) => {
+                self.error(
+                    format!("binding `{}` needs a binding-aware lowering context", binding.as_reference()),
+                    attribute.span,
+                );
+                None
+            }
             Some(other) => {
                 self.error(
                     format!(
@@ -545,6 +552,13 @@ impl<'a> Lowerer<'a> {
         let attribute = attribute(element, name)?;
         match &attribute.value {
             Some(AttributeValue::Number(number)) => Some(*number),
+            Some(AttributeValue::Binding(binding)) => {
+                self.error(
+                    format!("binding `{}` needs a binding-aware lowering context", binding.as_reference()),
+                    attribute.span,
+                );
+                None
+            }
             // Quoted values are strings in the markup model, but a widget
             // property expecting a number accepts `spacing="8"`.
             Some(AttributeValue::String(text)) => match text.parse::<f32>() {
@@ -584,6 +598,13 @@ impl<'a> Lowerer<'a> {
         let attribute = attribute(element, name)?;
         match &attribute.value {
             Some(AttributeValue::Boolean(value)) => Some(*value),
+            Some(AttributeValue::Binding(binding)) => {
+                self.error(
+                    format!("binding `{}` needs a binding-aware lowering context", binding.as_reference()),
+                    attribute.span,
+                );
+                None
+            }
             Some(AttributeValue::String(text)) => match text.as_str() {
                 "true" => Some(true),
                 "false" => Some(false),
@@ -776,6 +797,13 @@ mod tests {
     fn normalizes_kebab_case_names() {
         let lowered = lower_ok(r#"<TextInput placeholder="x" /><text_input placeholder="y" />"#);
         assert_eq!(lowered.roots.len(), 2);
+    }
+
+    #[test]
+    fn plain_lowering_reports_bindings_without_a_resolution_context() {
+        let lowered = lower_source(r#"<label text=@status />"#);
+        assert!(!lowered.is_ok());
+        assert!(lowered.errors[0].message.contains("binding `@status` needs a binding-aware lowering context"));
     }
 
     #[test]
