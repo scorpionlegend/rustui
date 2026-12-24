@@ -42,6 +42,43 @@ impl Error {
     pub fn line_column(&self, source: &str) -> (usize, usize) {
         self.span.line_column(source)
     }
+
+    /// Renders the error with the offending source line and a caret underline.
+    ///
+    /// ```text
+    /// error: mismatched closing tag: expected `</a>`, found `</b>`
+    ///   --> 2:1
+    ///    |
+    ///  2 | </b>
+    ///    | ^^^^
+    /// ```
+    #[must_use]
+    pub fn render(&self, source: &str) -> String {
+        let (line, column) = self.line_column(source);
+        let line_text = source.lines().nth(line - 1).unwrap_or("");
+        let line_start = source
+            .split_inclusive('\n')
+            .take(line - 1)
+            .map(str::len)
+            .sum::<usize>();
+        let line_end = line_start + line_text.len();
+        let start = self.span.start.clamp(line_start, line_end);
+        let end = self.span.end.clamp(start, line_end);
+        let skip = source
+            .get(line_start..start)
+            .map_or(0, |prefix| prefix.chars().count());
+        let width = source
+            .get(start..end)
+            .map_or(0, |text| text.chars().count())
+            .max(1);
+        let caret = format!("{}{}", " ".repeat(skip), "^".repeat(width));
+        let number_width = line.to_string().len();
+        let gutter = " ".repeat(number_width);
+        format!(
+            "error: {}\n{gutter}  --> {line}:{column}\n{gutter}   |\n{line:>number_width$} | {line_text}\n{gutter}   | {caret}",
+            self.message
+        )
+    }
 }
 
 impl fmt::Display for Error {
@@ -586,6 +623,31 @@ mod tests {
             .find(|error| error.message.contains("mismatched"))
             .expect("mismatch error");
         assert_eq!(error.line_column(source), (3, 1));
+    }
+
+    #[test]
+    fn diagnostics_render_with_a_source_excerpt() {
+        let source = "<a>\n</b>\n";
+        let result = parse(source);
+        let error = result.errors.first().expect("an error");
+        let rendered = error.render(source);
+        assert!(rendered.starts_with("error: mismatched closing tag"), "{rendered}");
+        assert!(rendered.contains("--> 2:1"), "{rendered}");
+        assert!(rendered.contains("2 | </b>"), "{rendered}");
+        assert!(rendered.contains("| ^^^^"), "{rendered}");
+    }
+
+    #[test]
+    fn rendered_diagnostics_point_at_the_first_line_of_a_span() {
+        let source = "<a x=\"oops />\n<b>";
+        let result = parse(source);
+        let error = result
+            .errors
+            .iter()
+            .find(|error| error.message.contains("unterminated attribute"))
+            .expect("an error");
+        assert_eq!(error.line_column(source).0, 1);
+        assert!(error.render(source).contains("1 | <a x=\"oops />"));
     }
 
     #[test]

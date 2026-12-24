@@ -335,7 +335,7 @@ impl Registry {
             )
             .register(
                 ElementDef::new("label")
-                    .required("text", String)
+                    .attribute("text", String)
                     .attribute("wrap", Boolean)
                     .attribute("size", Number)
                     .attribute("color", String)
@@ -343,8 +343,7 @@ impl Registry {
             )
             .register(
                 ElementDef::new("button")
-                    .required("label", String)
-                    .attribute("enabled", Boolean)
+                    .attribute("label", String)
                     .children(Text),
             )
             .register(
@@ -368,6 +367,7 @@ impl Registry {
             )
             .register(
                 ElementDef::new("tabs")
+                    .attribute("titles", String)
                     .attribute("selected", Number)
                     .attribute("tab-height", Number)
                     .children(Elements),
@@ -472,7 +472,10 @@ mod tests {
     fn attributes_normalize_and_know_their_kind() {
         let registry = Registry::builtin();
         let label = registry.element("Label").expect("label");
-        assert!(label.attribute_named("Text").expect("text").required);
+        assert_eq!(
+            label.attribute_named("Text").expect("text").kind,
+            ValueKind::String
+        );
         assert_eq!(label.attribute_named("Wrap").expect("wrap").kind, ValueKind::Boolean);
         let input = registry.element("text-input").expect("input");
         assert_eq!(

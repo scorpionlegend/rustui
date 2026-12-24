@@ -1,8 +1,9 @@
 # The `.rui` Declarative Frontend
 
-Status: the XML/HTML-inspired parser and AST exist in `rustui-rui`; lowering is
-in progress. The brace-based sketch in section 3 is historical and superseded
-by the XML/HTML-inspired direction described in the roadmap.
+Status: the XML/HTML-inspired parser, registry and lowering exist in
+`rustui-rui`; [rui-capabilities.md](rui-capabilities.md) fixes the capability
+semantics. The brace-based sketch in section 3 is historical and superseded by
+the XML/HTML-inspired direction described in the roadmap.
 
 ## 1. Goals
 

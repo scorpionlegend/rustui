@@ -48,9 +48,15 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M2 | Rendering and production text | [x] | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | [x] | M1, minimum of M2 |
 | M4 | Layout and widget breadth | [x] | M0, M2; can overlap M3 |
-| M5 | XML/HTML-inspired `.rui` frontend | [x] | M4 |
+| M5 | XML/HTML-inspired `.rui` frontend | [ ] | M4 |
 | M6 | SparkPC Mail migration readiness | [ ] | M3, M4, optional M5, M1/M2 |
-| M7 | Hardening and release | [ ] | M1-M6 |
+| M7 | RustCraft Foundation | [ ] | M1-M6 |
+| M8 | Core UI Components | [ ] | M7 |
+| M9 | Backend Integration | [ ] | M8 |
+| M10 | Configuration & Persistence | [ ] | M9 |
+| M11 | Polish & Verify | [ ] | M10 |
+| M12 | Roadmap Checkoff | [ ] | M11 |
+| M13 | Hardening and release | [ ] | M1-M12 |
 
 ## M0 - Foundation and architecture
 
@@ -196,8 +202,8 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Attribute value model: quoted strings, numbers and booleans | [x] (`AttributeValue::{String, Number, Boolean}` with typed element accessors) |
 | Element and attribute registry with kebab-case naming | [x] (`Registry::builtin` with `ElementDef`/`AttributeDef`, `ValueKind`, `ChildPolicy` and `kebab_case` normalization) |
 | Span-preserving AST parser with diagnostics | [x] (`rustui-rui`: span-preserving AST and recovering parser) |
-| Lowering to the same `WidgetNode` tree | [ ] |
-| Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [ ] |
+| Lowering to the same `WidgetNode` tree | [x] |
+| Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
 | Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [ ] |
 | Optional crate boundary so applications not using `.rui` do not depend on the parser | [ ] |
 | Rust API parity: every `.rui` capability has an equivalent Rust API | [ ] |

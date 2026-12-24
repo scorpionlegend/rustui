@@ -24,7 +24,7 @@ exists and is tested; "planned" means the milestone is in
 | Styling and theming | `Theme` tokens, per-widget overrides | Token style system planned (M4) |
 | Custom widgets | Same trait as built-ins | `rustui-widgets` |
 | Custom rendering | `Painter` trait, paths, glyph runs, layers | `rustui-render` |
-| Declarative `.rui` | Design only | [rui-format.md](rui-format.md) (M5) |
+| Declarative `.rui` | Parser, element registry and lowering implemented; capability semantics designed | [rui-format.md](rui-format.md), [rui-capabilities.md](rui-capabilities.md) (M5) |
 | Programmatic `.rs` | Implemented | `rustui` and `rustui-backend-winit` examples |
 
 ## OpenWrite integration
