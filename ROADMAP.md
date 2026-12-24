@@ -19,7 +19,7 @@ requirement.
 | Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
 | Applications can combine `.rui` and `.rs` freely | [ ] |
 | No feature exists exclusively in `.rui` | [x] |
-| Both approaches use the same RustUI Core and rendering architecture | [ ] |
+| Both approaches use the same RustUI Core and rendering architecture | [x] |
 
 ### Pure Rust requirement
 
@@ -207,15 +207,15 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [x] (`docs/rui-compilation.md`) |
 | Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`rustui-rui`, guarded by `tests/optional.rs`) |
 | Rust API parity: every `.rui` capability has an equivalent Rust API | [x] (`docs/rui-parity.md`) |
-| Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [ ] |
+| Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [x] |
 | Examples showing the same interface in `.rs` and `.rui` | [ ] |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [ ] |
-| Exit criterion: the same sample produces an equivalent widget tree through both paths | [ ] |
+| Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
 | Exit criterion: no feature exists exclusively in `.rui` | [x] |
 | Exit criterion: applications that do not use `.rui` do not depend on the parser | [x] |
 | Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | [ ] |
 | Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | [ ] |
-| Exit criterion: feature-parity tests pass for representative UI features | [ ] |
+| Exit criterion: feature-parity tests pass for representative UI features | [x] |
 
 ### Language design before implementation
 
@@ -230,7 +230,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Decide how `.rui` and `.rs` compose in one application | [ ] |
 | Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
 | Define diagnostics, spans, recovery and error codes | [ ] |
-| Define the parity test corpus and equivalence criteria | [ ] |
+| Define the parity test corpus and equivalence criteria | [x] |
 | Treat the reference example as illustrative until the grammar is frozen | [ ] |
 
 ### Developer tooling (future)

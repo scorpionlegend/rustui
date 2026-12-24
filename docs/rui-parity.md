@@ -39,3 +39,21 @@ A method has the attribute's name unless one is shown in parentheses.
 Capabilities that [rui-capabilities.md](rui-capabilities.md) designs but lowering
 does not implement yet (handlers, bindings, `if`, `for`, components, `class`)
 must each ship with a Rust equivalent.
+
+## Parity tests
+
+`crates/rustui-rui/tests/feature_parity.rs` builds three interfaces (a login form,
+an application shell, and menus, media and layers) through both paths. Together
+they use every element that markup can build.
+
+Two trees are equivalent when these match, before any input and after every step
+of a keyboard and pointer script:
+
+- structure and accessibility data, ignoring widget IDs
+- layout rectangles
+- focus position
+- paint commands in the light and dark themes
+- the outcome of each event
+
+Behavior covered here is what widgets do themselves. `.rui` has no application
+event handlers yet.
