@@ -243,7 +243,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Formatter | [x] (`docs/rui-formatter.md`; formatting rules documented, implementation pending) |
 | Diagnostics and error reporting | [x] (`docs/rui-diagnostics-reporting.md`; span-based errors with editor integration) |
 | Component navigation | [x] (`docs/rui-component-navigation.md`; declaration/use-site navigation design) |
-| Live preview and reload | [ ] |
+| Live preview and reload | [x] (`docs/rui-live-preview.md`; save-triggered reload design) |
 
 ## M6 - SparkPC Mail migration readiness
 
