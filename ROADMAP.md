@@ -258,12 +258,12 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | 🟥 Planned |
 | Exit criterion: RustUI contains no account, mail, OAuth or message-store code | 🟥 Planned |
 
-## M8 - RustCraft Foundation
+## M7 - RustCraft Foundation
 
 Goal: define core state management, reactivity model, test strategy, and project structure
 for a RustCraft application on top of RustUI.
 
-Depends on: M1-M7 (stable RustUI foundation).
+Depends on: M1-M6 (stable RustUI foundation).
 
 | Item | Status |
 | --- | --- |
@@ -273,11 +273,11 @@ Depends on: M1-M7 (stable RustUI foundation).
 | Choose test strategy (UI state→visual, integration, golden files, etc.) | 🟥 Planned |
 | Migrate or replicate existing 28 UI test scenarios as baseline | 🟥 Planned |
 
-## M9 - Core UI Components
+## M8 - Core UI Components
 
 Goal: build the primary UI components for a RustCraft application on top of RustUI.
 
-Depends on: M8 (RustCraft Foundation).
+Depends on: M7 (RustCraft Foundation).
 
 | Item | Status |
 | --- | --- |
@@ -287,11 +287,11 @@ Depends on: M8 (RustCraft Foundation).
 | ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | 🟥 Planned |
 | Project root display: link chat to filesystem path | 🟥 Planned |
 
-## M10 - Backend Integration
+## M9 - Backend Integration
 
 Goal: integrate backends (OpenCode, RustCraft, Git) into the RustCraft application.
 
-Depends on: M9 (Core UI Components).
+Depends on: M8 (Core UI Components).
 
 | Item | Status |
 | --- | --- |
@@ -301,11 +301,11 @@ Depends on: M9 (Core UI Components).
 | Git panel: repo browsing, file tree, authenticated cloning via libgit2 | 🟥 Planned |
 | Permission broker + proposal workflow | 🟥 Planned |
 
-## M11 - Configuration & Persistence
+## M10 - Configuration & Persistence
 
 Goal: configuration, persistence, and environment integration for the RustCraft application.
 
-Depends on: M10 (Backend Integration).
+Depends on: M9 (Backend Integration).
 
 | Item | Status |
 | --- | --- |
@@ -314,11 +314,11 @@ Depends on: M10 (Backend Integration).
 | Keyring integration: Windows native backend, store/retrieve passwords | 🟥 Planned |
 | Environment variable priority over keychain | 🟥 Planned |
 
-## M12 - Polish & Verify
+## M11 - Polish & Verify
 
 Goal: polishing, testing, and cross-backend verification for the RustCraft application.
 
-Depends on: M11 (Configuration & Persistence).
+Depends on: M10 (Configuration & Persistence).
 
 | Item | Status |
 | --- | --- |
@@ -328,11 +328,11 @@ Depends on: M11 (Configuration & Persistence).
 | Manual testing: GitHub login, token storage, authenticated clone | 🟥 Planned |
 | Cross-backend: switch between OpenCode/RustCraft seamlessly | 🟥 Planned |
 
-## M13 - Roadmap Checkoff
+## M12 - Roadmap Checkoff
 
 Goal: final sign-off and incremental feature readiness for the RustCraft application.
 
-Depends on: M12 (Polish & Verify).
+Depends on: M11 (Polish & Verify).
 
 | Item | Status |
 | --- | --- |
@@ -345,11 +345,11 @@ Depends on: M12 (Polish & Verify).
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | 🟥 Planned |
 | Exit criterion: RustUI contains no account, mail, OAuth or message-store code | 🟥 Planned |
 
-## M7 - Hardening and release
+## M13 - Hardening and release
 
 Goal: a dependable framework release.
 
-Depends on: M1-M6.
+Depends on: M1-M12.
 
 | Item | Status |
 | --- | --- |
