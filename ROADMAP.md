@@ -279,6 +279,93 @@ Depends on: M1-M6.
 | Exit criterion: no critical accessibility or input regressions in the supported applications | 🟥 Planned |
 | Exit criterion: the OpenWrite adapter is released independently from RustUI Core | 🟥 Planned |
 
+## M8 - RustCraft Foundation
+
+Goal: define core state management, reactivity model, test strategy, and project structure
+for a RustCraft application on top of RustUI.
+
+Depends on: M1-M7 (stable RustUI foundation).
+
+| Item | Status |
+| --- | --- |
+| Define core state management approach (signals, signals-based, pub-sub, etc.) | 🟥 Planned |
+| Set up project structure for UI framework | 🟥 Planned |
+| Decide on reactivity model (signals, observers, manual update cycles) | 🟥 Planned |
+| Choose test strategy (UI state→visual, integration, golden files, etc.) | 🟥 Planned |
+| Migrate or replicate existing 28 UI test scenarios as baseline | 🟥 Planned |
+
+## M9 - Core UI Components
+
+Goal: build the primary UI components for a RustCraft application on top of RustUI.
+
+Depends on: M8 (RustCraft Foundation).
+
+| Item | Status |
+| --- | --- |
+| Chat panel: message rendering, activity logs, send input | 🟥 Planned |
+| Model picker: recent groups, provider groupings, live search, Free badges, selection | 🟥 Planned |
+| Bottom panel: tabbed interface (Output/Problems/Tests/Git/Terminal/Debug) | 🟥 Planned |
+| ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | 🟥 Planned |
+| Project root display: link chat to filesystem path | 🟥 Planned |
+
+## M10 - Backend Integration
+
+Goal: integrate backends (OpenCode, RustCraft, Git) into the RustCraft application.
+
+Depends on: M9 (Core UI Components).
+
+| Item | Status |
+| --- | --- |
+| OpenCode HTTP Basic auth (username `opencode`, password from env/keychain) | 🟥 Planned |
+| OpenCode model fetch + catalogue rendering | 🟥 Planned |
+| RustCraft native agent + API key keychain storage | 🟥 Planned |
+| Git panel: repo browsing, file tree, authenticated cloning via libgit2 | 🟥 Planned |
+| Permission broker + proposal workflow | 🟥 Planned |
+
+## M11 - Configuration & Persistence
+
+Goal: configuration, persistence, and environment integration for the RustCraft application.
+
+Depends on: M10 (Backend Integration).
+
+| Item | Status |
+| --- | --- |
+| `config.toml` structure: `preferred_backend`, `recent_opencode_models`, `recent_rustcraft_models`, `provider` definitions | 🟥 Planned |
+| Persistence round-trip: save/reload recent models, settings across app launches | 🟥 Planned |
+| Keyring integration: Windows native backend, store/retrieve passwords | 🟥 Planned |
+| Environment variable priority over keychain | 🟥 Planned |
+
+## M12 - Polish & Verify
+
+Goal: polishing, testing, and cross-backend verification for the RustCraft application.
+
+Depends on: M11 (Configuration & Persistence).
+
+| Item | Status |
+| --- | --- |
+| All 28 UI tests pass (baseline regression check) | 🟥 Planned |
+| All 27 core tests pass + 1 keychain ignored | 🟥 Planned |
+| Manual testing: chat messaging, model selection, project root linking | 🟥 Planned |
+| Manual testing: GitHub login, token storage, authenticated clone | 🟥 Planned |
+| Cross-backend: switch between OpenCode/RustCraft seamlessly | 🟥 Planned |
+
+## M13 - Roadmap Checkoff
+
+Goal: final sign-off and incremental feature readiness for the RustCraft application.
+
+Depends on: M12 (Polish & Verify).
+
+| Item | Status |
+| --- | --- |
+| "Migrate one real RustCraft plugin end to end" documented and tested | 🟥 Planned |
+| Roadmap item marked complete in PL wiki | 🟥 Planned |
+| No open blockers for core functionality | 🟥 Planned |
+| Framework ready for incremental feature addition | 🟥 Planned |
+| Exit criterion: RustCraft application runs on RustUI with OpenWrite composition and no Slint dependency | 🟥 Planned |
+| Exit criterion: multi-account, multi-panel workflows remain usable | 🟥 Planned |
+| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | 🟥 Planned |
+| Exit criterion: RustUI contains no account, mail, OAuth or message-store code | 🟥 Planned |
+
 ## Cross-cutting tracks
 
 These run through every milestone:
