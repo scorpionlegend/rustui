@@ -20,11 +20,17 @@
 
 use crate::ast::AttributeValue;
 
-/// Converts a name to kebab-case.
+/// Normalizes a name to kebab-case for registry lookup.
 ///
-/// Handles PascalCase, camelCase, snake_case and spaces:
-/// `TextInput` and `text_input` both become `text-input`, `paddingTop`
-/// becomes `padding-top` and `XMLHttpRequest` becomes `xml-http-request`.
+/// ASCII and Unicode uppercase characters are lowercased. `_`, `-` and spaces
+/// become one hyphen, with repeated separators collapsed and edge hyphens
+/// trimmed. A hyphen is inserted before an uppercase character after a
+/// lowercase/digit, and at the end of an acronym before its following lowercase
+/// word. Other characters are preserved.
+///
+/// Examples: `TextInput` and `text_input` become `text-input`, `paddingTop`
+/// becomes `padding-top`, `XMLHttpRequest` becomes `xml-http-request`, and
+/// `État` becomes `état`.
 #[must_use]
 pub fn kebab_case(name: &str) -> String {
     let characters: Vec<char> = name.chars().collect();
@@ -49,9 +55,9 @@ pub fn kebab_case(name: &str) -> String {
             if boundary && !output.is_empty() && !output.ends_with('-') {
                 output.push('-');
             }
-            output.push(character.to_ascii_lowercase());
+            output.extend(character.to_lowercase());
         } else {
-            output.push(character.to_ascii_lowercase());
+            output.extend(character.to_lowercase());
         }
     }
     output.trim_matches('-').to_string()
@@ -192,7 +198,7 @@ impl ElementDef {
         let wanted = kebab_case(name);
         self.attributes
             .iter()
-            .find(|attribute| attribute.name == wanted)
+            .find(|attribute| kebab_case(attribute.name) == wanted)
     }
 }
 
@@ -214,7 +220,7 @@ impl Registry {
         if let Some(existing) = self
             .elements
             .iter_mut()
-            .find(|element| element.name == definition.name)
+            .find(|element| kebab_case(element.name) == kebab_case(definition.name))
         {
             *existing = definition;
         } else {
@@ -233,7 +239,9 @@ impl Registry {
     #[must_use]
     pub fn element(&self, name: &str) -> Option<&ElementDef> {
         let wanted = kebab_case(name);
-        self.elements.iter().find(|element| element.name == wanted)
+        self.elements
+            .iter()
+            .find(|element| kebab_case(element.name) == wanted)
     }
 
     /// Whether an element is registered.
@@ -458,6 +466,8 @@ mod tests {
         assert_eq!(kebab_case("h1"), "h1");
         assert_eq!(kebab_case("already kebab"), "already-kebab");
         assert_eq!(kebab_case("__leading__"), "leading");
+        assert_eq!(kebab_case("MiXeD--word"), "mi-xe-d-word");
+        assert_eq!(kebab_case("État"), "état");
     }
 
     #[test]
@@ -535,7 +545,18 @@ mod tests {
     }
 
     #[test]
-    fn registering_the_same_element_replaces_it() {
+    fn custom_registry_definitions_and_lookups_normalize_aliases() {
+        let mut registry = Registry::new();
+        registry.register(
+            ElementDef::new("CustomPanel")
+                .attribute("backgroundColor", ValueKind::String),
+        );
+        let element = registry.element("custom_panel").expect("custom element");
+        assert_eq!(element.attribute_named("background-color").unwrap().kind, ValueKind::String);
+    }
+
+    #[test]
+    fn registering_the_same_element_replaces_it_by_normalized_name() {
         let mut registry = Registry::new();
         registry.register(ElementDef::new("box").attribute("a", ValueKind::String));
         registry.register(ElementDef::new("box").attribute("b", ValueKind::Number));

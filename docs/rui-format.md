@@ -57,7 +57,9 @@ Lexical rules and semantics:
 
 - A name cannot contain whitespace or `<`, `>`, `/`, `=`, `"` or `'`. The
   registry normalizes element/attribute names to kebab-case and validates
-  registered names. Closing element names must match the opening spelling.
+  registered names; exact normalization and custom-registry rules are in
+  [rui-registry.md](rui-registry.md). Closing element names must match the
+  opening spelling.
 - At least one whitespace character separates the tag name and each attribute,
   and separates adjacent attributes. Whitespace/newlines around `=` are allowed.
 - Attributes may be valueless (`disabled`), in which case the AST stores no
