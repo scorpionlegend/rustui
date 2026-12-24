@@ -230,7 +230,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Decide how styling, themes and class-like references map to RustUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
 | Decide how `.rui` and `.rs` compose in one application | [x] (`docs/rui-composition.md`; same core and rendering architecture) |
 | Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
-| Define diagnostics, spans, recovery and error codes | [ ] |
+| Define diagnostics, spans, recovery and error codes | [x] (`docs/rui-diagnostics.md`; span-based errors with recovery) |
 | Define the parity test corpus and equivalence criteria | [x] |
 | Grammar is frozen; reference examples are definitive | [x] |
 
