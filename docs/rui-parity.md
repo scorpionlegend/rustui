@@ -1,0 +1,41 @@
+# `.rui` to Rust API
+
+`rustui-rui` depends only on the public `rustui` facade, so everything lowering
+does is available to applications written in Rust. `tests/parity.rs` guards that
+dependency rule. Widgets are in `rustui::widgets`.
+
+| Element | Rust type | Attributes and their Rust equivalents |
+| --- | --- | --- |
+| `window`, `panel` | `Panel` | `padding`, `background`, `border`, `radius` |
+| `column`, `row` | `Column`, `Row` | `spacing` (`new`), `align` |
+| `stack` | `Stack` | |
+| `sized-box` | `SizedBox` | `width`, `height` (`new`, `width`, `height`) |
+| `flex` | `Flex` | `direction` (`new`), `spacing`, `justify`, `align` |
+| `overlay` | `Overlay` | `justify`, `align`, `inset`, `scrim` |
+| `popup` | `Popup` | `open`, `above`, `offset` |
+| `scroll-view` | `ScrollView` | `direction`, `scrollbar` |
+| `split-pane` | `SplitPane` | `direction` (`new`, `vertical`), `fraction`, `divider`, `min-first` and `min-second` (`min_sizes`), `resizable` |
+| `label` | `Label` | `text` (`new`), `wrap` (`with_wrap`), `size` (`with_font_size`), `color` (`with_color`) |
+| `button` | `Button` | `label` (`new`), `enabled` |
+| `text-input` | `TextInput` | `placeholder`, `value` (`set_text`), `font-size` |
+| `list` | `List` | `spacing`, `selected` (`set_selected`) |
+| `table` | `Table` | `columns` (`new`), `spacing`, `header-rows` |
+| `tabs` | `Tabs` | `titles` (`new`), `selected`, `tab-height` |
+| `tree`, `tree-node` | `Tree`, `TreeNode` | `label` (`new`), `expanded`, `indent` |
+| `dialog` | `Dialog` | `title` (`new`), `open`, `width`, `height` |
+| `menu`, `menu-item` | `Menu`, `MenuItem` | `spacing`; `label` (`new`), `shortcut`, `enabled` |
+| `context-menu` | `ContextMenu` | |
+| `toolbar` | `Toolbar` | `spacing`, `align` |
+| `image` | `Image` | `image` (`new`), `fit` (`with_fit`), `opacity` (`with_opacity`) |
+| `media-placeholder` | `MediaPlaceholder` | `kind` (`new`), `width` and `height` (`with_size`) |
+
+A method has the attribute's name unless one is shown in parentheses.
+
+- `<window>` lowers to a `Panel`. Its `title`, `width` and `height` do not affect
+  the widget; an application reads them from the `Document` to set up its window.
+- `virtual-list`, `drop-target` and `open-write-editor` need Rust code and are
+  reported as errors by lowering.
+
+Capabilities that [rui-capabilities.md](rui-capabilities.md) designs but lowering
+does not implement yet (handlers, bindings, `if`, `for`, components, `class`)
+must each ship with a Rust equivalent.

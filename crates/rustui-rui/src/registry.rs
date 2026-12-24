@@ -326,6 +326,7 @@ impl Registry {
             )
             .register(
                 ElementDef::new("split-pane")
+                    .attribute("direction", String)
                     .attribute("fraction", Number)
                     .attribute("divider", Number)
                     .attribute("min-first", Number)

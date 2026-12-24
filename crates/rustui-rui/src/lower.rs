@@ -713,6 +713,11 @@ fn attribute<'e>(element: &'e Element, name: &str) -> Option<&'e Attribute> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn split_panes_accept_a_direction() {
+        lower_ok(r#"<split-pane direction="vertical" />"#);
+    }
+
+    #[test]
     fn disabled_buttons_stay_disabled() {
         let lowered = lower_ok(r#"<button label="Send" enabled="false" />"#);
         assert!(!lowered.roots[0].widget().focusable());

@@ -12,13 +12,13 @@ requirement.
 
 | Requirement | Status |
 | --- | --- |
-| Every built-in widget available through `.rui` is also constructible and configurable through Rust APIs | [ ] |
+| Every built-in widget available through `.rui` is also constructible and configurable through Rust APIs | [x] |
 | Every layout capability is accessible through Rust | [ ] |
 | Every styling and theming capability is accessible through Rust | [ ] |
 | Every event, interaction and data-binding capability has a Rust equivalent | [ ] |
 | Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
 | Applications can combine `.rui` and `.rs` freely | [ ] |
-| No feature exists exclusively in `.rui` | [ ] |
+| No feature exists exclusively in `.rui` | [x] |
 | Both approaches use the same RustUI Core and rendering architecture | [ ] |
 
 ### Pure Rust requirement
@@ -206,12 +206,12 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
 | Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [x] (`docs/rui-compilation.md`) |
 | Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`rustui-rui`, guarded by `tests/optional.rs`) |
-| Rust API parity: every `.rui` capability has an equivalent Rust API | [ ] |
+| Rust API parity: every `.rui` capability has an equivalent Rust API | [x] (`docs/rui-parity.md`) |
 | Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [ ] |
 | Examples showing the same interface in `.rs` and `.rui` | [ ] |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [ ] |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [ ] |
-| Exit criterion: no feature exists exclusively in `.rui` | [ ] |
+| Exit criterion: no feature exists exclusively in `.rui` | [x] |
 | Exit criterion: applications that do not use `.rui` do not depend on the parser | [x] |
 | Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | [ ] |
 | Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | [ ] |
