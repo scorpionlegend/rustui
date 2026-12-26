@@ -60,7 +60,7 @@ and children that fill the template's slots.
 
 **Example**:
 
-```rui
+```etui
 <message-card title=@subject unread=true count=2>
     <label text=@preview />
     <slot name="actions">
@@ -180,10 +180,10 @@ interface UseInfo {
 
 ### 2. Commands
 
-- **`rui.goToComponentDefinition`**: Jumps from a use site to its declaration.
-- **`rui.findComponentUsages`**: Shows all places a component is used in the
+- **`etui.goToComponentDefinition`**: Jumps from a use site to its declaration.
+- **`etui.findComponentUsages`**: Shows all places a component is used in the
   workspace.
-- **`rui.showComponentParams`**: Hover shows the component's parameter signature.
+- **`etui.showComponentParams`**: Hover shows the component's parameter signature.
 
 ### 2. UI Flow
 
@@ -233,10 +233,10 @@ interface UseInfo {
 ## Reference
 
 - **Component design**: `docs/etui-components.md` — declaration/invocation contract
-- **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `register()`
-- **Parser**: `crates/etui-rui/src/parser.rs` — `parse()`, component element handling (currently treated as ordinary)
+- **Registry**: `crates/etui-markup/src/registry.rs` — `Registry::builtin()`, `register()`
+- **Parser**: `crates/etui-markup/src/parser.rs` — `parse()`, component element handling (currently treated as ordinary)
 - **VS Code extension**: planned `package.json` contributions for diagnostics, completions, and navigation
-- **Tests**: `crates/etui-rui/tests/feature_parity.rs` — verifies lowering, not navigation
+- **Tests**: `crates/etui-markup/tests/feature_parity.rs` — verifies lowering, not navigation
 
 ---
 *This design is finalized for M5. Component navigation implementation is a future phase;

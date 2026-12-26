@@ -198,18 +198,18 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 | Item | Status |
 | --- | --- |
-| XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | [x] (`etui-rui`: span-preserving AST and recovering parser) |
+| XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | [x] (`etui-markup`: span-preserving AST and recovering parser) |
 | Attribute value model: quoted strings, numbers and booleans | [x] (`AttributeValue::{String, Number, Boolean}` with typed element accessors) |
 | Element and attribute registry with kebab-case naming | [x] (`Registry::builtin` with `ElementDef`/`AttributeDef`, `ValueKind`, `ChildPolicy` and `kebab_case` normalization) |
-| Span-preserving AST parser with diagnostics | [x] (`etui-rui`: span-preserving AST and recovering parser) |
+| Span-preserving AST parser with diagnostics | [x] (`etui-markup`: span-preserving AST and recovering parser) |
 | Lowering to the same `WidgetNode` tree | [x] |
 | `.etui` component expansion design documented in `docs/etui-components.md`; expansion implementation pending a future phase | [x] |
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
 | Investigation of compilation strategies: lower `.etui` to Rust code or to an intermediate representation consumed by ETUI | [x] (`docs/etui-compilation.md`) |
-| Optional crate boundary so applications not using `.etui` do not depend on the parser | [x] (`etui-rui`, guarded by `tests/optional.rs`) |
+| Optional crate boundary so applications not using `.etui` do not depend on the parser | [x] (`etui-markup`, guarded by `tests/optional.rs`) |
 | Rust API parity: every `.etui` capability has an equivalent Rust API | [x] (`docs/etui-parity.md`) |
 | Feature-parity tests building representative interfaces through both `.etui` and `.rs` | [x] |
-| Examples showing the same interface in `.rs` and `.etui` | [x] (`crates/etui-rui/examples/paired_login.rs` and `.etui`; executable checks layout, accessibility and paint parity) |
+| Examples showing the same interface in `.rs` and `.etui` | [x] (`crates/etui-markup/examples/paired_login.rs` and `.etui`; executable checks layout, accessibility and paint parity) |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [x] |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
 | Exit criterion: no feature exists exclusively in `.etui` | [x] |

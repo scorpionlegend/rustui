@@ -19,7 +19,7 @@ use etui::widgets::{
     Popup, Row, ScrollDirection, ScrollView, SizedBox, SplitPane, Stack, Table, Tabs, TextInput,
     Theme, Toolbar, Tree, TreeNode, WidgetNode, WidgetTree,
 };
-use etui_rui::{Element, Registry, lower, parse};
+use etui_markup::{Element, Registry, lower, parse};
 
 const VIEWPORT: Size = Size {
     width: 600.0,
@@ -237,7 +237,7 @@ fn layers() -> WidgetNode {
     )
 }
 
-fn from_rui(source: &str) -> WidgetNode {
+fn from_markup(source: &str) -> WidgetNode {
     let parsed = parse(source);
     assert!(parsed.is_ok(), "parse errors: {:?}", parsed.errors);
     let mut lowered = lower(&parsed.document, &Registry::builtin());
@@ -316,7 +316,7 @@ fn script(tree: &WidgetTree) -> Vec<Event> {
 }
 
 fn assert_parity(source: &str, rust: WidgetNode) {
-    let mut markup = WidgetTree::new(from_rui(source));
+    let mut markup = WidgetTree::new(from_markup(source));
     let mut code = WidgetTree::new(rust);
     layout(&mut markup);
     layout(&mut code);
@@ -357,7 +357,7 @@ fn menus_media_and_layers_match() {
 
 #[test]
 fn a_difference_is_detected() {
-    let mut markup = WidgetTree::new(from_rui(r#"<button label="Send" />"#));
+    let mut markup = WidgetTree::new(from_markup(r#"<button label="Send" />"#));
     let mut code = WidgetTree::new(WidgetNode::new(Button::new("Send").enabled(false)));
     layout(&mut markup);
     layout(&mut code);

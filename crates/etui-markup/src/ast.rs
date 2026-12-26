@@ -206,7 +206,7 @@ impl BindingRef {
 /// intentionally separate from parsing.
 ///
 /// ```
-/// use etui_rui::{AttributeValue, parse};
+/// use etui_markup::{AttributeValue, parse};
 ///
 /// let result = parse(r#"<a x="42" y=42 z=true name=main value=@user.name />"#);
 /// let a = result.document.element("a").expect("a");

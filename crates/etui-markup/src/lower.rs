@@ -6,10 +6,10 @@
 //! source span; valid elements are still lowered.
 //!
 //! ```
-//! use etui_rui::{Registry, parse};
+//! use etui_markup::{Registry, parse};
 //!
 //! let result = parse(r#"<column spacing="8"><label text="Hi" /></column>"#);
-//! let lowered = etui_rui::lower(&result.document, &Registry::builtin());
+//! let lowered = etui_markup::lower(&result.document, &Registry::builtin());
 //! assert!(lowered.errors.is_empty(), "{:?}", lowered.errors);
 //! assert_eq!(lowered.roots.len(), 1);
 //! assert_eq!(lowered.roots[0].children().len(), 1);

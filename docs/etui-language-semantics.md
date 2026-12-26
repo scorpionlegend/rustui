@@ -12,7 +12,7 @@ yet implemented by the parser/lowerer.
 An event attribute contains one quoted Rust handler name, never a body or
 expression:
 
-```rui
+```etui
 <button label="Save" on-click="save_document" />
 <text-input value="@query" on-change="update_query" />
 ```
@@ -38,7 +38,7 @@ its Rust widget API actually emits.
 
 Bindings use the typed bare-value form already recognized by the AST:
 
-```rui
+```etui
 <label text=@status />
 <text-input value=@draft on-change="update_draft" />
 <label text=@user.display_name />
@@ -61,7 +61,7 @@ Bindings use the typed bare-value form already recognized by the AST:
 
 ## Conditional rendering
 
-```rui
+```etui
 <if test=@has_unread>
     <label text="New mail" />
     <else />
@@ -84,7 +84,7 @@ Rust equivalent: `if state.has_unread { then_nodes } else { else_nodes }`.
 
 ## Repetition
 
-```rui
+```etui
 <for each=@messages item="message" index="i">
     <label text=@message.subject />
     <label text=@i />

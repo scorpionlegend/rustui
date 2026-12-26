@@ -9,7 +9,7 @@ members = [
     "crates/etui-platform",
     "crates/etui-render",
     "crates/etui-render-software",
-    "crates/etui-rui",
+    "crates/etui-markup",
     "crates/etui-text",
     "crates/etui-webview",
     "crates/etui-widgets",

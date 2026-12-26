@@ -1,5 +1,5 @@
 //! Paired example: `paired_login.etui` and this hand-written Rust tree describe
-//! the same login panel. Run with `cargo run -p etui-rui --example paired_login`.
+//! the same login panel. Run with `cargo run -p etui-markup --example paired_login`.
 
 use etui::core::color::Color;
 use etui::core::geometry::{Constraints, Edges, Point, Rect, Size};
@@ -10,7 +10,7 @@ use etui::widgets::{
     Align, Border, Button, Column, Label, LayoutCtx, MeasureCtx, Panel, Row, TextInput, Theme,
     WidgetNode, WidgetTree,
 };
-use etui_rui::{Registry, lower, parse};
+use etui_markup::{Registry, lower, parse};
 
 const VIEWPORT: Size = Size {
     width: 360.0,
@@ -50,7 +50,7 @@ fn build_in_rust() -> WidgetNode {
         ).child(form))
 }
 
-fn build_from_rui() -> WidgetNode {
+fn build_from_markup() -> WidgetNode {
     let parsed = parse(MARKUP);
     assert!(parsed.is_ok(), "parse diagnostics: {:?}", parsed.errors);
     let mut result = lower(&parsed.document, &Registry::builtin());
@@ -110,24 +110,24 @@ fn commands(tree: &mut WidgetTree) -> Vec<PaintCommand> {
 }
 
 fn main() {
-    let mut from_rui = WidgetTree::new(build_from_rui());
+    let mut from_markup = WidgetTree::new(build_from_markup());
     let mut from_rust = WidgetTree::new(build_in_rust());
-    layout(&mut from_rui);
+    layout(&mut from_markup);
     layout(&mut from_rust);
 
-    let mut rui_rects = Vec::new();
+    let mut markup_rects = Vec::new();
     let mut rust_rects = Vec::new();
-    rects(from_rui.root(), &mut rui_rects);
+    rects(from_markup.root(), &mut markup_rects);
     rects(from_rust.root(), &mut rust_rects);
-    assert_eq!(rui_rects, rust_rects, "layout must match");
+    assert_eq!(markup_rects, rust_rects, "layout must match");
     assert_eq!(
-        accessible_without_ids(from_rui.accessibility_tree()),
+        accessible_without_ids(from_markup.accessibility_tree()),
         accessible_without_ids(from_rust.accessibility_tree()),
         "accessibility tree must match (widget IDs are allocation-specific)",
     );
-    assert_eq!(commands(&mut from_rui), commands(&mut from_rust), "paint output must match");
+    assert_eq!(commands(&mut from_markup), commands(&mut from_rust), "paint output must match");
 
     println!("The paired Rust and .etui login examples match:");
-    println!("  {} widget rectangles", rui_rects.len());
+    println!("  {} widget rectangles", markup_rects.len());
     println!("  layout, accessibility, and paint commands are equivalent");
 }

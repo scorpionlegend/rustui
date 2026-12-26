@@ -5,7 +5,7 @@
 //! depends on it.
 //!
 //! ```
-//! use etui_rui::parse;
+//! use etui_markup::parse;
 //!
 //! let result = parse(r#"<column spacing="8"><label text="Hi" /></column>"#);
 //! assert!(result.is_ok());

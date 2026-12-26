@@ -1,6 +1,6 @@
 # `.etui` Value Model and Conversions
 
-This defines the parser's value model. `etui-rui::AttributeValue` records the
+This defines the parser's value model. `etui-markup::AttributeValue` records the
 lexical type; registry/lowering checks a literal against the property's expected
 kind. Bindings are parsed as typed references but their runtime resolution is
 not implemented yet.
@@ -57,6 +57,6 @@ the reference as a literal.
 `boolean` return only matching literal values; they never coerce or resolve
 bindings. Contextual quoted-number/boolean conversions happen in lowering.
 
-Tests in `etui-rui` cover typed classification, binding syntax, malformed
+Tests in `etui-markup` cover typed classification, binding syntax, malformed
 references, quoted literals, property kind acceptance and the missing-runtime-
 context diagnostic.

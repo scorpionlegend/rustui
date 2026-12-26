@@ -1,7 +1,7 @@
 # The `.etui` Declarative Frontend
 
 Status: the XML/HTML-inspired grammar, parser, registry and lowering are
-implemented in `etui-rui`; [etui-capabilities.md](etui-capabilities.md) defines
+implemented in `etui-markup`; [etui-capabilities.md](etui-capabilities.md) defines
 the higher-level capability semantics.
 
 ## 1. Goals
@@ -37,7 +37,7 @@ Both paths share:
 ## 3. Finalized XML/HTML-inspired grammar
 
 The parser accepts elements, attributes, comments and text. This is the syntax
-implemented by `etui-rui` (not the older brace-based sketch).
+implemented by `etui-markup` (not the older brace-based sketch).
 
 ```text
  document       := node*
@@ -149,7 +149,7 @@ stylesheet language.
 .etui source
     │ parse
     ▼
-RuiDocument AST (spans preserved)
+EtuiDocument AST (spans preserved)
     │ validate names and types
     │ lower
     ▼
@@ -175,11 +175,11 @@ fn build_composer(
 
 ## 9. Compilation strategies
 
-The parser and lowering are one crate (`etui-rui`). Three entry points can
+The parser and lowering are one crate (`etui-markup`). Three entry points can
 reuse them:
 
 1. **Build time:** a `build.rs` reads `.etui` files and generates Rust.
-2. **Proc macro:** `rui! { include_str!("composer.etui") }` expands at compile
+2. **Proc macro:** `etui! { include_str!("composer.etui") }` expands at compile
    time for small files and better spans.
 3. **Runtime:** the application parses `.etui` at startup for tooling, tests or
    optional hot reload.
@@ -192,10 +192,10 @@ Optionality:
 
 ```text
 app using .rs only:  etui
-app using .etui:      etui + etui-rui (+ macro crate)
+app using .etui:      etui + etui-markup (+ macro crate)
 ```
 
-`etui` never depends on `etui-rui`.
+`etui` never depends on `etui-markup`.
 
 ## 10. Diagnostics
 
@@ -223,7 +223,7 @@ and unbound names should be diagnosed before code generation.
 ## 12. Roadmap
 
 1. Freeze the grammar and lowering semantics.
-2. Implement `etui-rui` AST, parser and diagnostics.
+2. Implement `etui-markup` AST, parser and diagnostics.
 3. Implement lowering to `WidgetNode`.
 4. Add a proc macro or build-script integration.
 5. Add components, styling references and tooling.

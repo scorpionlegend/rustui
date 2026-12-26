@@ -160,7 +160,7 @@ Attributes with constrained value kinds show relevant completions:
 
 ## VS Code Implementation
 
-The language definition (` .vscode/syntaxes/rui.tmLanguage.json`) provides basic
+The language definition (` .vscode/syntaxes/etui.tmLanguage.json`) provides basic
 highlighting. Autocomplete is typically implemented via:
 
 1. **`package.json` completion contributions** — not yet added; the `package.json`
@@ -177,7 +177,7 @@ highlighting. Autocomplete is typically implemented via:
 "contributes": {
   "completions": {
     "triggerCharacters": ["<", " ", "@"],
-    "provide": "ruiCompletion"
+    "provide": "etuiCompletion"
   }
 }
 ```
@@ -194,10 +194,10 @@ highlighting. Autocomplete is typically implemented via:
 
 ## Reference
 
-- **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `ElementDef`
+- **Registry**: `crates/etui-markup/src/registry.rs` — `Registry::builtin()`, `ElementDef`
 - **Grammar**: `docs/etui-format.md` — finalized XML/HTML-inspired grammar
-- **Language definition**: `.vscode/syntaxes/rui.tmLanguage.json` — current highlighting
-- **Tests**: `crates/etui-rui/tests/feature_parity.rs` — verifies lowering, not completion
+- **Language definition**: `.vscode/syntaxes/etui.tmLanguage.json` — current highlighting
+- **Tests**: `crates/etui-markup/tests/feature_parity.rs` — verifies lowering, not completion
 - **Design**: `docs/etui-composition.md` — `.etui` and `.rs` share the same core
 
 ---

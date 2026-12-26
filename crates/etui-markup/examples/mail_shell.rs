@@ -13,7 +13,7 @@ use etui::widgets::{
     ScrollView, SizedBox, SplitPane, Theme, Toolbar, WidgetNode, WidgetTree,
 };
 use etui_openwrite::OpenWriteEditor;
-use etui_rui::{parse, Registry};
+use etui_markup::{parse, Registry};
 
 const VIEWPORT: Size = Size {
     width: 1000.0,

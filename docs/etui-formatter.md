@@ -27,7 +27,7 @@ specification is documented so it can be built in a future phase.
 
 **Examples**:
 
-```rui
+```etui
 <!-- Before -->
 <window title="Main"><column spacing="8"><label text="Hi" /></column></window>
 
@@ -39,7 +39,7 @@ specification is documented so it can be built in a future phase.
 </window>
 ```
 
-```rui
+```etui
 <!-- Before -->
 <button label="Click" enabled="true" />
 
@@ -48,7 +48,7 @@ specification is documented so it can be built in a future phase.
 ```
 ( self-closing stays on one line when compact )
 
-```rui
+```etui
 <!-- Before -->
 <column>
   <label text="Hi"/>

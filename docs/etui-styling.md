@@ -32,7 +32,7 @@ wins (later rules override earlier ones, per the `StyleSheet` semantics).
 
 The `class` attribute contains one or more space-separated class names:
 
-```rui
+```etui
 <button class="primary elevated" />
 <panel class="surface elevated" />
 ```
@@ -99,7 +99,7 @@ pair a [`TokenSet`] (named design values) with a [`StyleSheet`] of rules.
 
 ## Examples
 
-```rui
+```etui
 <!-- Inline attributes -->
 <button background="#fff" color="#000" radius="8" />
 

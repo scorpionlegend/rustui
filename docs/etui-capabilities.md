@@ -1,7 +1,7 @@
 # `.etui` Capability Design
 
 Status: design. The XML/HTML-inspired parser, element registry and lowering are
-implemented in `etui-rui`; this document records capability decisions. Handler,
+implemented in `etui-markup`; this document records capability decisions. Handler,
 binding and control-flow support is specified in
 [etui-language-semantics.md](etui-language-semantics.md) but is not implemented yet.
 
@@ -20,7 +20,7 @@ second runtime, layout engine or widget set. `.etui` lowers into exactly the
   name. Their distinct syntax and scope rules are specified in
   [etui-language-semantics.md](etui-language-semantics.md).
 
-```rui
+```etui
 <button label="Send" on-click="send" />
 <text-input value=@draft on-change="update_draft" />
 <label text=@status />
@@ -117,7 +117,7 @@ The language decisions for named Rust handlers, typed `@` bindings, restricted
 application logic and state in Rust; they are design decisions, not implemented
 capabilities of the current plain lowering API.
 
-```rui
+```etui
 <button label="Send" on-click="send" />
 <text-input value=@draft on-change="set_draft" />
 
@@ -172,7 +172,7 @@ through the Rust API.
 ## 8. Rust application integration
 
 ```
-rui source ──parse──▶ Document ──validate──▶ ElementDef/AttributeDef
+etui source ──parse──▶ Document ──validate──▶ ElementDef/AttributeDef
                     ──lower──▶ WidgetNode(s)  (bindings + handlers resolved)
                     ──build──▶ WidgetTree / Ui
 ```
@@ -182,7 +182,7 @@ rui source ──parse──▶ Document ──validate──▶ ElementDef/Attr
   not implemented yet; plain `lower` reports unresolved bindings and callbacks.
 - The context is owned by the application; `.etui` has no global state of its
   own. Errors carry source spans.
-- `etui` never depends on `etui-rui`; applications opt in. The selected
+- `etui` never depends on `etui-markup`; applications opt in. The selected
   direction is build-time Rust generation, reusing the parser and lowering.
 - OpenWrite, mail and document logic stay in application crates and are exposed
   by those crates as Rust components and handlers.

@@ -836,6 +836,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "etui-markup"
+version = "0.1.0"
+dependencies = [
+ "etui",
+ "etui-openwrite",
+]
+
+[[package]]
 name = "etui-openwrite"
 version = "0.1.0"
 dependencies = [
@@ -868,14 +876,6 @@ dependencies = [
  "etui-text",
  "etui-widgets",
  "ttf-parser",
-]
-
-[[package]]
-name = "etui-rui"
-version = "0.1.0"
-dependencies = [
- "etui",
- "etui-openwrite",
 ]
 
 [[package]]

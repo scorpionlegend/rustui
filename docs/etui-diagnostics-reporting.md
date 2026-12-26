@@ -105,7 +105,7 @@ at cursor position), the extension may use the word/token range instead.
   severity: DiagnosticSeverity.Error,
   range: { start: { line: 1, character: 28 }, end: { line: 1, character: 45 } },
   message: "unknown element: \"bogus\"",
-  source: "rui",
+  source: "etui",
   code: Some(1001),
 }
 ```
@@ -153,7 +153,7 @@ at cursor position), the extension may use the word/token range instead.
 {
   "contributes": {
     "diagnostics": {
-      "rui": {
+      "etui": {
         "path": "**/*.etui",
         "severity": 1, // Error
       }
@@ -165,14 +165,14 @@ at cursor position), the extension may use the word/token range instead.
 **Diagnostic provider function** (pseudo-code):
 
 ```rust
-fn provide_rui_diagnostics(document: Document, registry: Registry) {
+fn provide_etui_diagnostics(document: Document, registry: Registry) {
     for error in document.errors {
         let range = ByteRange::new(error.span.start, error.span.end);
         Some(Diagnostic {
             range,
             severity: DiagnosticSeverity::Error,
             message: error.message,
-            source: Some("rui"),
+            source: Some("etui"),
         })
     }
 }
@@ -181,14 +181,14 @@ fn provide_rui_diagnostics(document: Document, registry: Registry) {
 **Lowering diagnostics**:
 
 ```rust
-fn provide_rui_lowering_diagnostics(result: LowerResult) {
+fn provide_etui_lowering_diagnostics(result: LowerResult) {
     for error in result.errors {
         let range = ByteRange::new(error.span.start, error.span.end);
         Some(Diagnostic {
             range,
             severity: DiagnosticSeverity::Warning,
             message: error.message,
-            source: Some("rui"),
+            source: Some("etui"),
         })
     }
 }
@@ -206,11 +206,11 @@ fn provide_rui_lowering_diagnostics(result: LowerResult) {
 
 ## Reference
 
-- **Parser**: `crates/etui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method, `Display` impl
-- **Lowerer**: `crates/etui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
-- **Span**: `crates/etui-rui/src/parser.rs` internal — `Span` struct, `start`, `end`, `text()`, `line_column()`
+- **Parser**: `crates/etui-markup/src/parser.rs` — `Error` struct, `parse()` function, `error()` method, `Display` impl
+- **Lowerer**: `crates/etui-markup/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
+- **Span**: `crates/etui-markup/src/parser.rs` internal — `Span` struct, `start`, `end`, `text()`, `line_column()`
 - **VS Code diagnostics**: `package.json` `"contributes": { "diagnostics": ... }`
-- **Tests**: `crates/etui-rui/tests/parity.rs`, `crates/etui-rui/tests/optional.rs`, `crates/etui-rui/src/parser::tests*`, `crates/etui-rui/src/lower::tests*`
+- **Tests**: `crates/etui-markup/tests/parity.rs`, `crates/etui-markup/tests/optional.rs`, `crates/etui-markup/src/parser::tests*`, `crates/etui-markup/src/lower::tests*`
 
 ---
 *This design is finalized for M5. Diagnostics rendering implementation is a future phase;

@@ -8,7 +8,7 @@ parser/lowerer.
 
 ## Declaration and invocation
 
-```rui
+```etui
 <component name="message-card">
     <param name="title" type="string" />
     <param name="unread" type="boolean" default=false />

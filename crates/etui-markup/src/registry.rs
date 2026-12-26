@@ -9,7 +9,7 @@
 //! `text-input` all resolve to the same element.
 //!
 //! ```
-//! use etui_rui::registry::{Registry, ValueKind};
+//! use etui_markup::registry::{Registry, ValueKind};
 //!
 //! let registry = Registry::builtin();
 //! let input = registry.element("TextInput").expect("text input");

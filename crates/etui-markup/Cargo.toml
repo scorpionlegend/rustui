@@ -1,5 +1,5 @@
 [package]
-name = "etui-rui"
+name = "etui-markup"
 description = "The .etui markup frontend for ETUI: AST, parser and diagnostics"
 version.workspace = true
 edition.workspace = true

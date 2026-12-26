@@ -15,8 +15,8 @@ built on top of the existing parser/lowerer infrastructure in a future phase.
 On each save of a `.etui` file (or on `Ctrl+S`), the editor:
 
 1. Re-reads the file source
-2. Invokes `etui_rui::parse(source)` → `Document`
-3. Invokes `etui_rui::lower(&doc, &registry)` → `LowerResult<WidgetNode>`
+2. Invokes `etui_markup::parse(source)` → `Document`
+3. Invokes `etui_markup::lower(&doc, &registry)` → `LowerResult<WidgetNode>`
 4. Sends the new `WidgetNode` tree to the running application
 5. The application replaces the affected subtree in the `WidgetTree`
 
@@ -81,11 +81,11 @@ The application receives the new `WidgetNode` tree and:
 **Example integration** (pseudo-Rust):
 
 ```rust
-fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) {
-    let result = etui_rui::lower(&new_doc, &registry);
+fn handle_etui_reload(new_doc: etui_markup::Document, registry: etui_markup::Registry) {
+    let result = etui_markup::lower(&new_doc, &registry);
     if let Ok(lowered) = result {
-        // Replace the rui subtree in the app's WidgetTree
-        app.ui.replace_rui_subtree(lowered.roots.remove(0));
+        // Replace the etui subtree in the app's WidgetTree
+        app.ui.replace_etui_subtree(lowered.roots.remove(0));
         // Re-layout and re-paint
         app.ui.layout(&mut SimpleTextSystem::default(), &Theme::light(), VIEWPORT, 1.0);
         app.ui.request_repaint();
@@ -124,8 +124,8 @@ fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) 
 
 **Output channel**:
 
-- Messages sent to the VS Code output panel: "RUI reload successful — 3 widgets updated"
-- Or: "RUI reload errors — 2 syntax errors in forms.etui"
+- Messages sent to the VS Code output panel: "ETUI reload successful — 3 widgets updated"
+- Or: "ETUI reload errors — 2 syntax errors in forms.etui"
 
 ## Open Questions (future)
 
@@ -139,8 +139,8 @@ fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) 
 
 ## Reference
 
-- **Parser**: `crates/etui-rui/src/parser.rs` — `parse()`, fast span-preserving
-- **Lowerer**: `crates/etui-rui/src/lower.rs` — `lower()`, efficient AST → WidgetNode
+- **Parser**: `crates/etui-markup/src/parser.rs` — `parse()`, fast span-preserving
+- **Lowerer**: `crates/etui-markup/src/lower.rs` — `lower()`, efficient AST → WidgetNode
 - **WidgetTree**: `crates/etui-widgets/src/tree.rs` — `layout`, `paint`, `replace_subtree` (app-dependent)
 - **VS Code extension**: planned save-event handler, command palette entries, output channel messages
 - **Design**: `docs/etui-component-navigation.md` — navigator data model (similar integration patterns)

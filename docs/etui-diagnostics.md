@@ -7,7 +7,7 @@ lowerer reports errors but still produces valid results where possible.
 
 ## 1. Error types
 
-### Parse errors (`etui_rui::Error`)
+### Parse errors (`etui_markup::Error`)
 
 Represent a syntax problem in `.etui` markup. Every error carries a `Span`
 pointing into the source string.
@@ -52,7 +52,7 @@ error: {message}
   {gutter}   | {caret}
 ```
 
-### Lowering errors (`etui_rui::lower::LowerError`)
+### Lowering errors (`etui_markup::lower::LowerError`)
 
 Represent a problem during AST → `WidgetNode` lowering. Also span-based.
 
@@ -232,7 +232,7 @@ diagnostics. Tools can:
 
 ## 7. CI and test coverage
 
-All parser lowering errors are covered by unit tests in `crates/etui-rui/src/`:
+All parser lowering errors are covered by unit tests in `crates/etui-markup/src/`:
 
 - **Parser tests** (`parser::tests::*`): cover every syntax form and its error case
 - **Lowering tests** (`lower::tests::*`): cover every element/attribute and its error case
@@ -274,10 +274,10 @@ fn reports_unknown_attributes() {
 
 ## 10. Reference
 
-- **Parser**: `crates/etui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method
-- **Lowerer**: `crates/etui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
-- **Span**: `crates/etui-rui/src/span.rs` (internal to parser) — `Span` struct, `start`, `end`, `text()`, `line_column()`
-- **Tests**: `crates/etui-rui/tests/parity.rs`, `crates/etui-rui/tests/optional.rs`, `crates/etui-rui/src/parser::tests*`, `crates/etui-rui/src/lower::tests*`
+- **Parser**: `crates/etui-markup/src/parser.rs` — `Error` struct, `parse()` function, `error()` method
+- **Lowerer**: `crates/etui-markup/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
+- **Span**: `crates/etui-markup/src/span.rs` (internal to parser) — `Span` struct, `start`, `end`, `text()`, `line_column()`
+- **Tests**: `crates/etui-markup/tests/parity.rs`, `crates/etui-markup/tests/optional.rs`, `crates/etui-markup/src/parser::tests*`, `crates/etui-markup/src/lower::tests*`
 - **Design**: `docs/etui-capabilities.md` — error-carrying lower; `docs/etui-format.md` — grammar errors
 
 ---

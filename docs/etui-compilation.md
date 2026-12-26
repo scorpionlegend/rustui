@@ -33,7 +33,7 @@ A build script is the simpler first choice:
 - The generated Rust can be opened and inspected.
 - It needs no separate proc-macro crate.
 
-The `rui! { include_str!("composer.etui") }` sketch in
+The `etui! { include_str!("composer.etui") }` sketch in
 [etui-format.md](etui-format.md) would not work as written: a proc macro receives
 the `include_str!` tokens, not the file contents. It would have to take a path.
 

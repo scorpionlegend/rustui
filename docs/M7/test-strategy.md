@@ -40,7 +40,7 @@ Use a layered test strategy centered on deterministic ETUI tree tests.
 - `etui-widgets/tests/performance.rs`
 - `etui-widgets/tests/presentation.rs`
 - `etui-openwrite/tests/editor_integration.rs`
-- `etui-rui` feature-parity/optional tests 
+- `etui-markup` feature-parity/optional tests 
 
 ## CI
 

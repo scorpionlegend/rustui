@@ -103,7 +103,7 @@ Planned optional crates, none required by the core:
 - `etui-render-software` - CPU rasterizer.
 - `etui-render-wgpu` - GPU renderer.
 - `etui-text` - production shaping and font handling for built-in widgets.
-- `etui-rui` / `etui-rui-macro` - declarative frontend.
+- `etui-markup` / `etui-markup-macro` - declarative frontend.
 - `etui-openwrite` - OpenWrite integration adapter.
 - `etui-webview` - embedded web content where a platform supports it.
 
