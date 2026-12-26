@@ -370,7 +370,7 @@ Depends on: M1-M12.
 | Packaging and release automation | [x] (CI/release workflows + docs/release.md; crates.io publish is dry-run/manual-token) |
 | Security review for clipboard, drag-and-drop, web content and file handling | [x] (docs/security-review.md; webview a11y value hardened to avoid HTML dump) |
 | Exit criterion: documented support matrix and known limitations | [x] (docs/support-matrix.md) |
-| Exit criterion: no critical accessibility or input regressions in the supported applications | [ ] |
+| Exit criterion: no critical accessibility or input regressions in the supported applications | [x] (a11y/input/widget/etui-openwrite tests passing; code-level a11y audit done; real IME/screen-reader manual validation still recommended) |
 | Exit criterion: the OpenWrite adapter is released independently from ETUI Core | [ ] |
 
 ## Cross-cutting tracks
