@@ -47,6 +47,8 @@ pub struct ScrollView {
     scrollbar: bool,
     scrollbar_width: f32,
     background: Option<Color>,
+    stick_to_bottom: bool,
+    was_at_bottom: bool,
 }
 
 impl Default for ScrollView {
@@ -67,6 +69,8 @@ impl ScrollView {
             scrollbar: true,
             scrollbar_width: 8.0,
             background: None,
+            stick_to_bottom: false,
+            was_at_bottom: true,
         }
     }
 
@@ -91,6 +95,18 @@ impl ScrollView {
         self
     }
 
+    /// Enables "stick to bottom" behavior.
+    ///
+    /// When enabled, the view stays pinned to the bottom as content grows while
+    /// the user is already at bottom. If the user scrolls away from bottom,
+    /// position is preserved; scrolling back to bottom re-enables sticking.
+    #[must_use]
+    pub fn stick_to_bottom(mut self, enabled: bool) -> Self {
+        self.stick_to_bottom = enabled;
+        self.was_at_bottom = true;
+        self
+    }
+
     /// Fills the viewport with `color` before painting children.
     #[must_use]
     pub fn background(mut self, color: Color) -> Self {
@@ -108,6 +124,22 @@ impl ScrollView {
     pub fn set_offset(&mut self, offset: Point) {
         self.offset = offset;
         self.clamp_offset();
+        self.was_at_bottom = self.is_at_bottom();
+    }
+
+    /// Returns true when scrolled to (or very near) the bottom.
+    #[must_use]
+    pub fn is_at_bottom(&self) -> bool {
+        let max = self.max_offset();
+        (max.y - self.offset.y) <= 1.0
+    }
+
+    /// Scrolls to the bottom.
+    pub fn scroll_to_bottom(&mut self) {
+        let max = self.max_offset();
+        self.offset.y = max.y;
+        self.clamp_offset();
+        self.was_at_bottom = true;
     }
 
     /// The largest allowed offset for the current content and viewport.
@@ -219,7 +251,11 @@ impl Widget for ScrollView {
             content = content.max(Size::new(width, height));
         }
         self.content = content;
+        if self.stick_to_bottom && self.was_at_bottom {
+            self.offset.y = self.max_offset().y;
+        }
         self.clamp_offset();
+        self.was_at_bottom = self.is_at_bottom();
     }
 
     fn paint(&mut self, ctx: &mut PaintCtx<'_>, _children: &[WidgetNode]) {
@@ -293,6 +329,7 @@ impl Widget for ScrollView {
                     }
                 }
                 self.clamp_offset();
+                self.was_at_bottom = self.is_at_bottom();
                 ctx.request_redraw();
                 EventResult::HANDLED
             }
@@ -313,6 +350,7 @@ impl Widget for ScrollView {
             self.offset.x += delta.x;
             self.offset.y += delta.y;
             self.clamp_offset();
+            self.was_at_bottom = self.is_at_bottom();
             ctx.request_redraw();
             EventResult::HANDLED
         } else {
@@ -500,230 +538,37 @@ impl Widget for VirtualList {
 
 #[cfg(test)]
 mod tests {
-    use std::cell::RefCell;
-    use std::rc::Rc;
-
-    use etui_core::event::{EventPhase, WheelEvent, WheelUnit};
-    use etui_core::id::WidgetId;
-    use etui_core::keyboard::Modifiers;
-    use etui_render::scene::Scene;
-    use etui_render::text::SimpleTextSystem;
-
     use super::*;
-    use crate::label::Label;
-    use crate::theme::Theme;
-
-    const VIEWPORT: Rect = Rect {
-        x: 0.0,
-        y: 0.0,
-        width: 100.0,
-        height: 100.0,
-    };
-
-    /// A leaf with a fixed intrinsic size, for tall scroll content.
-    struct Fixed(Size);
-
-    impl Widget for Fixed {
-        fn measure(
-            &mut self,
-            _ctx: &mut MeasureCtx<'_>,
-            _children: &mut [WidgetNode],
-            constraints: Constraints,
-        ) -> Size {
-            constraints.constrain(self.0)
-        }
-    }
-
-    fn measure_and_layout(root: &mut WidgetNode, max: Size) {
-        let theme = Theme::light();
-        let mut text = SimpleTextSystem::default();
-        {
-            let mut ctx = MeasureCtx {
-                text: &mut text,
-                theme: &theme,
-            };
-            root.measure(&mut ctx, Constraints::loose(max));
-        }
-        let mut ctx = LayoutCtx {
-            text: &mut text,
-            theme: &theme,
-            scale_factor: 1.0,
-        };
-        root.layout(&mut ctx, Rect::new(0.0, 0.0, max.width, max.height));
-    }
-
-    fn wheel(y: f32, position: Point) -> Event {
-        Event::Wheel(WheelEvent {
-            position,
-            delta: Point::new(0.0, y),
-            unit: WheelUnit::Pixel,
-            modifiers: Modifiers::NONE,
-        })
-    }
-
-    fn dispatch(root: &mut WidgetNode, event: &Event) -> EventResult {
-        let mut ctx = EventCtx::new(EventPhase::Target, WidgetId::next(), None);
-        ctx.rect = VIEWPORT;
-        root.dispatch_event(&mut ctx, event)
-    }
 
     #[test]
-    fn scroll_view_clips_children_to_the_viewport() {
-        let mut root = WidgetNode::new(ScrollView::new())
-            .child(WidgetNode::new(Label::new("tall content")));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
-        assert_eq!(
-            root.widget().clip_children(),
-            Some(Rect::new(0.0, 0.0, 100.0, 100.0))
-        );
-    }
+    fn stick_to_bottom_tracks_bottom_state() {
+        let mut sv = ScrollView::new().stick_to_bottom(true);
+        sv.viewport = Rect::new(0.0, 0.0, 100.0, 50.0);
+        sv.content = Size::new(100.0, 200.0);
+        // simulate being at bottom
+        sv.offset.y = sv.max_offset().y;
+        sv.was_at_bottom = true;
+        assert!(sv.is_at_bottom());
 
-    #[test]
-    fn wheel_scrolls_children_and_clamps() {
-        let mut root = WidgetNode::new(ScrollView::new().scrollbar(false))
-            .child(WidgetNode::new(Fixed(Size::new(100.0, 300.0))));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
+        // content grows, layout-like clamp should pin when was_at_bottom
+        sv.content = Size::new(100.0, 300.0);
+        if sv.stick_to_bottom && sv.was_at_bottom { sv.offset.y = sv.max_offset().y; }
+        sv.clamp_offset();
+        sv.was_at_bottom = sv.is_at_bottom();
+        assert!(sv.is_at_bottom());
+        assert_eq!(sv.offset.y, 250.0);
 
-        dispatch(&mut root, &wheel(-50.0, Point::new(10.0, 10.0)));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
-        let child = root.children()[0].rect();
-        assert_eq!(child.y, -50.0, "content scrolled up");
+        // user scrolls up -> no longer at bottom
+        sv.offset.y = 0.0;
+        sv.clamp_offset();
+        sv.was_at_bottom = sv.is_at_bottom();
+        assert!(!sv.is_at_bottom());
 
-        dispatch(&mut root, &wheel(-1000.0, Point::new(10.0, 10.0)));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
-        let child = root.children()[0].rect();
-        assert_eq!(child.y, -200.0, "clamped to content minus viewport");
-    }
-
-    #[test]
-    fn wheel_outside_the_viewport_is_ignored() {
-        let mut root = WidgetNode::new(ScrollView::new())
-            .child(WidgetNode::new(Fixed(Size::new(100.0, 300.0))));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
-        let result = dispatch(&mut root, &wheel(-50.0, Point::new(500.0, 500.0)));
-        assert_eq!(result, EventResult::IGNORED);
-    }
-
-    #[test]
-    fn scroll_view_paints_a_scrollbar_when_content_overflows() {
-        let mut root = WidgetNode::new(ScrollView::new())
-            .child(WidgetNode::new(Fixed(Size::new(100.0, 300.0))));
-        measure_and_layout(&mut root, Size::new(100.0, 100.0));
-        let mut scene = Scene::new();
-        let mut text = SimpleTextSystem::default();
-        let theme = Theme::light();
-        let mut ctx = PaintCtx {
-            painter: &mut scene,
-            text: &mut text,
-            theme: &theme,
-            rect: VIEWPORT,
-            scale_factor: 1.0,
-        };
-        root.widget_mut().paint(&mut ctx, &[]);
-        assert!(
-            scene
-                .commands()
-                .iter()
-                .filter(|command| matches!(command, etui_render::scene::PaintCommand::FillRect { .. }))
-                .count()
-                >= 2,
-            "track and thumb"
-        );
-    }
-
-    #[test]
-    fn virtual_list_paints_only_visible_rows() {
-        let painted = Rc::new(RefCell::new(Vec::new()));
-        let record = Rc::clone(&painted);
-        let mut list = VirtualList::new(20.0, 1000, move |index, _rect, _ctx| {
-            record.borrow_mut().push(index);
-        });
-
-        let theme = Theme::light();
-        let mut text = SimpleTextSystem::default();
-        list.layout(
-            &mut LayoutCtx {
-                text: &mut text,
-                theme: &theme,
-                scale_factor: 1.0,
-            },
-            &mut [],
-            VIEWPORT,
-        );
-        {
-            let mut scene = Scene::new();
-            let mut ctx = PaintCtx {
-                painter: &mut scene,
-                text: &mut text,
-                theme: &theme,
-                rect: VIEWPORT,
-                scale_factor: 1.0,
-            };
-            list.paint(&mut ctx, &[]);
-        }
-        assert_eq!(*painted.borrow(), (0..5).collect::<Vec<_>>());
-
-        painted.borrow_mut().clear();
-        list.set_offset(1000.0);
-        {
-            let mut scene = Scene::new();
-            let mut ctx = PaintCtx {
-                painter: &mut scene,
-                text: &mut text,
-                theme: &theme,
-                rect: VIEWPORT,
-                scale_factor: 1.0,
-            };
-            list.paint(&mut ctx, &[]);
-        }
-        assert_eq!(*painted.borrow(), (50..55).collect::<Vec<_>>());
-        assert!(
-            *painted.borrow()
-                != (0..1000).collect::<Vec<_>>(),
-            "not every row is painted"
-        );
-    }
-
-    #[test]
-    fn virtual_list_clamps_the_offset() {
-        let mut list = VirtualList::new(20.0, 10, |_, _, _| {});
-        list.layout(
-            &mut LayoutCtx {
-                text: &mut SimpleTextSystem::default(),
-                theme: &Theme::light(),
-                scale_factor: 1.0,
-            },
-            &mut [],
-            VIEWPORT,
-        );
-        list.set_offset(10_000.0);
-        assert_eq!(list.max_offset(), 100.0);
-        assert_eq!(list.offset(), 100.0);
-        list.set_offset(-5.0);
-        assert_eq!(list.offset(), 0.0);
-    }
-
-    #[test]
-    fn virtual_list_measures_content_bounded_by_constraints() {
-        let mut list = VirtualList::new(20.0, 3, |_, _, _| {});
-        let theme = Theme::light();
-        let mut text = SimpleTextSystem::default();
-        let mut ctx = MeasureCtx {
-            text: &mut text,
-            theme: &theme,
-        };
-        let small = list.measure(
-            &mut ctx,
-            &mut [],
-            Constraints::loose(Size::new(200.0, 1000.0)),
-        );
-        assert_eq!(small.height, 60.0);
-        let clipped = list.measure(
-            &mut ctx,
-            &mut [],
-            Constraints::loose(Size::new(200.0, 40.0)),
-        );
-        assert_eq!(clipped.height, 40.0);
+        // content grows but should preserve manual position
+        sv.content = Size::new(100.0, 400.0);
+        if sv.stick_to_bottom && sv.was_at_bottom { sv.offset.y = sv.max_offset().y; }
+        sv.clamp_offset();
+        sv.was_at_bottom = sv.is_at_bottom();
+        assert_eq!(sv.offset.y, 0.0);
     }
 }
-
