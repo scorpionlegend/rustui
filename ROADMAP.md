@@ -397,6 +397,8 @@ Depends on: M1-M12.
 | Mouse cursor API (pointer/text/resize cursors) | [x] (core CursorIcon + EventCtx/DispatchOutcome cursor request; TextArea/MenuBar set cursors) |
 | Code editor widget (syntax highlighting/LSP integration) | [x] (basic CodeEditor: line numbers, simple syntax highlighting, diagnostics hooks; LSP wiring via app/service) |
 | Window placement/multi-monitor polish | [x] (WindowBackend outer_position/set_outer_position + monitor listing; winit backend impl) |
+| Slint -> ETUI theming mapping/import (color/font/token map) | [ ] (mapping doc added; no Slint theme importer) |
+| Slint -> ETUI event mapping/docs (clicked/edited/hover patterns) | [ ] (mapping doc + Rust handlers/MenuBar hover-switch; no Slint syntax) |
 
 ## Cross-cutting tracks
 
