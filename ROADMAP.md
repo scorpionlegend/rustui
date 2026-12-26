@@ -377,7 +377,7 @@ Depends on: M1-M12.
 
 | Item | Status |
 | --- | --- |
-| Checkbox (settings/toggles) | [ ] |
+| Checkbox (settings/toggles) | [x] (etui-widgets Checkbox + a11y/click test) |
 | ComboBox/select (value-holding; Menu exists) | [ ] |
 | Radio button / switch/toggle | [ ] |
 | Multiline text area (plain text; OpenWrite covers rich compose) | [ ] |
