@@ -6,4 +6,5 @@
 //! - `services`: backend adapters (OpenCode/RustCraft/Git) behind traits
 
 pub mod app;
+pub mod services;
 pub mod ui;

@@ -302,7 +302,7 @@ Depends on: M8 (Core UI Components).
 
 | Item | Status |
 | --- | --- |
-| OpenCode HTTP Basic auth (username `opencode`, password from env/keychain) | [ ] |
+| OpenCode HTTP Basic auth (username `opencode`, password from env/keychain) | [x] (opencode_auth service: env + keychain provider, Basic header) |
 | OpenCode model fetch + catalogue rendering | [ ] |
 | RustCraft native agent + API key keychain storage | [ ] |
 | Git panel: repo browsing, file tree, authenticated cloning via libgit2 | [ ] |

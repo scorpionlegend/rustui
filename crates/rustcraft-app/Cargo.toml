@@ -13,6 +13,7 @@ workspace = true
 
 [dependencies]
 etui.workspace = true
+base64 = "0.22"
 
 [dev-dependencies]
 etui-openwrite = { workspace = true }
