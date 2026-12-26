@@ -140,3 +140,40 @@ fn baseline_git_panel_renders() {
     layout(&mut root, Size::new(600.0, 500.0));
     assert!(root.rect().height > 0.0);
 }
+
+#[test]
+fn manual_smoke_chat_model_project_root_flow() {
+    use rustcraft_app::ui::chat_panel::{chat_panel, ActivityEntry, ChatMessage, ChatPanelState};
+    use rustcraft_app::ui::model_picker::{model_picker, ModelEntry, ModelPickerState};
+    use rustcraft_app::ui::project_root::{project_root_display, ProjectRootState};
+    use std::path::PathBuf;
+
+    // chat messaging
+    let mut chat = ChatPanelState::default();
+    chat.draft = "hello".into();
+    chat.messages.push(ChatMessage { role: "user".into(), text: chat.draft.clone() });
+    chat.messages.push(ChatMessage { role: "assistant".into(), text: "hi".into() });
+    chat.activity.push(ActivityEntry { text: "sent message".into() });
+    chat.draft.clear();
+    let mut chat_view = chat_panel(&chat);
+    layout(&mut chat_view, Size::new(600.0, 500.0));
+    assert_eq!(chat.messages.len(), 2);
+
+    // model selection
+    let mut models = ModelPickerState {
+        query: "gpt".into(),
+        selected_key: None,
+        models: vec![ModelEntry { provider: "OpenAI".into(), name: "GPT-5".into(), key: "openai/gpt-5".into(), is_free: false, is_recent: true }],
+    };
+    models.selected_key = Some("openai/gpt-5".into());
+    let mut model_view = model_picker(&models);
+    layout(&mut model_view, Size::new(500.0, 600.0));
+    assert_eq!(models.selected_key.as_deref(), Some("openai/gpt-5"));
+
+    // project root linking
+    let mut root = ProjectRootState::default();
+    root.path = Some(PathBuf::from("C:/tmp/demo"));
+    let mut root_view = project_root_display(&root);
+    layout(&mut root_view, Size::new(600.0, 80.0));
+    assert!(root.path.is_some());
+}

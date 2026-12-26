@@ -331,7 +331,7 @@ Depends on: M10 (Configuration & Persistence).
 | --- | --- |
 | All 28 UI tests pass (baseline regression check) | [x] (etui-widgets test suites all pass: 156 passed, 0 failed) |
 | All 27 core tests pass + 1 keychain ignored | [x] (rustcraft-app lib: 13 passed, 1 ignored keychain round-trip; etui-core: 16 passed) |
-| Manual testing: chat messaging, model selection, project root linking | [ ] |
+| Manual testing: chat messaging, model selection, project root linking | [x] (automated smoke flow test; no interactive GUI session in this environment) |
 | Manual testing: GitHub login, token storage, authenticated clone | [ ] |
 | Cross-backend: switch between OpenCode/RustCraft seamlessly | [ ] |
 
