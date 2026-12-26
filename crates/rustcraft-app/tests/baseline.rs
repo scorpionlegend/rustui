@@ -177,3 +177,30 @@ fn manual_smoke_chat_model_project_root_flow() {
     layout(&mut root_view, Size::new(600.0, 80.0));
     assert!(root.path.is_some());
 }
+
+#[test]
+fn end_to_end_git_plugin_browse_state_renders() {
+    use rustcraft_app::services::git::browse_repo;
+    use rustcraft_app::ui::git_panel::{git_panel, GitPanelState};
+    use std::fs;
+
+    let dir = std::env::temp_dir().join(format!("etui-git-e2e-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(dir.join("src")).unwrap();
+    fs::write(dir.join("README.md"), "hi").unwrap();
+    fs::write(dir.join("src/main.rs"), "fn main(){}").unwrap();
+
+    let entries = browse_repo(&dir, 4, 100).unwrap();
+    let state = GitPanelState {
+        repo_path: dir.to_string_lossy().to_string(),
+        clone_url: String::new(),
+        status: "loaded".into(),
+        entries,
+        selected_path: Some("README.md".into()),
+    };
+    let mut root = git_panel(&state);
+    layout(&mut root, Size::new(700.0, 500.0));
+    assert!(root.rect().height > 0.0);
+
+    let _ = fs::remove_dir_all(&dir);
+}
