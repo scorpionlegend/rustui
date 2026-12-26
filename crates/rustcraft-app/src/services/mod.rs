@@ -1,6 +1,7 @@
 //! Backend/service adapters.
 
 pub mod api_keys;
+pub mod backend;
 pub mod config;
 pub mod git;
 pub mod keyring_store;

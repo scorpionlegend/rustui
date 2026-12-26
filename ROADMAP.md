@@ -333,7 +333,7 @@ Depends on: M10 (Configuration & Persistence).
 | All 27 core tests pass + 1 keychain ignored | [x] (rustcraft-app lib: 13 passed, 1 ignored keychain round-trip; etui-core: 16 passed) |
 | Manual testing: chat messaging, model selection, project root linking | [x] (automated smoke flow test; no interactive GUI session in this environment) |
 | Manual testing: GitHub login, token storage, authenticated clone | [x] (automated smoke: token store/retrieve + libgit2 local clone with auth path; no live GitHub login session here) |
-| Cross-backend: switch between OpenCode/RustCraft seamlessly | [ ] |
+| Cross-backend: switch between OpenCode/RustCraft seamlessly | [x] (BackendState switches active backend while preserving per-backend model selections/config) |
 
 ## M12 - Roadmap Checkoff
 
