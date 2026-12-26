@@ -12,6 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
+git2 = "0.20"
 etui.workspace = true
 base64 = "0.22"
 

@@ -125,3 +125,18 @@ fn baseline_project_root_display_renders() {
     layout(&mut root, Size::new(600.0, 80.0));
     assert!(root.rect().width > 0.0);
 }
+
+#[test]
+fn baseline_git_panel_renders() {
+    use rustcraft_app::ui::git_panel::{git_panel, FileTreeEntry, GitPanelState};
+    let state = GitPanelState {
+        repo_path: "C:/tmp/repo".into(),
+        clone_url: "https://example.com/repo.git".into(),
+        status: "idle".into(),
+        entries: vec![FileTreeEntry { name: "src".into(), path: "src".into(), is_dir: true, depth: 0 }],
+        selected_path: None,
+    };
+    let mut root = git_panel(&state);
+    layout(&mut root, Size::new(600.0, 500.0));
+    assert!(root.rect().height > 0.0);
+}
