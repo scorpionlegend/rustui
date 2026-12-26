@@ -379,7 +379,7 @@ Depends on: M1-M12.
 | --- | --- |
 | Checkbox (settings/toggles) | [x] (etui-widgets Checkbox + a11y/click test) |
 | ComboBox/select (value-holding; Menu exists) | [x] (etui-widgets ComboBox + a11y test) |
-| Radio button / switch/toggle | [ ] |
+| Radio button / switch/toggle | [x] (RadioButton + Switch widgets/tests) |
 | Multiline text area (plain text; OpenWrite covers rich compose) | [ ] |
 | Tooltip | [ ] |
 | Progress/spinner (sync/idle/send status) | [ ] |

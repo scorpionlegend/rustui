@@ -23,9 +23,11 @@ pub mod media;
 pub mod menu;
 pub mod node;
 pub mod overlay;
+pub mod radio_button;
 pub mod scroll;
 pub mod split;
 pub mod style;
+pub mod switch;
 pub mod tabs;
 pub mod text_input;
 pub mod toolbar;
@@ -49,6 +51,7 @@ pub use context::{EventCtx, EventServices, LayoutCtx, MeasureCtx, PaintCtx};
 pub use label::Label;
 pub use media::{Image, MediaPlaceholder};
 pub use menu::{ContextMenu, Menu, MenuItem};
+pub use radio_button::RadioButton;
 pub use node::WidgetNode;
 pub use overlay::{Overlay, Popup};
 pub use scroll::{ScrollDirection, ScrollView, VirtualList};
@@ -57,6 +60,7 @@ pub use style::{
     Declaration, Property, ResolvedStyle, State, StateSet, StyleRule, StyleSheet, StyleTheme,
     Token, TokenSet, TokenValue,
 };
+pub use switch::Switch;
 pub use tabs::Tabs;
 pub use toolbar::Toolbar;
 pub use tree_view::{Tree, TreeNode};
