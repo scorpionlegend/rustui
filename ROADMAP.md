@@ -395,7 +395,7 @@ Depends on: M1-M12.
 | Scroll auto-behavior (stick-to-bottom vs preserve manual scroll) | [x] (ScrollView stick_to_bottom + preserves manual scroll position) |
 | Menu bar hover-switching behavior | [x] (MenuBar widget with hover-switch when open) |
 | Mouse cursor API (pointer/text/resize cursors) | [x] (core CursorIcon + EventCtx/DispatchOutcome cursor request; TextArea/MenuBar set cursors) |
-| Code editor widget (syntax highlighting/LSP integration) | [ ] |
+| Code editor widget (syntax highlighting/LSP integration) | [x] (basic CodeEditor: line numbers, simple syntax highlighting, diagnostics hooks; LSP wiring via app/service) |
 | Window placement/multi-monitor polish | [ ] |
 
 ## Cross-cutting tracks
