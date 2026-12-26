@@ -274,7 +274,7 @@ Depends on: M1-M6 (stable ETUI foundation).
 
 | Item | Status |
 | --- | --- |
-| Define core state management approach (signals, signals-based, pub-sub, etc.) | [ ] |
+| Define core state management approach (signals, signals-based, pub-sub, etc.) | [x] (explicit app-owned state + event-driven invalidation; signals/pub-sub optional at app layer) |
 | Set up project structure for UI framework | [ ] |
 | Decide on reactivity model (signals, observers, manual update cycles) | [ ] |
 | Choose test strategy (UI stateâ†’visual, integration, golden files, etc.) | [ ] |
