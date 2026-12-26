@@ -1,6 +1,7 @@
 //! Backend/service adapters.
 
 pub mod api_keys;
+pub mod config;
 pub mod git;
 pub mod native_agent;
 pub mod opencode_auth;

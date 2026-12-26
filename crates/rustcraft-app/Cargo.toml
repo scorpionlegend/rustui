@@ -12,6 +12,8 @@ publish = false
 workspace = true
 
 [dependencies]
+toml = "0.8"
+serde = { version = "1", features = ["derive"] }
 git2 = "0.20"
 etui.workspace = true
 base64 = "0.22"
