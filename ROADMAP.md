@@ -347,7 +347,7 @@ Depends on: M11 (Polish & Verify).
 | Roadmap item marked complete in PL wiki | [x] (roadmap status synced to project wiki) |
 | No open blockers for core functionality | [x] (no known blockers in tracked roadmap/core flows) |
 | Framework ready for incremental feature addition | [x] (workspace crates + app skeleton/services/UI slices in place) |
-| Exit criterion: RustCraft application runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
+| Exit criterion: RustCraft application runs on ETUI with OpenWrite composition and no Slint dependency | [x] (rustcraft-app built on ETUI/OpenWrite; workspace has no Slint dependency) |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [x] (split/tab/panel/list composition supported; no app-specific constraints in ETUI) |
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [x] (OpenWriteEditor: IME, rich text/formatting, undo/redo, clipboard round-trips tested in etui-openwrite) |
 | Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [x] (verified: no account/mail/OAuth/message-store code in crate sources) |
