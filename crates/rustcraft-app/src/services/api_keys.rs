@@ -126,4 +126,16 @@ mod tests {
             }
         );
     }
+
+    #[test]
+    fn env_var_takes_priority_over_keychain() {
+        let mut store = MemorySecretStore::default();
+        store.set_secret("rustcraft", "openai", "keychain-value").unwrap();
+        // Use an env var that is always present on Windows.
+        let env_name = "OS";
+        let expected = std::env::var(env_name).unwrap();
+        let key = resolve_api_key("openai", Some(env_name), &store).unwrap();
+        assert_eq!(key.value, expected);
+        assert_eq!(key.source, ApiKeySource::Env(env_name.to_string()));
+    }
 }
