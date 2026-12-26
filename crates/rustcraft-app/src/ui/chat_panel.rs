@@ -137,13 +137,13 @@ pub fn chat_panel(state: &ChatPanelState) -> WidgetNode {
             .child(WidgetNode::new(Label::new("Chat")))
             .child(
                 WidgetNode::new(SizedBox::height(260.0)).child(
-                    WidgetNode::new(ScrollView::new()).child(messages),
+                    WidgetNode::new(ScrollView::new().stick_to_bottom(true)).child(messages),
                 ),
             )
             .child(WidgetNode::new(Label::new("Activity")))
             .child(
                 WidgetNode::new(SizedBox::height(100.0)).child(
-                    WidgetNode::new(ScrollView::new()).child(activity),
+                    WidgetNode::new(ScrollView::new().stick_to_bottom(true)).child(activity),
                 ),
             )
             .child(WidgetNode::new(input))

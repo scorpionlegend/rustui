@@ -18,6 +18,7 @@ pub struct BottomPanelState {
 impl BottomPanelState {
     pub fn select_tab(&mut self, index: usize) { self.selected = index.min(5); }
     pub fn tab_titles() -> [&'static str; 6] { ["Output", "Problems", "Tests", "Git", "Terminal", "Debug"] }
+    pub fn tab_labels() -> [&'static str; 6] { ["▤ Output", "⚠ Problems", "✓ Tests", "⎇ Git", ">_ Terminal", "🐞 Debug"] }
 }
 
 fn lines_panel(lines: &[String], empty: &str) -> WidgetNode {
@@ -92,7 +93,8 @@ fn debug_panel(lines: &[String]) -> WidgetNode {
 #[must_use]
 pub fn bottom_panel(state: &BottomPanelState) -> WidgetNode {
     let titles = BottomPanelState::tab_titles();
-    let tabs = Tabs::new(titles.iter().map(|s| (*s).to_string()).collect::<Vec<String>>()).selected(state.selected);
+    let labels = BottomPanelState::tab_labels();
+    let tabs = Tabs::new(labels.iter().map(|s| (*s).to_string()).collect::<Vec<String>>()).selected(state.selected);
     let active = titles.get(state.selected).copied().unwrap_or("Output");
     let count = match state.selected {
         0 => state.output.len(),
