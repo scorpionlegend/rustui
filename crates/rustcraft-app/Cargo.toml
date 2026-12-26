@@ -12,6 +12,7 @@ publish = false
 workspace = true
 
 [dependencies]
+keyring = "3"
 toml = "0.8"
 serde = { version = "1", features = ["derive"] }
 git2 = "0.20"

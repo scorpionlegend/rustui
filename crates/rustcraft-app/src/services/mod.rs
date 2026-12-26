@@ -3,6 +3,7 @@
 pub mod api_keys;
 pub mod config;
 pub mod git;
+pub mod keyring_store;
 pub mod native_agent;
 pub mod opencode_auth;
 pub mod permissions;
