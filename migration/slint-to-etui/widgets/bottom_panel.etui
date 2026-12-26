@@ -1,0 +1,15 @@
+<panel padding="8">
+  <column spacing="8">
+    <row spacing="8">
+      <button label="Output" />
+      <button label="Problems" />
+      <button label="Tests" />
+      <button label="Git" />
+      <button label="Terminal" />
+      <button label="Debug" />
+    </row>
+    <panel padding="8">
+      <label text="Active tab content" />
+    </panel>
+  </column>
+</panel>

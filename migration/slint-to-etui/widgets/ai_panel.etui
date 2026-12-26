@@ -1,0 +1,24 @@
+<panel padding="8">
+  <column spacing="8">
+    <label text="AI Panel" />
+
+    <panel id="model-picker" padding="8">
+      <column spacing="6">
+        <label text="Model" />
+        <text-input placeholder="Search models..." />
+        <label text="Recent" />
+        <label text="Providers / models list" />
+      </column>
+    </panel>
+
+    <panel id="chat" padding="8">
+      <column spacing="6">
+        <label text="Chat" />
+        <label text="Messages..." />
+        <label text="Activity log..." />
+        <text-input placeholder="Send a message..." />
+        <button label="Send" />
+      </column>
+    </panel>
+  </column>
+</panel>

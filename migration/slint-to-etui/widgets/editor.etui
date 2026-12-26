@@ -1,0 +1,11 @@
+<panel padding="8">
+  <column spacing="8">
+    <row spacing="8">
+      <label text="main.rs" />
+      <button label="X" />
+    </row>
+    <panel id="code-editor" padding="8">
+      <label text="Code editor area (integrate editor widget / OpenWrite as needed)" />
+    </panel>
+  </column>
+</panel>

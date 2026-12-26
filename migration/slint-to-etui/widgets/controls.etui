@@ -1,0 +1,4 @@
+<row spacing="4">
+  <button label="X" />
+  <button label="Close Tab" />
+</row>

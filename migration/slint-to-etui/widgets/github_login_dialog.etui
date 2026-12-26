@@ -1,0 +1,12 @@
+<panel padding="12">
+  <column spacing="8">
+    <label text="GitHub Login" />
+    <label text="Sign in with a GitHub token or device flow." />
+    <text-input placeholder="Personal access token" />
+    <row spacing="8">
+      <button label="Cancel" />
+      <button label="Sign In" />
+    </row>
+    <label text="Status" />
+  </column>
+</panel>

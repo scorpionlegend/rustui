@@ -1,0 +1,9 @@
+<panel padding="4">
+  <row spacing="8">
+    <button label="File" />
+    <button label="Edit" />
+    <button label="View" />
+    <button label="Git" />
+    <button label="Help" />
+  </row>
+</panel>

@@ -1,0 +1,35 @@
+<panel padding="0">
+  <column spacing="0">
+    <panel id="menu-bar" padding="0">
+      <label text="Menu Bar (menu_bar.etui)" />
+    </panel>
+
+    <row spacing="0">
+      <panel id="sidebar" padding="8">
+        <column spacing="8">
+          <label text="Project" />
+          <label text="Explorer / files" />
+        </column>
+      </panel>
+
+      <panel id="main" padding="0">
+        <column spacing="0">
+          <panel id="editor-area" padding="8">
+            <label text="Editor (editor.etui)" />
+          </panel>
+          <panel id="bottom-panel" padding="8">
+            <label text="Bottom Panel (bottom_panel.etui)" />
+          </panel>
+        </column>
+      </panel>
+
+      <panel id="ai-panel" padding="8">
+        <label text="AI Panel (ai_panel.etui)" />
+      </panel>
+    </row>
+
+    <panel id="status-bar" padding="6">
+      <label text="Status" />
+    </panel>
+  </column>
+</panel>
