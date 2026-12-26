@@ -365,7 +365,7 @@ Depends on: M1-M12.
 | IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | [ ] (manual checklist added: docs/ime-validation.md; requires enabled CJK IME desktop session) |
 | Accessibility audits | [x] (code-level audit documented in docs/accessibility-audit.md; screen-reader manual pass still recommended) |
 | Performance benchmarks and regression tracking | [x] (perf regression tests + ignored benchmark + docs/performance-benchmarks.md) |
-| Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [ ] |
+| Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [x] (cargo-fuzz targets in fuzz/ + malformed-input parser test) |
 | API review, semver policy, migration guides and docs | [ ] |
 | Packaging and release automation | [ ] |
 | Security review for clipboard, drag-and-drop, web content and file handling | [ ] |

@@ -739,6 +739,13 @@ mod tests {
         assert!(error.render(source).contains("1 | <a x=\"oops />"));
     }
 
+
+    #[test]
+    fn malformed_input_does_not_panic() {
+        for input in ["", "<", "<panel", "<panel ", "<panel x=\">", "</>", "<a><b></a>", "<<<", "\0", "<panel label=\"\\u{ffff}\">"] {
+            let _ = parse(input);
+        }
+    }
     #[test]
     fn unexpected_closing_tag_is_an_error() {
         let result = parse("</a>");

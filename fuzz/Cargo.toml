@@ -1,0 +1,27 @@
+[package]
+name = "etui-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+etui-markup = { path = "../crates/etui-markup" }
+openwrite = { git = "https://github.com/scorpionlegend/OpenWrite.git", rev = "021d201b8308ba528555e654e144d7b9d9e60bb4" }
+
+[[bin]]
+name = "parse_etui"
+path = "fuzz_targets/parse_etui.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_html_clipboard"
+path = "fuzz_targets/parse_html_clipboard.rs"
+test = false
+doc = false
+bench = false
