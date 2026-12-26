@@ -317,7 +317,7 @@ Depends on: M9 (Backend Integration).
 | Item | Status |
 | --- | --- |
 | `config.toml` structure: `preferred_backend`, `recent_opencode_models`, `recent_rustcraft_models`, `provider` definitions | [x] (serde/toml AppConfig + ProviderConfig load/save) |
-| Persistence round-trip: save/reload recent models, settings across app launches | [ ] |
+| Persistence round-trip: save/reload recent models, settings across app launches | [x] (config save/load + recent-model recording round-trip test) |
 | Keyring integration: Windows native backend, store/retrieve passwords | [ ] |
 | Environment variable priority over keychain | [ ] |
 
