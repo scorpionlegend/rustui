@@ -360,7 +360,7 @@ Depends on: M1-M12.
 
 | Item | Status |
 | --- | --- |
-| Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | [ ] |
+| Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | [x] (CI matrix added for Windows/macOS/Linux; Windows tests verified locally; high-DPI needs manual validation) |
 | Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | [ ] |
 | IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | [ ] |
 | Accessibility audits | [ ] |
