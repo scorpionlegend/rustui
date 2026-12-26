@@ -105,3 +105,13 @@ fn baseline_bottom_panel_tabs_render() {
     layout(&mut root, Size::new(800.0, 300.0));
     assert!(root.rect().width > 0.0);
 }
+
+#[test]
+fn baseline_model_row_renders() {
+    use rustcraft_app::ui::model_row::{model_row, ModelRow};
+    let heading = model_row(&ModelRow::heading("OpenAI"));
+    let row = model_row(&ModelRow::model("openai/gpt-5", "GPT-5").detail("OpenAI").badge("Free").selected(true));
+    let mut root = etui::widgets::WidgetNode::new(etui::widgets::Column::new(4.0)).child(heading).child(row);
+    layout(&mut root, Size::new(400.0, 200.0));
+    assert_eq!(root.children().len(), 2);
+}

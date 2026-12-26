@@ -3,6 +3,7 @@
 pub mod bottom_panel;
 pub mod chat_panel;
 pub mod model_picker;
+pub mod model_row;
 
 use etui::widgets::{Column, Label, Panel, WidgetNode};
 

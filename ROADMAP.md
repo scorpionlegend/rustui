@@ -291,7 +291,7 @@ Depends on: M7 (RustCraft Foundation).
 | Chat panel: message rendering, activity logs, send input | [x] (rustcraft-app chat_panel view + baseline test) |
 | Model picker: recent groups, provider groupings, live search, Free badges, selection | [x] (rustcraft-app model_picker view + baseline test) |
 | Bottom panel: tabbed interface (Output/Problems/Tests/Git/Terminal/Debug) | [x] (rustcraft-app bottom_panel view + baseline test) |
-| ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | [ ] |
+| ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | [x] (rustcraft-app model_row component + test) |
 | Project root display: link chat to filesystem path | [ ] |
 
 ## M9 - Backend Integration
