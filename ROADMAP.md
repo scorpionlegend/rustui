@@ -306,7 +306,7 @@ Depends on: M8 (Core UI Components).
 | OpenCode model fetch + catalogue rendering | [x] (opencode_models fetch/parse + models_to_picker_state mapping + test) |
 | RustCraft native agent + API key keychain storage | [x] (native_agent + api_keys SecretStore/keychain-backed resolution) |
 | Git panel: repo browsing, file tree, authenticated cloning via libgit2 | [x] (git_panel UI + git service browse/clone via libgit2) |
-| Permission broker + proposal workflow | [ ] |
+| Permission broker + proposal workflow | [x] (PermissionBroker requests/decisions + proposal state workflow) |
 
 ## M10 - Configuration & Persistence
 

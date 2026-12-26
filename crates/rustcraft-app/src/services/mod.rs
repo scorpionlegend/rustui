@@ -4,4 +4,5 @@ pub mod api_keys;
 pub mod git;
 pub mod native_agent;
 pub mod opencode_auth;
+pub mod permissions;
 pub mod opencode_models;
