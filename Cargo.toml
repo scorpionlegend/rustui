@@ -1,17 +1,17 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/rustui",
-    "crates/rustui-backend-winit",
-    "crates/rustui-core",
-    "crates/rustui-image",
-    "crates/rustui-openwrite",
-    "crates/rustui-platform",
-    "crates/rustui-render",
-    "crates/rustui-render-software",
-    "crates/rustui-rui",
-    "crates/rustui-text",
-    "crates/rustui-widgets",
+    "crates/etui",
+    "crates/etui-backend-winit",
+    "crates/etui-core",
+    "crates/etui-image",
+    "crates/etui-openwrite",
+    "crates/etui-platform",
+    "crates/etui-render",
+    "crates/etui-render-software",
+    "crates/etui-rui",
+    "crates/etui-text",
+    "crates/etui-widgets",
 ]
 
 [workspace.package]
@@ -19,17 +19,18 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
-authors = ["RustUI contributors"]
+authors = ["ETUI contributors"]
 
 [workspace.dependencies]
-rustui = { path = "crates/rustui", version = "0.1.0" }
-rustui-core = { path = "crates/rustui-core", version = "0.1.0" }
-rustui-image = { path = "crates/rustui-image", version = "0.1.0" }
-rustui-render = { path = "crates/rustui-render", version = "0.1.0" }
-rustui-render-software = { path = "crates/rustui-render-software", version = "0.1.0" }
-rustui-text = { path = "crates/rustui-text", version = "0.1.0" }
-rustui-platform = { path = "crates/rustui-platform", version = "0.1.0" }
-rustui-widgets = { path = "crates/rustui-widgets", version = "0.1.0" }
+etui = { path = "crates/etui", version = "0.1.0" }
+etui-core = { path = "crates/etui-core", version = "0.1.0" }
+etui-image = { path = "crates/etui-image", version = "0.1.0" }
+etui-render = { path = "crates/etui-render", version = "0.1.0" }
+etui-render-software = { path = "crates/etui-render-software", version = "0.1.0" }
+etui-text = { path = "crates/etui-text", version = "0.1.0" }
+etui-platform = { path = "crates/etui-platform", version = "0.1.0" }
+etui-widgets = { path = "crates/etui-widgets", version = "0.1.0" }
+etui-openwrite = { path = "crates/etui-openwrite", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

@@ -1,0 +1,22 @@
+etui-golden 1
+20x20
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+6*ef4444ff 8*8a5498ff 6*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff
+20*ef4444ff

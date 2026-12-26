@@ -194,10 +194,10 @@ highlighting. Autocomplete is typically implemented via:
 
 ## Reference
 
-- **Registry**: `crates/rustui-rui/src/registry.rs` — `Registry::builtin()`, `ElementDef`
+- **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `ElementDef`
 - **Grammar**: `docs/rui-format.md` — finalized XML/HTML-inspired grammar
 - **Language definition**: `.vscode/syntaxes/rui.tmLanguage.json` — current highlighting
-- **Tests**: `crates/rustui-rui/tests/feature_parity.rs` — verifies lowering, not completion
+- **Tests**: `crates/etui-rui/tests/feature_parity.rs` — verifies lowering, not completion
 - **Design**: `docs/rui-composition.md` — `.rui` and `.rs` share the same core
 
 ---

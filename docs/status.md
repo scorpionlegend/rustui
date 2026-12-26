@@ -8,31 +8,31 @@ exists and is tested; "planned" means the milestone is in
 
 | Capability | Status | Where |
 | --- | --- | --- |
-| Window management / native integration | winit backend implemented | `rustui-backend-winit` (M1) |
-| Rendering and drawing | Contracts + scene recorder + CPU software rasterizer with clip and layer stacks and partial repaint | `rustui-render`, `rustui-render-software` (M2) |
-| Damage tracking | `DamageRegion`, per-dispatch damage from widgets, caret blink, `SoftwareRenderer::render_damaged` | `rustui-render`, `rustui-widgets`, `rustui-render-software` (M2) |
-| Text shaping and fonts | Font discovery, shaping, fallback, Unicode line breaking, font metrics | `rustui-text` (M2) |
-| Flexible layout | Constraints model, Column/Row/Stack/Panel | `rustui-widgets`; flex/grid/split planned (M4) |
-| Widget and component system | Retained tree, object-safe `Widget` trait | `rustui-widgets` |
-| Event handling and propagation | Capture / target / bubble, result flags | `rustui-widgets::tree` |
-| Focus management | Single focus, Tab cycling, focus callbacks | `rustui-widgets::tree` |
-| Keyboard and text input | Key events, text events, built-in `TextInput` | `rustui-core`, `rustui-widgets`, winit backend |
-| Native IME integration | Preedit/commit/cancel mapping, cursor-area updates, TSF text store with composition sink, and legacy winit IME events when TSF owns no composition | `rustui-backend-winit` (M1) |
-| Clipboard | Trait, event-context service and arboard backend | `rustui-core`, `rustui-backend-winit` |
+| Window management / native integration | winit backend implemented | `etui-backend-winit` (M1) |
+| Rendering and drawing | Contracts + scene recorder + CPU software rasterizer with clip and layer stacks and partial repaint | `etui-render`, `etui-render-software` (M2) |
+| Damage tracking | `DamageRegion`, per-dispatch damage from widgets, caret blink, `SoftwareRenderer::render_damaged` | `etui-render`, `etui-widgets`, `etui-render-software` (M2) |
+| Text shaping and fonts | Font discovery, shaping, fallback, Unicode line breaking, font metrics | `etui-text` (M2) |
+| Flexible layout | Constraints model, Column/Row/Stack/Panel | `etui-widgets`; flex/grid/split planned (M4) |
+| Widget and component system | Retained tree, object-safe `Widget` trait | `etui-widgets` |
+| Event handling and propagation | Capture / target / bubble, result flags | `etui-widgets::tree` |
+| Focus management | Single focus, Tab cycling, focus callbacks | `etui-widgets::tree` |
+| Keyboard and text input | Key events, text events, built-in `TextInput` | `etui-core`, `etui-widgets`, winit backend |
+| Native IME integration | Preedit/commit/cancel mapping, cursor-area updates, TSF text store with composition sink, and legacy winit IME events when TSF owns no composition | `etui-backend-winit` (M1) |
+| Clipboard | Trait, event-context service and arboard backend | `etui-core`, `etui-backend-winit` |
 | Drag and drop | Event/payload types; file hover/drop mapped in winit | Generic payload routing planned (M4) |
 | Accessibility | Neutral `AccessNode` tree, adapter contract and AccessKit adapter in the winit backend | Action routing into widgets planned (M4) |
 | Styling and theming | `Theme` tokens, per-widget overrides | Token style system planned (M4) |
-| Custom widgets | Same trait as built-ins | `rustui-widgets` |
-| Custom rendering | `Painter` trait, paths, glyph runs, layers | `rustui-render` |
+| Custom widgets | Same trait as built-ins | `etui-widgets` |
+| Custom rendering | `Painter` trait, paths, glyph runs, layers | `etui-render` |
 | Declarative `.rui` | Parser, element registry and lowering implemented; capability semantics designed | [rui-format.md](rui-format.md), [rui-capabilities.md](rui-capabilities.md) (M5) |
-| Programmatic `.rs` | Implemented | `rustui` and `rustui-backend-winit` examples |
+| Programmatic `.rs` | Implemented | `etui` and `etui-backend-winit` examples |
 
 ## OpenWrite integration
 
 | Requirement | Status |
 | --- | --- |
-| OpenWrite remains independent | Enforced: only the separate `rustui-openwrite` adapter crate depends on it |
-| Custom text-input clients | `TextInputClient` implemented and tested; `OpenWriteEditor` in `rustui-openwrite` hosts an OpenWrite editor |
+| OpenWrite remains independent | Enforced: only the separate `etui-openwrite` adapter crate depends on it |
+| Custom text-input clients | `TextInputClient` implemented and tested; `OpenWriteEditor` in `etui-openwrite` hosts an OpenWrite editor |
 | Native keyboard input | Event contract exists; backend planned |
 | IME composition events | `ImeEvent::{Preedit, Commit, Cancel}` from the TSF composition sink, text-store writes, or legacy winit IME events; implementation complete and routing covered by synthetic tests; real-IME validation is tracked in M7 because it needs a machine with an enabled CJK IME |
 | Preedit text / commit / cancel | Contract; built-in `TextInput` demonstrates it |
@@ -44,7 +44,7 @@ exists and is tested; "planned" means the milestone is in
 | Keyboard navigation / shortcuts | Event model; adapter mapping designed |
 | No forced built-in `TextInput` | Documented and enforced by the trait boundary |
 
-The `rustui-openwrite` adapter implements the editor widget plus the paint,
+The `etui-openwrite` adapter implements the editor widget plus the paint,
 font, unit and IME bridges; M3 is complete. See
 [openwrite-integration.md](openwrite-integration.md).
 
@@ -65,4 +65,4 @@ font, unit and IME bridges; M3 is complete. See
 | OpenWrite composer without a new rich-text engine | Integration designed (M3) |
 
 SparkPC Mail currently uses Slint; migration is M6. No mail-specific code
-exists in RustUI.
+exists in ETUI.

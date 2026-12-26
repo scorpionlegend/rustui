@@ -1,7 +1,7 @@
 # `.rui` Capability Design
 
 Status: design. The XML/HTML-inspired parser, element registry and lowering are
-implemented in `rustui-rui`; this document records capability decisions. Handler,
+implemented in `etui-rui`; this document records capability decisions. Handler,
 binding and control-flow support is specified in
 [rui-language-semantics.md](rui-language-semantics.md) but is not implemented yet.
 
@@ -39,7 +39,7 @@ application owns the actual window object.
 </window>
 ```
 
-Layout elements map one-to-one to RustUI containers: `panel`, `column`, `row`,
+Layout elements map one-to-one to ETUI containers: `panel`, `column`, `row`,
 `stack`, `flex` (`direction`, `justify`, `align`, `spacing`), `overlay`,
 `sized-box`, `scroll-view`, `split-pane` and `tabs`.
 
@@ -160,7 +160,7 @@ Phase 2:
 ```
 
 - `class` names a rule in a Rust-owned style sheet built on the token-based
-  style system (`rustui-widgets::style`).
+  style system (`etui-widgets::style`).
 - Themes and skins are Rust values (`Theme`, `StyleTheme`); markup references
   them but never embeds a parallel stylesheet language.
 - Theme switching happens at runtime in Rust and needs no tree rebuild, so
@@ -182,7 +182,7 @@ rui source ──parse──▶ Document ──validate──▶ ElementDef/Attr
   not implemented yet; plain `lower` reports unresolved bindings and callbacks.
 - The context is owned by the application; `.rui` has no global state of its
   own. Errors carry source spans.
-- `rustui` never depends on `rustui-rui`; applications opt in. The selected
+- `etui` never depends on `etui-rui`; applications opt in. The selected
   direction is build-time Rust generation, reusing the parser and lowering.
 - OpenWrite, mail and document logic stay in application crates and are exposed
   by those crates as Rust components and handlers.

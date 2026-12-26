@@ -1,0 +1,55 @@
+<window title="SparkPC Mail" width="1000" height="900">
+    <panel padding="0" background="#f5f5f5">
+        <column spacing="0">
+            <panel padding="8" background="#e8e8e8" border="#c0c0c0" radius="0">
+                <flex direction="row" justify="space-between" align="center">
+                    <label text="SparkPC Mail" size="20" />
+                    <button label="Compose" />
+                </flex>
+            </panel>
+            <toolbar spacing="6">
+                <button label="Reply" />
+                <button label="Forward" />
+                <button label="Delete" />
+                <button label="Archive" />
+            </toolbar>
+            <sized-box height="500">
+                <split-pane fraction="0.22" divider="6" min-first="100" min-second="200" resizable="true">
+                    <list spacing="2">
+                        <label text="Inbox" />
+                        <label text="Drafts" />
+                        <label text="Sent" />
+                        <label text="Archive" />
+                        <label text="Trash" />
+                    </list>
+                    <split-pane fraction="0.4" divider="6" min-first="100" min-second="200" resizable="true">
+                        <list spacing="2">
+                            <label text="Message 1" />
+                            <label text="Message 2" />
+                        </list>
+                        <scroll-view direction="vertical" scrollbar="true">
+                            <column spacing="6">
+                                <label text="Subject: Welcome to RustUI" size="18" />
+                                <label text="From: RustUI &lt;hello@rustui.dev&gt;" />
+                                <label text="RustUI is a pure-Rust desktop UI framework. This reading pane is a scroll view." wrap="true" />
+                            </column>
+                        </scroll-view>
+                    </split-pane>
+                </split-pane>
+            </sized-box>
+            <panel padding="8" background="#e8e8e8" border="#c0c0c0" radius="0">
+                <column spacing="6">
+                    <label text="Compose" />
+                    <open-write-editor text="" />
+                    <flex direction="row" justify="end" spacing="8">
+                        <button label="Attach" />
+                        <button label="Send" />
+                    </flex>
+                </column>
+            </panel>
+            <panel padding="8" background="#e8e8e8" border="#c0c0c0" radius="0">
+                <label text="3 unread · Connected" />
+            </panel>
+        </column>
+    </panel>
+</window>

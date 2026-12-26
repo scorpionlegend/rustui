@@ -1,0 +1,19 @@
+[package]
+name = "etui-openwrite"
+description = "Adapter between ETUI and the OpenWrite rich-text engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+etui.workspace = true
+openwrite = "0.1.1"
+
+[dev-dependencies]
+etui-render-software.workspace = true

@@ -23,7 +23,7 @@ expression:
   Names are resolved in that context, not as global symbols.
 - Each event attribute has a fixed callback signature. For example,
   `on-click` receives no payload, `on-change` receives the new text value, and
-  `on-key` receives a RustUI `KeyEvent`. The Rust registration API checks the
+  `on-key` receives a ETUI `KeyEvent`. The Rust registration API checks the
   callback's expected signature for the event attribute.
 - An unknown name, wrong callback signature, or event attribute not supported by
   that widget is a span diagnostic. It never silently becomes a no-op.

@@ -57,7 +57,7 @@ Rust code that constructs the resulting widget.
 Example custom registration:
 
 ```rust
-use rustui_rui::{ElementDef, Registry, ValueKind};
+use etui_rui::{ElementDef, Registry, ValueKind};
 
 let mut registry = Registry::new();
 registry.register(
@@ -72,7 +72,7 @@ assert!(registry
     .is_some());
 ```
 
-The RustUI built-in list and all declared attributes are in
-`Registry::builtin()` in `crates/rustui-rui/src/registry.rs`. Tests check
+The ETUI built-in list and all declared attributes are in
+`Registry::builtin()` in `crates/etui-rui/src/registry.rs`. Tests check
 normalization conventions, custom aliases, metadata, replacement semantics and
 that the built-in inventory is canonical kebab-case.

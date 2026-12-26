@@ -1,12 +1,12 @@
-# RustUI Architecture
+# ETUI Architecture
 
-This document records the architecture RustUI is being built around. It is
+This document records the architecture ETUI is being built around. It is
 intentionally written before most features exist so later work extends the
 design instead of replacing it.
 
 ## 1. Goals
 
-RustUI is a pure-Rust UI framework for modern desktop applications:
+ETUI is a pure-Rust UI framework for modern desktop applications:
 
 - One shared engine for windows, rendering, layout, widgets, events, focus,
   keyboard and text input, IME, clipboard, drag and drop, accessibility,
@@ -16,10 +16,10 @@ RustUI is a pure-Rust UI framework for modern desktop applications:
   built-in controls, while a rich editor can own its document, layout,
   rendering and input semantics.
 - Interfaces can be built programmatically in Rust (`.rs`) or, optionally,
-  with the declarative RustUI markup format (`.rui`).
+  with the declarative ETUI markup format (`.rui`).
 - Platform-specific code stays behind Rust abstractions.
 
-RustUI is not a rich-text engine, an email client, a browser engine or a
+ETUI is not a rich-text engine, an email client, a browser engine or a
 scripting language. It is the UI substrate those applications build on.
 
 ## 2. Constraints from the consumers
@@ -36,14 +36,14 @@ already owns:
 - IME composition (`Composition`) that keeps preedit text outside the document
   until an atomic commit or cancel.
 
-RustUI must not absorb or reimplement those responsibilities. It must provide
+ETUI must not absorb or reimplement those responsibilities. It must provide
 the native services OpenWrite cannot provide on its own: a window, input
 events, IME, clipboard, focus, accessibility and a drawing target.
 
 ### SparkPC Mail / IncrediMail Reborn
 
 SparkPC Mail is currently a Slint application using OpenWrite for its
-composer. The RustUI migration needs:
+composer. The ETUI migration needs:
 
 - complex multi-panel layouts and resizable panes;
 - toolbars, menus, message lists, navigation and dialogs;
@@ -52,18 +52,18 @@ composer. The RustUI migration needs:
 - a rich composer surface where OpenWrite keeps its document and editing
   behavior.
 
-None of that belongs in RustUI Core as mail-specific code.
+None of that belongs in ETUI Core as mail-specific code.
 
 ## 3. Principles
 
-1. **Keep the center small.** `rustui-core` knows nothing about windows, GPUs,
+1. **Keep the center small.** `etui-core` knows nothing about windows, GPUs,
    widgets, applications or OpenWrite.
 2. **Put variance behind traits.** Platform, renderer, text shaping,
    accessibility, clipboard and media decoding are all replaceable boundaries.
 3. **Make custom widgets equal to built-ins.** The same `Widget` trait,
    contexts and rendering API are used everywhere.
 4. **Compose, do not embed.** OpenWrite is an external component plugged into a
-   RustUI widget, never a RustUI dependency.
+   ETUI widget, never a ETUI dependency.
 5. **Optional layers are optional.** Declarative `.rui`, GPU rendering,
    platform backends and integrations are separate crates.
 6. **Measure before optimizing, but leave room.** Retained state, caching
@@ -77,42 +77,42 @@ None of that belongs in RustUI Core as mail-specific code.
 ```text
 Applications (SparkPC Mail, editors, tools)
         │
-        ├── rustui-openwrite adapter (external, optional) ── OpenWrite
+        ├── etui-openwrite adapter (external, optional) ── OpenWrite
         │
-        └── rustui (facade, Ui runtime)
-              ├── rustui-widgets   widgets, layout, focus, event routing
-              ├── rustui-platform  window / input / accessibility contracts
+        └── etui (facade, Ui runtime)
+              ├── etui-widgets   widgets, layout, focus, event routing
+              ├── etui-platform  window / input / accessibility contracts
               │     └── backend crates (winit, native Windows, ...)
-              └── rustui-render    painter, scene, glyphs, text contracts
-                    └── rustui-core  geometry, events, IME, clipboard, a11y data
+              └── etui-render    painter, scene, glyphs, text contracts
+                    └── etui-core  geometry, events, IME, clipboard, a11y data
 ```
 
 Current workspace:
 
 | Crate | Responsibility | External dependencies |
 | --- | --- | --- |
-| `rustui-core` | Vocabulary shared by every layer | none |
-| `rustui-render` | Drawing and text contracts, scene recording, font registry | `rustui-core` |
-| `rustui-widgets` | Retained tree, layout, focus, event routing, built-in controls | `rustui-core`, `rustui-render` |
-| `rustui-platform` | Native backend contracts and platform services | `rustui-core`, `rustui-render` |
-| `rustui-backend-winit` | winit event loop, windows, input, clipboard and IME backend | `rustui-core`, `rustui-platform`, `rustui-render`, `winit`, `arboard` |
-| `rustui` | Facade and convenience runtime | all of the above |
+| `etui-core` | Vocabulary shared by every layer | none |
+| `etui-render` | Drawing and text contracts, scene recording, font registry | `etui-core` |
+| `etui-widgets` | Retained tree, layout, focus, event routing, built-in controls | `etui-core`, `etui-render` |
+| `etui-platform` | Native backend contracts and platform services | `etui-core`, `etui-render` |
+| `etui-backend-winit` | winit event loop, windows, input, clipboard and IME backend | `etui-core`, `etui-platform`, `etui-render`, `winit`, `arboard` |
+| `etui` | Facade and convenience runtime | all of the above |
 
 Planned optional crates, none required by the core:
 
-- `rustui-render-software` - CPU rasterizer.
-- `rustui-render-wgpu` - GPU renderer.
-- `rustui-text` - production shaping and font handling for built-in widgets.
-- `rustui-rui` / `rustui-rui-macro` - declarative frontend.
-- `rustui-openwrite` - OpenWrite integration adapter.
-- `rustui-webview` - embedded web content where a platform supports it.
+- `etui-render-software` - CPU rasterizer.
+- `etui-render-wgpu` - GPU renderer.
+- `etui-text` - production shaping and font handling for built-in widgets.
+- `etui-rui` / `etui-rui-macro` - declarative frontend.
+- `etui-openwrite` - OpenWrite integration adapter.
+- `etui-webview` - embedded web content where a platform supports it.
 
 ## 5. Ownership and independence
 
 The boundary is:
 
 ```text
-RustUI owns:   windows, events, focus, IME plumbing, clipboard plumbing,
+ETUI owns:   windows, events, focus, IME plumbing, clipboard plumbing,
                accessibility plumbing, painting, layout of UI chrome.
 OpenWrite owns: documents, rich-text formatting, text layout, caret and
                selection semantics, editing commands, composition, undo/redo.
@@ -123,18 +123,18 @@ Adapter owns:  mapping between the two, including units, fonts, paint
 Dependency direction is one-way:
 
 ```text
-rustui-openwrite ──> rustui
+etui-openwrite ──> etui
         └───────────> openwrite
 ```
 
-Neither `rustui` nor any of its core crates depends on `openwrite`,
+Neither `etui` nor any of its core crates depends on `openwrite`,
 `sparkpc-mail` or Slint. The adapter can live in its own crate, in OpenWrite's
-repository, or as an optional integration in a RustUI workspace without
+repository, or as an optional integration in a ETUI workspace without
 changing this rule.
 
 ## 6. Coordinates, units and DPI
 
-- RustUI geometry is `f32` logical pixels (device-independent pixels, DIPs).
+- ETUI geometry is `f32` logical pixels (device-independent pixels, DIPs).
 - Origin is top-left, `x` grows right, `y` grows down.
 - `Rect` is half-open: the left/top edges are inclusive, right/bottom exclusive.
 - Platform backends expose a scale factor. Physical pixels appear only in
@@ -152,7 +152,7 @@ widgets.
 
 ## 7. Widget model
 
-RustUI uses a retained tree.
+ETUI uses a retained tree.
 
 ```text
 WidgetTree
@@ -167,7 +167,7 @@ WidgetTree
 - `WidgetNode` supplies IDs, cached measurement, final rectangles, hit testing,
   path lookup, focus collection and accessibility serialization.
 - `Widget::text_input` returns an optional `TextInputClient`; this is how an
-  editor receives native input without RustUI knowing what the editor is.
+  editor receives native input without ETUI knowing what the editor is.
 - `Widget::accessibility` describes the widget; the node adds identity and
   bounds and recursively builds the accessibility tree.
 
@@ -176,7 +176,7 @@ override `layout` stacks its children in its rectangle; containers such as
 `Column`, `Row`, `Stack` and `Panel` override it.
 
 Widget state lives in the widget. Application state can be owned by callbacks,
-shared handles or whatever mechanism the application chooses; RustUI does not
+shared handles or whatever mechanism the application chooses; ETUI does not
 impose a reactive state model yet.
 
 ## 8. Layout
@@ -198,9 +198,9 @@ and padded panels. The architecture leaves room for:
 - intrinsic sizing and baseline alignment;
 - layout caching keyed by constraints and content version.
 
-Text measurement is delegated to `TextSystem` for RustUI's own widgets.
+Text measurement is delegated to `TextSystem` for ETUI's own widgets.
 External rich-text engines lay out their documents themselves and report only
-their resulting size to RustUI.
+their resulting size to ETUI.
 
 ## 9. Events, propagation and focus
 
@@ -249,9 +249,9 @@ pub trait TextInputClient {
   optional cursor range, `Commit(text)` and `Cancel`.
 - `InputResult` reports whether the event was handled, whether a repaint is
   needed and whether the IME context changed.
-- The client owns the preedit. RustUI never inserts preedit text into a
+- The client owns the preedit. ETUI never inserts preedit text into a
   document. OpenWrite's `Composition` is kept outside its document and commits
-  atomically; that is exactly the model RustUI supports.
+  atomically; that is exactly the model ETUI supports.
 - Surrounding text and selection are UTF-8 byte offsets. Clients are expected
   to clamp them to character boundaries and to limit very large documents to a
   window around the selection where the platform requires it.
@@ -262,7 +262,7 @@ The platform sequence is:
 native key / IME event
         │
         ▼
-RustUI Event ──> WidgetTree ──> focused TextInputClient
+ETUI Event ──> WidgetTree ──> focused TextInputClient
                                       │
                                 InputResult
                                       │
@@ -280,7 +280,7 @@ runtime therefore paints (or at least lays out) first when `ime_update` is set,
 then queries `ime_context`. This ordering is part of the platform contract, not
 an implementation detail.
 
-RustUI's built-in `TextInput` is intentionally minimal. Advanced editing must
+ETUI's built-in `TextInput` is intentionally minimal. Advanced editing must
 not be forced through it; OpenWrite implements `TextInputClient` directly.
 
 ## 11. Rendering
@@ -299,7 +299,7 @@ Widgets paint into `&mut dyn Painter`:
 
 `GlyphRun` contains a `FontId`, size in logical pixels, color and positioned
 glyphs with glyph ID, source cluster, position and advance. This is the common
-language between RustUI's own text widgets and external engines such as
+language between ETUI's own text widgets and external engines such as
 OpenWrite.
 
 Resources are opaque handles:
@@ -319,19 +319,19 @@ knows which one is in use.
 
 ## 12. Text-system boundary
 
-`TextSystem` measures and shapes text for RustUI's built-in widgets. It is a
+`TextSystem` measures and shapes text for ETUI's built-in widgets. It is a
 trait so applications can bring their own font stack.
 
 `SimpleTextSystem` is a deterministic fallback used by tests and the headless
 example. It is not a production shaper.
 
 External engines are not required to use `TextSystem` at all. OpenWrite already
-shapes and lays out its text; its adapter emits `GlyphRun`s directly. RustUI
+shapes and lays out its text; its adapter emits `GlyphRun`s directly. ETUI
 must never force a rich-text engine through the built-in text pipeline.
 
 ## 13. Platform abstraction
 
-`rustui-platform` defines:
+`etui-platform` defines:
 
 - `Platform`: owns the event loop and runs the application.
 - `PlatformApp`: receives lifecycle callbacks (`resumed`, `suspended`), input
@@ -343,8 +343,8 @@ must never force a rich-text engine through the built-in text pipeline.
 - `WindowBackend`: logical size, scale factor, redraw, title, IME allowed /
   cursor area / surrounding text, cursor icon, close.
 
-`rustui-backend-winit` implements this contract with winit 0.30 and arboard.
-It owns the event loop, converts winit input into RustUI events, routes IME
+`etui-backend-winit` implements this contract with winit 0.30 and arboard.
+It owns the event loop, converts winit input into ETUI events, routes IME
 preedit/commit/disable events, pushes IME cursor areas after redraw, and keeps
 window state in the backend. On Windows it subclasses the window procedure to
 answer `WM_IME_REQUEST` surrounding-text and character-position queries; on
@@ -372,10 +372,10 @@ tree and marks the focused widget. A platform `AccessibilityAdapter` publishes
 it to the native API and returns requested actions.
 
 The winit backend implements this with AccessKit (`accesskit` and
-`accesskit_winit`). Each window owns an AccessKit adapter; the RustUI tree is
+`accesskit_winit`). Each window owns an AccessKit adapter; the ETUI tree is
 translated to AccessKit nodes with widget IDs preserved as node IDs, logical
 bounds are converted to physical pixels, and action requests are queued with
-their target widget ID. RustUI Core only owns the neutral data model.
+their target widget ID. ETUI Core only owns the neutral data model.
 
 Accessibility actions must eventually route back as events to the target
 widget, the same way pointer and keyboard input does. That routing is not
@@ -396,7 +396,7 @@ The intended direction is a token-based style system with:
 - theme switching without rebuilding the widget tree.
 
 OpenWrite's rich-text formatting is separate: it belongs to the document, not
-to RustUI's chrome theme.
+to ETUI's chrome theme.
 
 ## 16. Two ways to build interfaces
 
@@ -415,7 +415,7 @@ This is implemented today and is the reference semantics.
 
 ### Declarative `.rui`
 
-The optional declarative frontend parses RustUI markup and lowers it into the
+The optional declarative frontend parses ETUI markup and lowers it into the
 same `WidgetNode` tree, using the same widgets, layout, theme and event system.
 It is a frontend, not a second framework. Logic stays in Rust: expressions are
 deliberately restricted to literals, bindings and named handlers.
@@ -424,10 +424,10 @@ See [docs/rui-format.md](docs/rui-format.md).
 
 ## 17. OpenWrite integration boundary
 
-The adapter is a RustUI widget plus a set of bridges:
+The adapter is a ETUI widget plus a set of bridges:
 
 - `OpenWriteEditor: Widget + TextInputClient`;
-- OpenWrite `DisplayCommand`s implement RustUI's `Painter` calls;
+- OpenWrite `DisplayCommand`s implement ETUI's `Painter` calls;
 - `FontFaceId` resolves through `FontManager::with_face_data` into
   `FontRegistry`;
 - `Composition` handles preedit, commit and cancel;
@@ -437,14 +437,14 @@ The adapter is a RustUI widget plus a set of bridges:
 - clipboard text/HTML maps between the platform clipboard and OpenWrite's
   clipboard payloads.
 
-RustUI supplies infrastructure only. OpenWrite retains its document model,
+ETUI supplies infrastructure only. OpenWrite retains its document model,
 editing operations, rendering, composition and undo/redo.
 
 The detailed design is in [docs/openwrite-integration.md](docs/openwrite-integration.md).
 
-## 18. What SparkPC Mail needs from RustUI
+## 18. What SparkPC Mail needs from ETUI
 
-RustUI should eventually provide, as reusable general-purpose pieces:
+ETUI should eventually provide, as reusable general-purpose pieces:
 
 - multi-panel application shells and split panes;
 - resizable sidebars, message lists and reading panes;
@@ -480,17 +480,17 @@ architectural commitments, not claims.
 
 ## 20. Dependency policy
 
-- `rustui-core` has no dependencies.
-- `rustui-render` depends only on `rustui-core`.
-- `rustui-widgets` depends only on `rustui-core` and `rustui-render`.
-- `rustui-platform` depends only on `rustui-core` and `rustui-render`.
-- `rustui-backend-winit` may depend on `winit`, `arboard` and the platform
+- `etui-core` has no dependencies.
+- `etui-render` depends only on `etui-core`.
+- `etui-widgets` depends only on `etui-core` and `etui-render`.
+- `etui-platform` depends only on `etui-core` and `etui-render`.
+- `etui-backend-winit` may depend on `winit`, `arboard` and the platform
   crates; native types stay inside it.
 - External crates are confined to backend, renderer, text, markup, webview and
   integration crates.
 - Prefer pure-Rust crates; platform bindings stay behind adapters.
-- No Slint dependency in RustUI. SparkPC Mail may keep Slint until migration.
-- No OpenWrite dependency in RustUI. The adapter depends on both.
+- No Slint dependency in ETUI. SparkPC Mail may keep Slint until migration.
+- No OpenWrite dependency in ETUI. The adapter depends on both.
 
 ## 21. Key decisions
 
@@ -498,14 +498,14 @@ architectural commitments, not claims.
 | --- | --- | --- |
 | Widget model | Retained tree with node-owned children | Focus, IME, accessibility and incremental updates need stable identity |
 | Event model | Capture / target / bubble with explicit result flags | Matches DOM expectations and lets editors consume input before chrome |
-| External editors | `TextInputClient` trait | RustUI provides IME/clipboard/focus without owning documents |
-| Units | Logical pixels in RustUI; points in OpenWrite; conversion in adapter | Avoids silent unit drift |
+| External editors | `TextInputClient` trait | ETUI provides IME/clipboard/focus without owning documents |
+| Units | Logical pixels in ETUI; points in OpenWrite; conversion in adapter | Avoids silent unit drift |
 | Text | Trait boundary; external engines may bypass it | No forced built-in text pipeline |
 | Rendering | Painter -> Scene -> Renderer | CPU/GPU/debug backends are interchangeable |
 | Fonts | Opaque `FontId` + `FontRegistry` | Bridges external font databases without coupling |
 | Platform | Trait-first; winit adapter later | No application-level lock-in |
 | Declarative UI | Optional compiler to the same tree | One semantics for `.rs` and `.rui` |
-| OpenWrite | Separate adapter crate | Keeps RustUI application-agnostic |
+| OpenWrite | Separate adapter crate | Keeps ETUI application-agnostic |
 | Dependencies | Minimal core, optional layers | Extensibility without a monolithic framework |
 
 ## 22. Deferred decisions

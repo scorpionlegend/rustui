@@ -1,0 +1,17 @@
+[package]
+name = "etui-rui"
+description = "The .rui markup frontend for ETUI: AST, parser and diagnostics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+etui.workspace = true
+
+[dev-dependencies]
+etui-openwrite = { workspace = true }

@@ -136,7 +136,7 @@ Children:
 
 - `F12` or `Ctrl+Click` on a `<component name="…">` use site → Go to Definition
 - `Ctrl+Shift+F12` or `Shift+F12` on a declaration → Find All Usages
-- A command palette entry: `RustUI: Go to Component Declaration`
+- A command palette entry: `ETUI: Go to Component Declaration`
 
 ### 2. Data Structures for the Extension
 
@@ -233,10 +233,10 @@ interface UseInfo {
 ## Reference
 
 - **Component design**: `docs/rui-components.md` — declaration/invocation contract
-- **Registry**: `crates/rustui-rui/src/registry.rs` — `Registry::builtin()`, `register()`
-- **Parser**: `crates/rustui-rui/src/parser.rs` — `parse()`, component element handling (currently treated as ordinary)
+- **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `register()`
+- **Parser**: `crates/etui-rui/src/parser.rs` — `parse()`, component element handling (currently treated as ordinary)
 - **VS Code extension**: planned `package.json` contributions for diagnostics, completions, and navigation
-- **Tests**: `crates/rustui-rui/tests/feature_parity.rs` — verifies lowering, not navigation
+- **Tests**: `crates/etui-rui/tests/feature_parity.rs` — verifies lowering, not navigation
 
 ---
 *This design is finalized for M5. Component navigation implementation is a future phase;

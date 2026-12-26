@@ -14,7 +14,7 @@ a mistake in a `.rui` file shows up at run time, not at `cargo build`.
 | --- | --- | --- | --- |
 | Errors found | At run time (or in a test) | At `cargo build` | Depends on when it is built |
 | Bindings and handlers | Looked up by name | Type-checked by `rustc` | Looked up by name |
-| `if` / `for` | Interpreted by RustUI | Become Rust `if` / `for` | Interpreted by RustUI |
+| `if` / `for` | Interpreted by ETUI | Become Rust `if` / `for` | Interpreted by ETUI |
 | Hot reload and tooling | Yes | No | Yes |
 | Parser shipped in the app | Yes | No | Optional |
 | Extra work | None | A code generator | An IR and its interpreter |

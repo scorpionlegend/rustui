@@ -1,19 +1,19 @@
 # Declaring Focusable Widgets with IME Support
 
-RustUI widgets follow a consistent pattern: implement the [`Widget`] trait and
+ETUI widgets follow a consistent pattern: implement the [`Widget`] trait and
 optionally embed a [`TextInputClient`] for IME and keyboard routing.
 
 ## Minimal Focusable Widget
 
 ```rust
-use rustui_core::event::{Event, EventResult};
-use rustui_core::geometry::{Constraints, Rect, Size};
-use rustui_core::keyboard::KeyEvent;
-use rustui_core::ime::ImeContext;
-use rustui_core::text_input::{TextInputClient, InputResult};
-use rustui_widgets::widget::{Widget, EventCtx};
-use rustui_widgets::node::WidgetNode;
-use rustui_render::painter::Painter;
+use etui_core::event::{Event, EventResult};
+use etui_core::geometry::{Constraints, Rect, Size};
+use etui_core::keyboard::KeyEvent;
+use etui_core::ime::ImeContext;
+use etui_core::text_input::{TextInputClient, InputResult};
+use etui_widgets::widget::{Widget, EventCtx};
+use etui_widgets::node::WidgetNode;
+use etui_render::painter::Painter;
 
 /// A simple focusable label that also demonstrates IME integration.
 struct LabelWidget {
@@ -44,18 +44,18 @@ impl LabelWidget {
 
 impl Widget for LabelWidget {
     /// Compute the desired size.
-    fn measure(&mut self, _ctx: &mut rustui_core::context::MeasureCtx<'_>, _children: &mut [WidgetNode], _constraints: Constraints) -> Size {
+    fn measure(&mut self, _ctx: &mut etui_core::context::MeasureCtx<'_>, _children: &mut [WidgetNode], _constraints: Constraints) -> Size {
         Size::new(self.text.width().max(10.0), 20.0)
     }
 
     /// Layout the widget (default stacks children).
-    fn layout(&mut self, _ctx: &mut rustui_core::context::LayoutCtx<'_>, _children: &mut [WidgetNode], rect: Rect) {
+    fn layout(&mut self, _ctx: &mut etui_core::context::LayoutCtx<'_>, _children: &mut [WidgetNode], rect: Rect) {
         // Widget rectangle is set by the tree; we just accept it.
     }
 
     /// Paint the label text.
-    fn paint(&mut self, ctx: &mut rustui_render::painter::Painter, _children: &[WidgetNode]) {
-        ctx.painter.draw_text(&self.text, ctx.rect.top_left(), rustui_core::theme::TextColor);
+    fn paint(&mut self, ctx: &mut etui_render::painter::Painter, _children: &[WidgetNode]) {
+        ctx.painter.draw_text(&self.text, ctx.rect.top_left(), etui_core::theme::TextColor);
     }
 
     /// Forward focus changes to the embedded text-input client.

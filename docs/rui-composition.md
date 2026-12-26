@@ -1,7 +1,7 @@
 # `.rui` and `.rs` Composition in One Application
 
 Decision: `.rui` and `.rs` are two syntaxes that lower to the same
-`WidgetNode` tree, using the same RustUI Core and rendering architecture.
+`WidgetNode` tree, using the same ETUI Core and rendering architecture.
 Applications can mix them freely — there is no restriction, and no feature
 exists exclusively in `.rui`.
 
@@ -26,8 +26,8 @@ Both paths converge on the same lower-level APIs:
 
 | Layer | `.rui` path | `.rs` path |
 |---|---|---|
-| **Parse/validate** | `rustui_rui::parse(source)` → `Document` | N/A (Rust code is already typed) |
-| **Lowering** | `rustui_rui::lower(&doc, &registry)` → `LowerResult<WidgetNode>` | Widget tree built directly via widget constructors |
+| **Parse/validate** | `etui_rui::parse(source)` → `Document` | N/A (Rust code is already typed) |
+| **Lowering** | `etui_rui::lower(&doc, &registry)` → `LowerResult<WidgetNode>` | Widget tree built directly via widget constructors |
 | **Registry** | `Registry::builtin()` or custom `Registry::new()` | Same — element/attribute vocabulary |
 | **Layout** | `tree.layout(&mut text_system, &theme, viewport, scale)` | Same |
 | **Painting** | `tree.paint(&mut scene, &text_system, theme, scale)` | Same |
@@ -61,7 +61,7 @@ Both paths converge on the same lower-level APIs:
 
 ## Verified equivalence
 
-The **feature-parity tests** (`crates/rustui-rui/tests/feature_parity.rs`) confirm that three representative screens built through both paths produce identical:
+The **feature-parity tests** (`crates/etui-rui/tests/feature_parity.rs`) confirm that three representative screens built through both paths produce identical:
 
 - **Structure and accessibility tree** (ignoring widget IDs)
 - **Layout rectangles** (light and dark themes)
@@ -127,7 +127,7 @@ This design is **finalized** for M5. The key contract is:
 - The compilation strategy keeps runtime lowering for now, with code generation
   deferred until the IR is stable (per `docs/rui-compilation.md`).
 
-**All `rustui-rui` tests pass** (53 unit + 7 integration + 4 doctests), and the
+**All `etui-rui` tests pass** (53 unit + 7 integration + 4 doctests), and the
 paired examples verify equivalence. The design is pushed to the main repo and wiki.
 
 ### Roadmap status
@@ -135,8 +135,8 @@ paired examples verify equivalence. The design is pushed to the main repo and wi
 | Item | Line | Status |
 |---|---|---|
 | **Compose design** (line 231) | `| Decide how `.rui` and `.rs` compose in one application | [x] (`docs/rui-composition.md`; same core and rendering) | ✅ |
-| **Both use same RustUI Core** (line 22) | `| Both approaches use the same RustUI Core and rendering architecture | [x] | ✅ |
+| **Both use same ETUI Core** (line 22) | `| Both approaches use the same ETUI Core and rendering architecture | [x] | ✅ |
 | **No feature exclusively in `.rui`** (line 21) | `| No feature exists exclusively in `.rui` | [x] | ✅ |
 | **Compilation strategy** (line 232) | `| Choose the compilation strategy… | [x] (`docs/rui-compilation.md`) | ✅ |
 | **Feature-parity tests** (line 218) | `| feature-parity tests pass for representative UI features | [x] | ✅ |
-| **Examples in `.rs` and `.rui`** (line 212) | `| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/rustui-rui/examples/paired_login.*`) | ✅ |
+| **Examples in `.rs` and `.rui`** (line 212) | `| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/etui-rui/examples/paired_login.*`) | ✅ |

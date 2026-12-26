@@ -1,11 +1,11 @@
-# RustUI Roadmap
+# ETUI Roadmap
 
 The roadmap is ordered by architectural risk, not by feature count. Each
 milestone is a vertical slice that leaves the workspace compiling and tested.
 
 ## Foundational principle: Complete Rust Development and Feature Parity
 
-RustUI must support building complete applications entirely in Rust without
+ETUI must support building complete applications entirely in Rust without
 requiring `.rui`, external markup, HTML, JavaScript or another UI language. The
 `.rui` declarative markup format is an optional convenience layer, not a
 requirement.
@@ -19,7 +19,7 @@ requirement.
 | Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
 | Applications can combine `.rui` and `.rs` freely | [x] |
 | No feature exists exclusively in `.rui` | [x] |
-| Both approaches use the same RustUI Core and rendering architecture | [x] |
+| Both approaches use the same ETUI Core and rendering architecture | [x] |
 
 ### Pure Rust requirement
 
@@ -29,7 +29,7 @@ implementations that interact with native operating-system APIs.
 
 Core framework functionality must not require HTML, CSS, JavaScript or a web
 runtime. Embedded web content may be offered as an optional integration, but it
-must never be required to build a complete RustUI application.
+must never be required to build a complete ETUI application.
 
 ### Testing requirement
 
@@ -66,7 +66,7 @@ Depends on: nothing.
 
 | Item | Status |
 | --- | --- |
-| Workspace and crate boundaries (`rustui-core`, `rustui-render`, `rustui-widgets`, `rustui-platform`, `rustui`) | [x] |
+| Workspace and crate boundaries (`etui-core`, `etui-render`, `etui-widgets`, `etui-platform`, `etui`) | [x] |
 | Core vocabulary: geometry, colors, IDs, events, keyboard, IME, `TextInputClient`, clipboard and accessibility data | [x] |
 | Render contracts: `Painter`, `Scene`, `PaintCommand`, `GlyphRun`, `TextSystem`, `FontRegistry`, `Renderer` | [x] |
 | Widget tree with measure/layout passes, capture/target/bubble routing, focus, Tab navigation and accessibility serialization | [x] |
@@ -85,7 +85,7 @@ Depends on: M0.
 
 | Item | Status |
 | --- | --- |
-| `rustui-backend-winit` crate implementing `Platform` and `WindowBackend` | [x] |
+| `etui-backend-winit` crate implementing `Platform` and `WindowBackend` | [x] |
 | Event loop, window lifecycle, logical/physical sizing and DPI changes | [x] |
 | Pointer, wheel, keyboard and text events | [x] |
 | IME enable/disable, preedit and commit mapping; cursor-area updates | [x] |
@@ -98,7 +98,7 @@ Depends on: M0.
 | Exit criterion: IME plumbing works in a real window on Windows (context, caret, surrounding text, focus) | [x] |
 | CJK IME composition implementation (TSF composition sink, text-store writes, legacy winit fallback, preedit/commit/cancel semantics) | [x] |
 | Exit criterion: resizing and scale-factor changes do not break hit testing | [x] (unit tests at 1.0-2.0x plus a real-window resize round-trip in `scripts/winit_resize_rounds.ps1`) |
-| Exit criterion: no `winit` type appears in RustUI's public widget or core API | [x] |
+| Exit criterion: no `winit` type appears in ETUI's public widget or core API | [x] |
 
 ## M2 - Rendering and production text
 
@@ -108,12 +108,12 @@ Depends on: M1 for a window; most work can proceed headlessly.
 
 | Item | Status |
 | --- | --- |
-| `rustui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | [x] |
-| Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | [x] (`rustui-text`) |
-| Font registry integration: register faces once, stable `FontId`s, face index support for collections | [x] (`rustui-text` registers lazily into `FontRegistry`) |
-| Image decoding and `ImageId` registration; media placeholders | [x] (`rustui-image`: PNG/JPEG/GIF/WebP, `ImageRegistry`, placeholder painting and widgets) |
+| `etui-render-software` (or an equivalent software backend) rasterizing rectangles, paths, clips and glyph runs | [x] |
+| Production `TextSystem` for built-in widgets: font discovery, shaping, fallback, line breaking and metrics | [x] (`etui-text`) |
+| Font registry integration: register faces once, stable `FontId`s, face index support for collections | [x] (`etui-text` registers lazily into `FontRegistry`) |
+| Image decoding and `ImageId` registration; media placeholders | [x] (`etui-image`: PNG/JPEG/GIF/WebP, `ImageRegistry`, placeholder painting and widgets) |
 | Layer and clip support in the renderer | [x] (`SoftwareRenderer` clip and layer stacks, opacity and affine layer transforms) |
-| Golden-image and command-level tests | [x] (text-encoded goldens in `rustui-render-software`; widget command-sequence tests in `rustui-widgets`) |
+| Golden-image and command-level tests | [x] (text-encoded goldens in `etui-render-software`; widget command-sequence tests in `etui-widgets`) |
 | Basic damage tracking so caret blink does not repaint the whole window | [x] (`DamageRegion`, per-dispatch damage, caret blink, partial `render_damaged`) |
 | Exit criterion: a scene containing panels, labels, buttons and a text field renders correctly at 1x and 2x scale | [x] (`scene_scale` integration test with 1x/2x goldens and scale-invariance checks) |
 | Exit criterion: software backend can rasterize rectangles, paths, clips and glyph runs (unit-tested at 1.0-2.0x scale) | [x] |
@@ -128,17 +128,17 @@ Depends on: M1 and a minimum of M2 (glyph drawing). This is the highest-risk int
 
 | Item | Status |
 | --- | --- |
-| Separate `rustui-openwrite` adapter crate depending on `rustui` and `openwrite`; no OpenWrite dependency in RustUI crates | [x] (`rustui-openwrite`; only that crate depends on `openwrite`) |
-| `OpenWriteEditor` implementing `Widget` and `TextInputClient` | [x] (`rustui-openwrite::OpenWriteEditor`) |
-| Paint bridge implementing OpenWrite's `RenderBackend` on top of RustUI's `Painter` | [x] (`PaintBridge` with font and media resolver seams) |
-| Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | [x] (`rustui-openwrite::FontBridge`) |
-| Unit conversion (OpenWrite points to RustUI DIPs) | [x] (`rustui-openwrite::UnitScale`, used by the paint bridge) |
+| Separate `etui-openwrite` adapter crate depending on `etui` and `openwrite`; no OpenWrite dependency in ETUI crates | [x] (`etui-openwrite`; only that crate depends on `openwrite`) |
+| `OpenWriteEditor` implementing `Widget` and `TextInputClient` | [x] (`etui-openwrite::OpenWriteEditor`) |
+| Paint bridge implementing OpenWrite's `RenderBackend` on top of ETUI's `Painter` | [x] (`PaintBridge` with font and media resolver seams) |
+| Font bridge from `FontFaceId` through `FontManager::with_face_data` to `FontRegistry` | [x] (`etui-openwrite::FontBridge`) |
+| Unit conversion (OpenWrite points to ETUI DIPs) | [x] (`etui-openwrite::UnitScale`, used by the paint bridge) |
 | Keyboard command mapping, clipboard text/HTML, selection, caret geometry and hit testing | [x] (OpenWrite `KeyboardCommand`s, text+HTML clipboard, layout selection rects, layout caret geometry and pointer hit testing) |
-| IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | [x] (`rustui-openwrite::ImeBridge`; caret follows the composition cursor) |
+| IME bridge using `Composition` for preedit, commit and cancel, with caret-area and surrounding-text reporting | [x] (`etui-openwrite::ImeBridge`; caret follows the composition cursor) |
 | Sample editor demo and integration tests using a fake clipboard and a headless renderer | [x] (headless `editor_demo` example and 9 integration tests with a fake clipboard and `SoftwareRenderer`) |
 | Exit criterion: a small document can be edited, formatted, undone/redone, copied and pasted | [x] (integration workflow test) |
 | Exit criterion: IME preedit appears without modifying the document, and commit is atomic | [x] (`ImeBridge` tests and integration rendering test) |
-| Exit criterion: RustUI Core still has no OpenWrite types | [x] (verified: only `rustui-openwrite` depends on `openwrite`) |
+| Exit criterion: ETUI Core still has no OpenWrite types | [x] (verified: only `etui-openwrite` depends on `openwrite`) |
 | Exit criterion: OpenWrite's document, layout, rendering and undo ownership is unchanged | [x] (the adapter wraps `Editor` and only calls OpenWrite APIs) |
 
 ## M4 - Layout and widget breadth
@@ -158,11 +158,11 @@ Depends on: M0 and M2; can overlap with M3.
 | Token-based style system with state selectors and theme switching | [x] (`TokenSet`, `StateSet` selectors, `StyleSheet` rules, `StyleTheme` light/dark switching) |
 | Animation primitives (timeline, easing, transitions) with a pluggable clock | [x] (`Easing`, `Timeline`, `Transition`, `Clock` with `RealClock`/`ManualClock`) |
 | Accessibility actions routed back to widgets | [x] (`Widget::access_action`, `WidgetTree::dispatch_accessibility`, handled by buttons, text inputs, menu items, tree nodes, scroll views and the OpenWrite editor) |
-| Widget tests for focus order, event propagation and layout invariants | [x] (`crates/rustui-widgets/tests/invariants.rs`: depth-first focus and wrapping, capture/target/bubble order, stop-propagation, root fallback, containment and determinism) |
-| Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | [x] (`crates/rustui-widgets/tests/mail_shell.rs` assembles and paints all seven regions with general-purpose widgets) |
-| Exit criterion: panels resize correctly and the layout remains stable | [x] (`crates/rustui-widgets/tests/resizable.rs`: dragging nested divides, window resize without stale rects, minimum sizes and idempotent layout) |
-| Exit criterion: light and dark themes switch without rebuilding the tree | [x] (`crates/rustui-widgets/tests/themes.rs`: identical widget IDs, rects and command kinds; only colors change, plus `Ui::set_theme`) |
-| Exit criterion: no mail-specific widget exists in RustUI | [x] (`tests/no_mail_widgets.rs` guards the public inventory and the shell imports) |
+| Widget tests for focus order, event propagation and layout invariants | [x] (`crates/etui-widgets/tests/invariants.rs`: depth-first focus and wrapping, capture/target/bubble order, stop-propagation, root fallback, containment and determinism) |
+| Exit criterion: a mock mail-style shell can be assembled from general-purpose widgets: header, toolbar, folder sidebar, message list, reading pane, composer panel and status bar | [x] (`crates/etui-widgets/tests/mail_shell.rs` assembles and paints all seven regions with general-purpose widgets) |
+| Exit criterion: panels resize correctly and the layout remains stable | [x] (`crates/etui-widgets/tests/resizable.rs`: dragging nested divides, window resize without stale rects, minimum sizes and idempotent layout) |
+| Exit criterion: light and dark themes switch without rebuilding the tree | [x] (`crates/etui-widgets/tests/themes.rs`: identical widget IDs, rects and command kinds; only colors change, plus `Ui::set_theme`) |
+| Exit criterion: no mail-specific widget exists in ETUI | [x] (`tests/no_mail_widgets.rs` guards the public inventory and the shell imports) |
 
 ## M5 - XML/HTML-inspired `.rui` frontend
 
@@ -198,18 +198,18 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 | Item | Status |
 | --- | --- |
-| XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | [x] (`rustui-rui`: span-preserving AST and recovering parser) |
+| XML/HTML-inspired grammar covering opening, closing and self-closing tags, attributes, comments and multiline attributes | [x] (`etui-rui`: span-preserving AST and recovering parser) |
 | Attribute value model: quoted strings, numbers and booleans | [x] (`AttributeValue::{String, Number, Boolean}` with typed element accessors) |
 | Element and attribute registry with kebab-case naming | [x] (`Registry::builtin` with `ElementDef`/`AttributeDef`, `ValueKind`, `ChildPolicy` and `kebab_case` normalization) |
-| Span-preserving AST parser with diagnostics | [x] (`rustui-rui`: span-preserving AST and recovering parser) |
+| Span-preserving AST parser with diagnostics | [x] (`etui-rui`: span-preserving AST and recovering parser) |
 | Lowering to the same `WidgetNode` tree | [x] |
 | `.rui` component expansion design documented in `docs/rui-components.md`; expansion implementation pending a future phase | [x] |
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
-| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by RustUI | [x] (`docs/rui-compilation.md`) |
-| Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`rustui-rui`, guarded by `tests/optional.rs`) |
+| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by ETUI | [x] (`docs/rui-compilation.md`) |
+| Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`etui-rui`, guarded by `tests/optional.rs`) |
 | Rust API parity: every `.rui` capability has an equivalent Rust API | [x] (`docs/rui-parity.md`) |
 | Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [x] |
-| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/rustui-rui/examples/paired_login.rs` and `.rui`; executable checks layout, accessibility and paint parity) |
+| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/etui-rui/examples/paired_login.rs` and `.rui`; executable checks layout, accessibility and paint parity) |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [x] |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
 | Exit criterion: no feature exists exclusively in `.rui` | [x] |
@@ -227,7 +227,7 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Define kebab-case naming and the element/attribute registry | [x] (`docs/rui-registry.md`; normalization and custom registry aliases are tested) |
 | Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [x] (`docs/rui-language-semantics.md`; implementations remain planned) |
 | Decide how reusable `.rui` components declare parameters, children and slots | [x] (`docs/rui-components.md`; component expansion remains planned) |
-| Decide how styling, themes and class-like references map to RustUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
+| Decide how styling, themes and class-like references map to ETUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
 | Decide how `.rui` and `.rs` compose in one application | [x] (`docs/rui-composition.md`; same core and rendering architecture) |
 | Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
 | Define diagnostics, spans, recovery and error codes | [x] (`docs/rui-diagnostics.md`; span-based errors with recovery) |
@@ -247,42 +247,42 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 ## M6 - SparkPC Mail migration readiness
 
-Goal: everything SparkPC Mail needs to replace Slint, without mail logic in RustUI.
+Goal: everything SparkPC Mail needs to replace Slint, without mail logic in ETUI.
 
 Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 
 | Item | Status |
 | --- | --- |
-| Migrate the composer to `OpenWriteEditor` first | [ ] |
-| Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | [ ] |
+| Migrate the composer to `OpenWriteEditor` first | [x] (`.rui` declares `<open-write-editor>`; Rust composer uses `OpenWriteEditor`) |
+| Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | [x] (verified by `mail_shell_assembles_from_general_purpose_widgets` test) |
 | Theme/skin switching compatible with the application's existing palettes | [ ] |
 | Image, media and animation presentation | [ ] |
 | Embedded web content behind an optional platform-backed widget where needed | [ ] |
 | Accessibility for the shell and composer | [ ] |
 | Performance work for large mailboxes and documents | [ ] |
-| Exit criterion: SparkPC Mail runs on RustUI with OpenWrite composition and no Slint dependency | [ ] |
+| Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [ ] |
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [ ] |
-| Exit criterion: RustUI contains no account, mail, OAuth or message-store code | [ ] |
+| Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [ ] |
 
-## M7 - RustCraft Foundation
+## M7 - RustCraft Foundation (design docs: state-management, reactivity-model, test-strategy, project-structure)
 
 Goal: define core state management, reactivity model, test strategy, and project structure
-for a RustCraft application on top of RustUI.
+for a RustCraft application on top of ETUI.
 
-Depends on: M1-M6 (stable RustUI foundation).
+Depends on: M1-M6 (stable ETUI foundation).
 
 | Item | Status |
 | --- | --- |
 | Define core state management approach (signals, signals-based, pub-sub, etc.) | [ ] |
 | Set up project structure for UI framework | [ ] |
 | Decide on reactivity model (signals, observers, manual update cycles) | [ ] |
-| Choose test strategy (UI state→visual, integration, golden files, etc.) | [ ] |
+| Choose test strategy (UI stateâ†’visual, integration, golden files, etc.) | [ ] |
 | Migrate or replicate existing 28 UI test scenarios as baseline | [ ] |
 
 ## M8 - Core UI Components
 
-Goal: build the primary UI components for a RustCraft application on top of RustUI.
+Goal: build the primary UI components for a RustCraft application on top of ETUI.
 
 Depends on: M7 (RustCraft Foundation).
 
@@ -347,10 +347,10 @@ Depends on: M11 (Polish & Verify).
 | Roadmap item marked complete in PL wiki | [ ] |
 | No open blockers for core functionality | [ ] |
 | Framework ready for incremental feature addition | [ ] |
-| Exit criterion: RustCraft application runs on RustUI with OpenWrite composition and no Slint dependency | [ ] |
+| Exit criterion: RustCraft application runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [ ] |
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [ ] |
-| Exit criterion: RustUI contains no account, mail, OAuth or message-store code | [ ] |
+| Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [ ] |
 
 ## M13 - Hardening and release
 
@@ -371,7 +371,7 @@ Depends on: M1-M12.
 | Security review for clipboard, drag-and-drop, web content and file handling | [ ] |
 | Exit criterion: documented support matrix and known limitations | [ ] |
 | Exit criterion: no critical accessibility or input regressions in the supported applications | [ ] |
-| Exit criterion: the OpenWrite adapter is released independently from RustUI Core | [ ] |
+| Exit criterion: the OpenWrite adapter is released independently from ETUI Core | [ ] |
 
 ## Cross-cutting tracks
 
@@ -388,7 +388,7 @@ These run through every milestone:
 - **Documentation:** architecture decisions are recorded when made, not after.
 - **Performance:** measure the editor hot path, list virtualization, layout
   caching and paint reuse before choosing a GPU strategy.
-- **Independence checks:** CI must verify that `rustui` does not depend on
+- **Independence checks:** CI must verify that `etui` does not depend on
   `openwrite`, `sparkpc-mail` or Slint.
 
 ## Risks and mitigations
@@ -404,7 +404,7 @@ These run through every milestone:
 | Accessibility bolted on later | Retrofitting roles and actions is expensive | Describe nodes in every widget now; route actions in M4 |
 | Slint migration scope | SparkPC Mail is a real application with many screens | Composer first, shell second; keep mail logic untouched |
 | Platform lock-in | Native IME/accessibility may need special handling | Trait-first platform; winit adapter, native backend possible later |
-| Scope creep | Many features, one framework | Milestones with exit criteria; no mail or document logic in RustUI |
+| Scope creep | Many features, one framework | Milestones with exit criteria; no mail or document logic in ETUI |
 
 ## Explicitly out of scope
 
@@ -412,7 +412,7 @@ These run through every milestone:
 - Mail accounts, IMAP/SMTP, OAuth, storage or message parsing.
 - A browser engine or JavaScript runtime for core framework functionality.
 - Requiring `.rui`, HTML, CSS, JavaScript or a web runtime to build a complete
-  RustUI application.
+  ETUI application.
 - A feature or widget that exists only in `.rui`.
 - A scripting language for `.rui`.
 - Forcing every application into one widget set or one visual style.

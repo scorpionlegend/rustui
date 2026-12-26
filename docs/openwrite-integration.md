@@ -1,8 +1,8 @@
 # OpenWrite Integration Design
 
-This document defines how OpenWrite plugs into RustUI. It is a design, not an
+This document defines how OpenWrite plugs into ETUI. It is a design, not an
 implementation. The guiding rule is that **OpenWrite stays an independent
-engine** and RustUI stays independent of OpenWrite; a thin adapter depends on
+engine** and ETUI stays independent of OpenWrite; a thin adapter depends on
 both.
 
 ## 1. Boundary
@@ -10,11 +10,11 @@ both.
 ```text
 SparkPC Mail / any editor application
         │
-        ├── rustui-openwrite adapter ──> OpenWrite
+        ├── etui-openwrite adapter ──> OpenWrite
         │          │
-        │          └──> RustUI public API
+        │          └──> ETUI public API
         │
-        └── RustUI runtime
+        └── ETUI runtime
 ```
 
 Ownership:
@@ -25,22 +25,22 @@ Ownership:
 | Text shaping, bidi, line breaking, document layout | OpenWrite |
 | Caret/selection semantics, hit testing, editing commands, undo | OpenWrite |
 | IME composition state and commit/cancel | OpenWrite (`Composition`) |
-| Window, DPI, events, focus, IME plumbing, clipboard plumbing | RustUI |
-| Paint target, glyph rendering, font resources | RustUI |
+| Window, DPI, events, focus, IME plumbing, clipboard plumbing | ETUI |
+| Paint target, glyph rendering, font resources | ETUI |
 | Mapping between the two | Adapter |
 
-No RustUI crate may depend on `openwrite`. The adapter crate may depend on both
+No ETUI crate may depend on `openwrite`. The adapter crate may depend on both
 and should be released separately.
 
 ## 2. Adapter shape
 
 ```text
-rustui-openwrite/
-├── Cargo.toml        # depends on rustui and openwrite only
+etui-openwrite/
+├── Cargo.toml        # depends on etui and openwrite only
 └── src/
     ├── lib.rs
     ├── editor.rs     # OpenWriteEditor: Widget + TextInputClient
-    ├── paint.rs      # OpenWrite RenderBackend -> RustUI Painter
+    ├── paint.rs      # OpenWrite RenderBackend -> ETUI Painter
     ├── fonts.rs      # FontFaceId -> FontId bridge
     ├── input.rs      # key events -> OpenWrite commands
     ├── ime.rs        # ImeEvent <-> Composition
@@ -48,12 +48,12 @@ rustui-openwrite/
     └── units.rs      # points <-> logical pixels
 ```
 
-The adapter uses only RustUI's public API. If it needs a private API, that is a
+The adapter uses only ETUI's public API. If it needs a private API, that is a
 sign the public extension model is incomplete.
 
 ## 3. The editor widget
 
-`OpenWriteEditor` is an ordinary RustUI widget that happens to own an
+`OpenWriteEditor` is an ordinary ETUI widget that happens to own an
 OpenWrite editor state:
 
 ```rust
@@ -66,8 +66,8 @@ pub struct OpenWriteEditor {
     layout: Option<openwrite::DocumentLayout>,
     layout_width_pt: f32,
     fonts: FontBridge,
-    caret_rect: rustui::Rect,
-    scroll: rustui::Point,
+    caret_rect: etui::Rect,
+    scroll: etui::Point,
 }
 ```
 
@@ -77,12 +77,12 @@ It implements:
 - `TextInputClient`: `ime_context`, `ime_event`, `key_event`, `text_event`,
   `focus_changed`.
 
-RustUI never sees the document. It sees a widget with a rectangle, paint
+ETUI never sees the document. It sees a widget with a rectangle, paint
 commands and an input client.
 
 ## 4. Units
 
-RustUI uses logical pixels (DIPs). OpenWrite uses typographic points.
+ETUI uses logical pixels (DIPs). OpenWrite uses typographic points.
 
 ```rust
 pub struct UnitScale {
@@ -111,9 +111,9 @@ carets and hit testing relative to each other.
 ## 5. Paint bridge
 
 OpenWrite's `RenderBackend` receives a `DisplayList` of `DisplayCommand`s.
-RustUI's `Painter` is the target.
+ETUI's `Painter` is the target.
 
-| OpenWrite `DisplayCommand` | RustUI `Painter` |
+| OpenWrite `DisplayCommand` | ETUI `Painter` |
 | --- | --- |
 | `FillRect { rect, color }` | `fill_rect` |
 | `DrawBorder { rect, width, color, .. }` | `stroke_rect` (style simplified initially) |
@@ -127,10 +127,10 @@ Sketch:
 
 ```rust
 struct PaintBridge<'a> {
-    painter: &'a mut dyn rustui::Painter,
+    painter: &'a mut dyn etui::Painter,
     fonts: &'a mut FontBridge,
     media: &'a mut dyn MediaResolver,
-    origin: rustui::Point,   // editor content origin in window DIP
+    origin: etui::Point,   // editor content origin in window DIP
     units: UnitScale,
 }
 
@@ -161,11 +161,11 @@ impl openwrite::RenderBackend for PaintBridge<'_> {
         source: &str,
     ) -> Result<(), Self::Error> {
         let font = self.fonts.resolve(text.font, self.font_manager);
-        let run = rustui::GlyphRun {
+        let run = etui::GlyphRun {
             font,
             size: text.size_pt * self.units.points_to_logical,
             color: map_color(text.color),
-            glyphs: text.glyphs.iter().map(|glyph| rustui::Glyph {
+            glyphs: text.glyphs.iter().map(|glyph| etui::Glyph {
                 glyph_id: glyph.glyph_id,
                 cluster: glyph.cluster,
                 x: glyph.x * self.units.points_to_logical,
@@ -185,14 +185,14 @@ Notes:
 - `DisplayCommand` is non-exhaustive, so the adapter uses a wildcard and can
   gain new commands without breaking.
 - Underline, strikethrough and hyperlinks are metadata on `DisplayText`.
-  RustUI's current `GlyphRun` does not carry decorations; the adapter draws the
-  underline/strikethrough as rectangles (or RustUI later gains a decoration
+  ETUI's current `GlyphRun` does not carry decorations; the adapter draws the
+  underline/strikethrough as rectangles (or ETUI later gains a decoration
   field). Hyperlink hit testing is handled by the adapter through OpenWrite's
   layout.
 - `source` is the original text of the run. It is useful for accessibility and
   debugging but is not needed to draw glyphs.
 - Media references are OpenWrite-specific. The application supplies a
-  `MediaResolver` that turns them into RustUI `ImageId`s; unresolved media
+  `MediaResolver` that turns them into ETUI `ImageId`s; unresolved media
   paints a placeholder with alternative text.
 
 ## 6. Font bridge
@@ -203,7 +203,7 @@ index.
 
 ```rust
 pub struct FontBridge {
-    map: std::collections::HashMap<openwrite::FontFaceId, rustui::FontId>,
+    map: std::collections::HashMap<openwrite::FontFaceId, etui::FontId>,
 }
 
 impl FontBridge {
@@ -211,8 +211,8 @@ impl FontBridge {
         &mut self,
         face: openwrite::FontFaceId,
         fonts: &openwrite::FontManager,
-        registry: &mut rustui::FontRegistry,
-    ) -> Option<rustui::FontId> {
+        registry: &mut etui::FontRegistry,
+    ) -> Option<etui::FontId> {
         if let Some(font) = self.map.get(&face) {
             return Some(*font);
         }
@@ -235,17 +235,17 @@ Policy:
   key it by database generation to avoid stale face IDs.
 - The face index matters for `.ttc` collections.
 
-RustUI's renderer resolves `FontId` through `ResourceProvider`, so the same
+ETUI's renderer resolves `FontId` through `ResourceProvider`, so the same
 mechanism works for any external engine, not just OpenWrite.
 
 ## 7. Keyboard and text input
 
-RustUI delivers native `KeyEvent`s and committed text to the focused
+ETUI delivers native `KeyEvent`s and committed text to the focused
 `TextInputClient`.
 
 Mapping rules:
 
-| RustUI input | OpenWrite action |
+| ETUI input | OpenWrite action |
 | --- | --- |
 | Character text, no Ctrl/Alt, no active preedit | insert text using the typing format |
 | Backspace / Delete | `KeyboardCommand::Backspace` / `Delete` |
@@ -268,16 +268,16 @@ Rules:
   let the IME own the preedit. Escape cancels.
 - Do not map Ctrl/Cmd shortcuts when the platform IME is composing unless the
   IME explicitly releases them.
-- Tab policy: route Tab to the editor first; if it does not consume it, RustUI
+- Tab policy: route Tab to the editor first; if it does not consume it, ETUI
   moves focus. An editor that wants indentation returns handled.
-- Clipboard shortcuts are handled by the adapter because RustUI exposes the
+- Clipboard shortcuts are handled by the adapter because ETUI exposes the
   clipboard through the event context, not through OpenWrite.
 
 ## 8. IME bridge
 
 This is the critical path for international input.
 
-RustUI events:
+ETUI events:
 
 ```rust
 pub enum ImeEvent {
@@ -330,7 +330,7 @@ Important details:
 
 - The document is never modified during preedit. `preview` is used for layout
   and painting only.
-- `Composition::set_text` takes an optional byte cursor, while RustUI's
+- `Composition::set_text` takes an optional byte cursor, while ETUI's
   `Preedit` carries an optional byte range. The platform adapter must document
   what the range means for the backend (cursor or selection) and map it
   consistently. This is an open item to verify against `winit` semantics.
@@ -345,12 +345,12 @@ Important details:
 surrounding text with selection.
 
 ```rust
-fn ime_context(&self) -> rustui::ImeContext {
-    rustui::ImeContext {
+fn ime_context(&self) -> etui::ImeContext {
+    etui::ImeContext {
         allowed: self.focused,
         cursor_area: self.caret_rect_in_window(),
         surrounding_text: Some(self.surrounding_text()),
-        kind: rustui::TextInputKind::Multiline,
+        kind: etui::TextInputKind::Multiline,
     }
 }
 ```
@@ -382,7 +382,7 @@ IME event -> update composition -> repaint/layout -> caret rect fresh
                            -> WindowBackend::set_ime_surrounding_text
 ```
 
-RustUI's `InputResult::ime_update` and `EventResult::ime_update` exist to make
+ETUI's `InputResult::ime_update` and `EventResult::ime_update` exist to make
 this ordering explicit. The runtime must not query the caret before the
 editor has laid out the latest preedit.
 
@@ -395,7 +395,7 @@ editor has laid out the latest preedit.
 - Shift-click extends.
 - The selection rectangles are painted by the adapter (fill rects) or by a
   dedicated selection command; OpenWrite exposes `selection_rects`.
-- Caret blink is driven by a RustUI timer/animation clock, not by OpenWrite.
+- Caret blink is driven by a ETUI timer/animation clock, not by OpenWrite.
 - When the editor is inside a scroll view, the adapter must account for scroll
   offset in caret, hit testing and IME coordinates.
 
@@ -409,7 +409,7 @@ editor has laid out the latest preedit.
 | Paste HTML | platform HTML -> sanitized OpenWrite HTML import, if available |
 | Drag and drop | payload -> same clipboard conversion |
 
-RustUI supplies `&mut dyn Clipboard` through `EventServices`. OpenWrite
+ETUI supplies `&mut dyn Clipboard` through `EventServices`. OpenWrite
 supplies `ClipboardContent` and its plain-text conversion. The adapter owns the
 mapping and must not put platform-specific types into OpenWrite.
 
@@ -422,9 +422,9 @@ The editor should appear as a document or multi-line text input:
 - selection and caret information where the accessibility API supports it;
 - actions: focus, set value, and later selection movement.
 
-RustUI's current `AccessNode` is intentionally small. Rich-text accessibility
+ETUI's current `AccessNode` is intentionally small. Rich-text accessibility
 will require extending the neutral model (text selection, text ranges,
-hyperlinks) rather than adding OpenWrite types to RustUI.
+hyperlinks) rather than adding OpenWrite types to ETUI.
 
 ## 12. Focus
 
@@ -432,24 +432,24 @@ hyperlinks) rather than adding OpenWrite types to RustUI.
 - On focus gained: set `focused = true`, report the IME context.
 - On focus lost: cancel any composition, clear preedit visuals, report the
   disabled context.
-- RustUI's `set_focus` calls `Widget::focus_changed`; the adapter forwards it to
+- ETUI's `set_focus` calls `Widget::focus_changed`; the adapter forwards it to
   both its widget state and its OpenWrite composition handling.
 
 ## 13. Media and images
 
 OpenWrite display lists contain `MediaRef` values and background image
-references. They are not RustUI image handles. The adapter requires an
+references. They are not ETUI image handles. The adapter requires an
 application-provided resolver:
 
 ```rust
 pub trait MediaResolver {
-    fn resolve(&mut self, media: &openwrite::MediaRef) -> Option<rustui::ImageId>;
+    fn resolve(&mut self, media: &openwrite::MediaRef) -> Option<etui::ImageId>;
 }
 ```
 
 Unresolved media paints a placeholder (and alternative text is exposed to
 accessibility). Animated media is driven by the application's animation clock;
-RustUI only exposes the image and layer primitives.
+ETUI only exposes the image and layer primitives.
 
 ## 14. Caching and performance
 
@@ -472,7 +472,7 @@ Unit tests:
 - unit conversion round-trips (points <-> DIP);
 - font mapping returns the same `FontId` for the same face and preserves the
   face index;
-- display-command mapping produces expected RustUI commands;
+- display-command mapping produces expected ETUI commands;
 - key mapping for each command and modifier combination;
 - IME mapping: enabled -> preedit -> commit, preedit -> cancel, disabled;
 - surrounding text windowing and selection rebasing.
@@ -485,7 +485,7 @@ Integration tests:
   restores;
 - caret rectangle is inside the editor and follows the selection;
 - copy/cut/paste round-trips plain text and HTML;
-- RustUI dependency check: `cargo tree -p rustui` contains no `openwrite`.
+- ETUI dependency check: `cargo tree -p etui` contains no `openwrite`.
 
 Manual platform tests:
 
@@ -498,7 +498,7 @@ Manual platform tests:
 1. Does `winit`'s preedit cursor range mean cursor position, selection, or
    both? The adapter must document its interpretation per platform.
 2. Where does the adapter live: OpenWrite's repository, its own repository, or
-   an optional RustUI integration crate? It must never be a RustUI Core
+   an optional ETUI integration crate? It must never be a ETUI Core
    dependency.
 3. What is the media resolver API, and who owns animation timing?
 4. How should HTML paste be sanitized and mapped into OpenWrite documents?

@@ -206,11 +206,11 @@ fn provide_rui_lowering_diagnostics(result: LowerResult) {
 
 ## Reference
 
-- **Parser**: `crates/rustui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method, `Display` impl
-- **Lowerer**: `crates/rustui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
-- **Span**: `crates/rustui-rui/src/parser.rs` internal — `Span` struct, `start`, `end`, `text()`, `line_column()`
+- **Parser**: `crates/etui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method, `Display` impl
+- **Lowerer**: `crates/etui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
+- **Span**: `crates/etui-rui/src/parser.rs` internal — `Span` struct, `start`, `end`, `text()`, `line_column()`
 - **VS Code diagnostics**: `package.json` `"contributes": { "diagnostics": ... }`
-- **Tests**: `crates/rustui-rui/tests/parity.rs`, `crates/rustui-rui/tests/optional.rs`, `crates/rustui-rui/src/parser::tests*`, `crates/rustui-rui/src/lower::tests*`
+- **Tests**: `crates/etui-rui/tests/parity.rs`, `crates/etui-rui/tests/optional.rs`, `crates/etui-rui/src/parser::tests*`, `crates/etui-rui/src/lower::tests*`
 
 ---
 *This design is finalized for M5. Diagnostics rendering implementation is a future phase;

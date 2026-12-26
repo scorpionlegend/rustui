@@ -7,7 +7,7 @@ lowerer reports errors but still produces valid results where possible.
 
 ## 1. Error types
 
-### Parse errors (`rustui_rui::Error`)
+### Parse errors (`etui_rui::Error`)
 
 Represent a syntax problem in `.rui` markup. Every error carries a `Span`
 pointing into the source string.
@@ -52,7 +52,7 @@ error: {message}
   {gutter}   | {caret}
 ```
 
-### Lowering errors (`rustui_rui::lower::LowerError`)
+### Lowering errors (`etui_rui::lower::LowerError`)
 
 Represent a problem during AST → `WidgetNode` lowering. Also span-based.
 
@@ -232,7 +232,7 @@ diagnostics. Tools can:
 
 ## 7. CI and test coverage
 
-All parser lowering errors are covered by unit tests in `crates/rustui-rui/src/`:
+All parser lowering errors are covered by unit tests in `crates/etui-rui/src/`:
 
 - **Parser tests** (`parser::tests::*`): cover every syntax form and its error case
 - **Lowering tests** (`lower::tests::*`): cover every element/attribute and its error case
@@ -274,10 +274,10 @@ fn reports_unknown_attributes() {
 
 ## 10. Reference
 
-- **Parser**: `crates/rustui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method
-- **Lowerer**: `crates/rustui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
-- **Span**: `crates/rustui-rui/src/span.rs` (internal to parser) — `Span` struct, `start`, `end`, `text()`, `line_column()`
-- **Tests**: `crates/rustui-rui/tests/parity.rs`, `crates/rustui-rui/tests/optional.rs`, `crates/rustui-rui/src/parser::tests*`, `crates/rustui-rui/src/lower::tests*`
+- **Parser**: `crates/etui-rui/src/parser.rs` — `Error` struct, `parse()` function, `error()` method
+- **Lowerer**: `crates/etui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
+- **Span**: `crates/etui-rui/src/span.rs` (internal to parser) — `Span` struct, `start`, `end`, `text()`, `line_column()`
+- **Tests**: `crates/etui-rui/tests/parity.rs`, `crates/etui-rui/tests/optional.rs`, `crates/etui-rui/src/parser::tests*`, `crates/etui-rui/src/lower::tests*`
 - **Design**: `docs/rui-capabilities.md` — error-carrying lower; `docs/rui-format.md` — grammar errors
 
 ---

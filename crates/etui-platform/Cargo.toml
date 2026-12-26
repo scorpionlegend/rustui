@@ -1,0 +1,15 @@
+[package]
+name = "etui-platform"
+description = "Platform abstraction contracts for ETUI windows, input and accessibility"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+etui-core.workspace = true
+etui-render.workspace = true

@@ -1,7 +1,7 @@
 # `.rui` Styling and Themes
 
-Decision: `.rui` styling uses RustUI's existing token-based style system
-(`rustui-widgets::style`). The `class` attribute references named rules, and
+Decision: `.rui` styling uses ETUI's existing token-based style system
+(`etui-widgets::style`). The `class` attribute references named rules, and
 inline attributes map directly to token/property bindings. Theme switching is a
 Rust-level operation that restyles without tree rebuild.
 
@@ -38,7 +38,7 @@ The `class` attribute contains one or more space-separated class names:
 ```
 
 Each class name resolves to a [`StyleRule`] in a Rust-owned [`StyleSheet`]
-(typically `rustui-widgets::style::StyleSheet::widget()` or a custom sheet).
+(typically `etui-widgets::style::StyleSheet::widget()` or a custom sheet).
 Resolution follows the same ordering semantics: rules are applied in order, and
 later rules override earlier ones for the same property.
 
@@ -65,7 +65,7 @@ Rust application provides at build time or runtime.
 
 ## Theme switching
 
-Themes are [`StyleTheme`] values (`rustui_widgets::style::StyleTheme`) that
+Themes are [`StyleTheme`] values (`etui_widgets::style::StyleTheme`) that
 pair a [`TokenSet`] (named design values) with a [`StyleSheet`] of rules.
 
 | Aspect | Detail |
@@ -114,7 +114,7 @@ pair a [`TokenSet`] (named design values) with a [`StyleSheet`] of rules.
 
 ```rust
 // Rust equivalent (same style system)
-use rustui_widgets::style::{StyleTheme, Token, TokenValue, Property, Declaration, StyleSheet, ResolvedStyle};
+use etui_widgets::style::{StyleTheme, Token, TokenValue, Property, Declaration, StyleSheet, ResolvedStyle};
 
 let theme = StyleTheme::light();
 let resolved = theme.resolve(StateSet::EMPTY);

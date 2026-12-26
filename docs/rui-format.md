@@ -1,12 +1,12 @@
 # The `.rui` Declarative Frontend
 
 Status: the XML/HTML-inspired grammar, parser, registry and lowering are
-implemented in `rustui-rui`; [rui-capabilities.md](rui-capabilities.md) defines
+implemented in `etui-rui`; [rui-capabilities.md](rui-capabilities.md) defines
 the higher-level capability semantics.
 
 ## 1. Goals
 
-`.rui` is an optional markup frontend for RustUI. It must:
+`.rui` is an optional markup frontend for ETUI. It must:
 
 - lower into exactly the same `WidgetNode` tree, widgets, layout, theme and
   event system as programmatic `.rs` code;
@@ -37,7 +37,7 @@ Both paths share:
 ## 3. Finalized XML/HTML-inspired grammar
 
 The parser accepts elements, attributes, comments and text. This is the syntax
-implemented by `rustui-rui` (not the older brace-based sketch).
+implemented by `etui-rui` (not the older brace-based sketch).
 
 ```text
  document       := node*
@@ -139,7 +139,7 @@ directly to Rust control flow. Logic stays in Rust.
 
 Phase 1: properties directly on elements (`padding`, `spacing`, `background`).
 
-Later: `class:` and `style:` references resolved by RustUI's token-based style
+Later: `class:` and `style:` references resolved by ETUI's token-based style
 system. Themes and skins remain Rust values; markup never embeds a parallel
 stylesheet language.
 
@@ -175,7 +175,7 @@ fn build_composer(
 
 ## 9. Compilation strategies
 
-The parser and lowering are one crate (`rustui-rui`). Three entry points can
+The parser and lowering are one crate (`etui-rui`). Three entry points can
 reuse them:
 
 1. **Build time:** a `build.rs` reads `.rui` files and generates Rust.
@@ -191,11 +191,11 @@ tests. Hot reload is optional and must not affect the core.
 Optionality:
 
 ```text
-app using .rs only:  rustui
-app using .rui:      rustui + rustui-rui (+ macro crate)
+app using .rs only:  etui
+app using .rui:      etui + etui-rui (+ macro crate)
 ```
 
-`rustui` never depends on `rustui-rui`.
+`etui` never depends on `etui-rui`.
 
 ## 10. Diagnostics
 
@@ -223,7 +223,7 @@ and unbound names should be diagnosed before code generation.
 ## 12. Roadmap
 
 1. Freeze the grammar and lowering semantics.
-2. Implement `rustui-rui` AST, parser and diagnostics.
+2. Implement `etui-rui` AST, parser and diagnostics.
 3. Implement lowering to `WidgetNode`.
 4. Add a proc macro or build-script integration.
 5. Add components, styling references and tooling.

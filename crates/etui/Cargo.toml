@@ -1,0 +1,29 @@
+[package]
+name = "etui"
+description = "A pure-Rust, extensible desktop UI framework"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# CPU software rasterizer.
+software = ["dep:etui-render-software"]
+# Production text shaping with system fonts.
+text = ["dep:etui-text"]
+# Image decoding and media placeholders.
+images = ["dep:etui-image"]
+
+[dependencies]
+etui-core.workspace = true
+etui-platform.workspace = true
+etui-render.workspace = true
+etui-widgets.workspace = true
+etui-image = { workspace = true, optional = true }
+etui-render-software = { workspace = true, optional = true }
+etui-text = { workspace = true, optional = true }

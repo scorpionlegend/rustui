@@ -1,0 +1,26 @@
+etui-golden 1
+32x24
+32*fafafaff
+15*fafafaff 15*dc2626ff 2*fafafaff
+2*fafafaff e6ecf9ff 6e97f0ff 2c68ebff 6*2563ebff 2c68ebff 6e97f0ff e6ecf9ff fafafaff 15*dc2626ff 2*fafafaff
+2*fafafaff 6994f0ff 10*2563ebff 6994f0ff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 346eecff 10*2563ebff 346eecff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 12*2563ebff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 12*2563ebff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 12*2563ebff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 12*2563ebff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 346eecff 10*2563ebff 346eecff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff 6994f0ff 10*2563ebff 6994f0ff fafafaff 2*dc2626ff 11*fafafaff 2*dc2626ff 2*fafafaff
+2*fafafaff e6ecf9ff 6e97f0ff 2c68ebff 6*2563ebff 2c68ebff 6e97f0ff e6ecf9ff fafafaff 15*dc2626ff 2*fafafaff
+15*fafafaff 15*dc2626ff 2*fafafaff
+2*fafafaff 10*88cfa2ff 20*fafafaff
+fafafaff 88cfa2ff 4fb976ff 8*88cfa2ff 4fb976ff 88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 2*88cfa2ff 8*fafafaff 2*88cfa2ff 19*fafafaff
+fafafaff 88cfa2ff 4fb976ff 8*88cfa2ff 4fb976ff 88cfa2ff 19*fafafaff
+2*fafafaff 10*88cfa2ff 20*fafafaff
+32*fafafaff

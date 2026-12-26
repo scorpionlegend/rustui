@@ -1,0 +1,18 @@
+[package]
+name = "etui-text"
+description = "Production text system for ETUI: font discovery, shaping, fallback, line breaking and metrics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+etui-core.workspace = true
+etui-render.workspace = true
+ttf-parser = { version = "0.25", features = ["std"] }
+rustybuzz = "0.20"
+unicode-linebreak = "0.1"

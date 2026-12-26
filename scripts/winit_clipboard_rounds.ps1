@@ -9,7 +9,7 @@
 # input reliably, and with a unique text and a fresh sentinel per round a
 # stale read cannot pass.
 #
-# Usage: cargo build -p rustui-backend-winit --example winit_window
+# Usage: cargo build -p etui-backend-winit --example winit_window
 #        powershell -File scripts/winit_clipboard_rounds.ps1
 #
 # Each round clicks the text field, clears it, types unique text, poisons the
@@ -102,7 +102,7 @@ function Type-Text([string]$text) {
     }
 }
 
-$exe = "C:\Users\1341Guest\Documents\Projects\RustUI\target\debug\examples\winit_window.exe"
+$exe = "C:\Users\1341Guest\Documents\Projects\ETUI\target\debug\examples\winit_window.exe"
 $originalClipboard = Read-Clipboard
 $process = Start-Process -FilePath $exe -PassThru
 $failed = $false
@@ -112,7 +112,7 @@ try {
     $process.Refresh()
     $hwnd = $process.MainWindowHandle
     if ($hwnd -eq [IntPtr]::Zero) {
-        throw "RustUI window not found"
+        throw "ETUI window not found"
     }
     Focus-Window $hwnd
     Start-Sleep -Milliseconds 400

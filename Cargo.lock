@@ -787,6 +787,111 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
+name = "etui"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-image",
+ "etui-platform",
+ "etui-render",
+ "etui-render-software",
+ "etui-text",
+ "etui-widgets",
+]
+
+[[package]]
+name = "etui-backend-winit"
+version = "0.1.0"
+dependencies = [
+ "accesskit",
+ "accesskit_winit",
+ "arboard",
+ "etui",
+ "etui-core",
+ "etui-platform",
+ "etui-render",
+ "windows",
+ "windows-core",
+ "windows-sys 0.61.2",
+ "winit",
+]
+
+[[package]]
+name = "etui-core"
+version = "0.1.0"
+
+[[package]]
+name = "etui-image"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+ "image",
+]
+
+[[package]]
+name = "etui-openwrite"
+version = "0.1.0"
+dependencies = [
+ "etui",
+ "etui-render-software",
+ "openwrite",
+]
+
+[[package]]
+name = "etui-platform"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+]
+
+[[package]]
+name = "etui-render"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+]
+
+[[package]]
+name = "etui-render-software"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+ "etui-text",
+ "etui-widgets",
+ "ttf-parser",
+]
+
+[[package]]
+name = "etui-rui"
+version = "0.1.0"
+dependencies = [
+ "etui",
+ "etui-openwrite",
+]
+
+[[package]]
+name = "etui-text"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+ "rustybuzz",
+ "ttf-parser",
+ "unicode-linebreak",
+]
+
+[[package]]
+name = "etui-widgets"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+]
+
+[[package]]
 name = "event-listener"
 version = "5.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2123,110 +2228,6 @@ dependencies = [
  "libc",
  "linux-raw-sys 0.12.1",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "rustui"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
- "rustui-image",
- "rustui-platform",
- "rustui-render",
- "rustui-render-software",
- "rustui-text",
- "rustui-widgets",
-]
-
-[[package]]
-name = "rustui-backend-winit"
-version = "0.1.0"
-dependencies = [
- "accesskit",
- "accesskit_winit",
- "arboard",
- "rustui",
- "rustui-core",
- "rustui-platform",
- "rustui-render",
- "windows",
- "windows-core",
- "windows-sys 0.61.2",
- "winit",
-]
-
-[[package]]
-name = "rustui-core"
-version = "0.1.0"
-
-[[package]]
-name = "rustui-image"
-version = "0.1.0"
-dependencies = [
- "image",
- "rustui-core",
- "rustui-render",
-]
-
-[[package]]
-name = "rustui-openwrite"
-version = "0.1.0"
-dependencies = [
- "openwrite",
- "rustui",
- "rustui-render-software",
-]
-
-[[package]]
-name = "rustui-platform"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
- "rustui-render",
-]
-
-[[package]]
-name = "rustui-render"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
-]
-
-[[package]]
-name = "rustui-render-software"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
- "rustui-render",
- "rustui-text",
- "rustui-widgets",
- "ttf-parser",
-]
-
-[[package]]
-name = "rustui-rui"
-version = "0.1.0"
-dependencies = [
- "rustui",
-]
-
-[[package]]
-name = "rustui-text"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
- "rustui-render",
- "rustybuzz",
- "ttf-parser",
- "unicode-linebreak",
-]
-
-[[package]]
-name = "rustui-widgets"
-version = "0.1.0"
-dependencies = [
- "rustui-core",
- "rustui-render",
 ]
 
 [[package]]

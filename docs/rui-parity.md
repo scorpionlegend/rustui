@@ -1,8 +1,8 @@
 # `.rui` to Rust API
 
-`rustui-rui` depends only on the public `rustui` facade, so everything lowering
+`etui-rui` depends only on the public `etui` facade, so everything lowering
 does is available to applications written in Rust. `tests/parity.rs` guards that
-dependency rule. Widgets are in `rustui::widgets`.
+dependency rule. Widgets are in `etui::widgets`.
 
 | Element | Rust type | Attributes and their Rust equivalents |
 | --- | --- | --- |
@@ -42,13 +42,13 @@ must each ship with a Rust equivalent.
 
 ## Paired example
 
-Run `cargo run -p rustui-rui --example paired_login --offline` to compare the
+Run `cargo run -p etui-rui --example paired_login --offline` to compare the
 same login panel built in Rust and in `examples/paired_login.rui`. The example
 checks layout rectangles, accessibility data, and paint commands.
 
 ## Parity tests
 
-`crates/rustui-rui/tests/feature_parity.rs` builds three interfaces (a login form,
+`crates/etui-rui/tests/feature_parity.rs` builds three interfaces (a login form,
 an application shell, and menus, media and layers) through both paths. Together
 they use every element that markup can build.
 

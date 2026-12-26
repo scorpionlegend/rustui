@@ -1,0 +1,16 @@
+[package]
+name = "etui-image"
+description = "Image decoding, ImageId registration and media placeholders for ETUI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+etui-core.workspace = true
+etui-render.workspace = true
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }

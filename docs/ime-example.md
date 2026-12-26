@@ -1,15 +1,15 @@
 # IME Support for Custom Widgets
 
-RustUI provides IME (Input Method Editor) support through the [`TextInputClient`] trait. Custom widgets can implement this trait to receive IME events and report their caret rectangle for candidate window placement.
+ETUI provides IME (Input Method Editor) support through the [`TextInputClient`] trait. Custom widgets can implement this trait to receive IME events and report their caret rectangle for candidate window placement.
 
 ## Implementing `TextInputClient` for a Custom Widget
 
 ```rust
-use rustui_core::ime::{ImeEvent, ImeContext, TextInputKind};
-use rustui_core::geometry::Rect;
-use rustui_core::keyboard::KeyEvent;
-use rustui_core::text_input::TextInputClient;
-use rustui_core::input::InputResult;
+use etui_core::ime::{ImeEvent, ImeContext, TextInputKind};
+use etui_core::geometry::Rect;
+use etui_core::keyboard::KeyEvent;
+use etui_core::text_input::TextInputClient;
+use etui_core::input::InputResult;
 
 /// A custom rich-text editor widget.
 struct RichTextEditor {
@@ -64,7 +64,7 @@ impl TextInputClient for RichTextEditor {
             allowed: self.focused,
             // Report the caret rectangle for IME candidate window placement
             cursor_area: self.caret_rect(),
-            surrounding_text: Some(rustui_core::ime::SurroundingText::new(
+            surrounding_text: Some(etui_core::ime::SurroundingText::new(
                 &self.text,
                 std::ops::Range { start: self.cursor.saturating_sub(20).max(0).., end: self.cursor.min(self.text.len()) }),
             )),
@@ -140,7 +140,7 @@ impl TextInputClient for RichTextEditor {
         // and others consumed by the IME
         match &event.key {
             // Navigation keys always work
-            Key::Named(rustui_core::keyboard::NamedKey::ArrowLeft) => {
+            Key::Named(etui_core::keyboard::NamedKey::ArrowLeft) => {
                 self.move_cursor_left();
                 InputResult::HANDLED
             }
