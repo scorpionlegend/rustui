@@ -92,3 +92,16 @@ fn baseline_model_picker_renders() {
     layout(&mut root, Size::new(500.0, 600.0));
     assert!(root.rect().height > 0.0);
 }
+
+#[test]
+fn baseline_bottom_panel_tabs_render() {
+    use rustcraft_app::ui::bottom_panel::{bottom_panel, BottomPanelState};
+    let state = BottomPanelState {
+        selected: 1,
+        problems: vec!["warning: unused".into()],
+        ..Default::default()
+    };
+    let mut root = bottom_panel(&state);
+    layout(&mut root, Size::new(800.0, 300.0));
+    assert!(root.rect().width > 0.0);
+}

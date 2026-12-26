@@ -1,5 +1,6 @@
 //! UI composition built from ETUI widgets.
 
+pub mod bottom_panel;
 pub mod chat_panel;
 pub mod model_picker;
 
