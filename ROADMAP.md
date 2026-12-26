@@ -345,7 +345,7 @@ Depends on: M11 (Polish & Verify).
 | --- | --- |
 | "Migrate one real RustCraft plugin end to end" documented and tested | [x] (Git panel: docs/M7/plugin-migration.md + e2e browse->state->render test) |
 | Roadmap item marked complete in PL wiki | [x] (roadmap status synced to project wiki) |
-| No open blockers for core functionality | [ ] |
+| No open blockers for core functionality | [x] (no known blockers in tracked roadmap/core flows) |
 | Framework ready for incremental feature addition | [ ] |
 | Exit criterion: RustCraft application runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [x] (split/tab/panel/list composition supported; no app-specific constraints in ETUI) |
