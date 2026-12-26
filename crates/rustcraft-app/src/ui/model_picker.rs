@@ -2,7 +2,9 @@
 
 use etui::core::color::Color;
 use etui::core::geometry::Edges;
-use etui::widgets::{Border, Button, Column, Label, Panel, Row, ScrollView, SizedBox, TextInput, WidgetNode};
+use etui::widgets::{Column, Label, Panel, ScrollView, SizedBox, TextInput, WidgetNode};
+
+use super::model_row::{model_row, ModelRow};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelEntry {
@@ -18,6 +20,8 @@ pub struct ModelPickerState {
     pub query: String,
     pub selected_key: Option<String>,
     pub models: Vec<ModelEntry>,
+    /// Active (keyboard-focused) row index within `visible_models()`.
+    pub active: usize,
 }
 
 impl ModelPickerState {
@@ -30,6 +34,35 @@ impl ModelPickerState {
             || model.provider.to_lowercase().contains(&q)
             || model.key.to_lowercase().contains(&q)
     }
+
+    #[must_use]
+    pub fn visible_models(&self) -> Vec<&ModelEntry> {
+        self.models.iter().filter(|m| self.matches(m)).collect()
+    }
+
+    pub fn set_query(&mut self, query: impl Into<String>) {
+        self.query = query.into();
+        let len = self.visible_models().len();
+        if len == 0 { self.active = 0; } else { self.active = self.active.min(len - 1); }
+    }
+
+    pub fn move_active(&mut self, delta: isize) {
+        let len = self.visible_models().len();
+        if len == 0 { self.active = 0; return; }
+        let cur = self.active.min(len - 1) as isize;
+        let next = (cur + delta).clamp(0, (len as isize) - 1) as usize;
+        self.active = next;
+    }
+
+    pub fn select_active(&mut self) {
+        let key = self.visible_models().get(self.active).map(|m| m.key.clone());
+        if let Some(key) = key { self.selected_key = Some(key); }
+    }
+
+    #[must_use]
+    pub fn active_key(&self) -> Option<&str> {
+        self.visible_models().get(self.active).map(|m| m.key.as_str())
+    }
 }
 
 /// Builds the model picker view.
@@ -38,16 +71,21 @@ pub fn model_picker(state: &ModelPickerState) -> WidgetNode {
     let mut search = TextInput::new().placeholder("Search models...");
     search.set_text(&state.query);
 
+    let visible = state.visible_models();
+    let active_key = visible.get(state.active.min(visible.len().saturating_sub(1))).map(|m| m.key.as_str());
+
     let mut recent = WidgetNode::new(Column::new(4.0)).child(WidgetNode::new(Label::new("Recent")));
-    let mut providers: Vec<String> = Vec::new();
-    for m in state.models.iter().filter(|m| self_matches(state, m) && m.is_recent) {
-        recent = recent.child(model_row(m, state.selected_key.as_deref()));
+    let mut recent_count = 0usize;
+    for m in visible.iter().copied().filter(|m| m.is_recent) {
+        recent_count += 1;
+        recent = recent.child(selectable_row(m, state.selected_key.as_deref(), active_key));
     }
-    if recent.children().len() == 1 {
+    if recent_count == 0 {
         recent = recent.child(WidgetNode::new(Label::new("No recent models").with_color(Color::rgb(120, 120, 120))));
     }
 
-    for m in state.models.iter().filter(|m| state.matches(m)) {
+    let mut providers: Vec<String> = Vec::new();
+    for m in visible.iter().copied() {
         if !providers.iter().any(|p| p == &m.provider) {
             providers.push(m.provider.clone());
         }
@@ -56,11 +94,15 @@ pub fn model_picker(state: &ModelPickerState) -> WidgetNode {
     let mut groups = WidgetNode::new(Column::new(8.0));
     for provider in providers {
         let mut group = WidgetNode::new(Column::new(4.0))
-            .child(WidgetNode::new(Label::new(provider.clone())));
-        for m in state.models.iter().filter(|m| m.provider == provider && state.matches(m)) {
-            group = group.child(model_row(m, state.selected_key.as_deref()));
+            .child(WidgetNode::new(Label::new(provider.clone()).with_color(Color::rgb(90, 90, 90))));
+        for m in visible.iter().copied().filter(|m| m.provider == provider) {
+            group = group.child(selectable_row(m, state.selected_key.as_deref(), active_key));
         }
         groups = groups.child(group);
+    }
+
+    if visible.is_empty() {
+        groups = groups.child(WidgetNode::new(Label::new("No models match").with_color(Color::rgb(120, 120, 120))));
     }
 
     WidgetNode::new(Panel::new().padding(Edges::all(8.0)).accessible_label("Model picker")).child(
@@ -73,36 +115,54 @@ pub fn model_picker(state: &ModelPickerState) -> WidgetNode {
     )
 }
 
-fn self_matches(state: &ModelPickerState, m: &ModelEntry) -> bool {
-    state.matches(m)
+fn selectable_row(model: &ModelEntry, selected: Option<&str>, active: Option<&str>) -> WidgetNode {
+    let is_selected = selected == Some(model.key.as_str());
+    let is_active = active == Some(model.key.as_str());
+    let mut row = ModelRow::model(&model.key, &model.name)
+        .detail(&model.provider)
+        .selected(is_selected)
+        .active(is_active);
+    if model.is_free {
+        row = row.badge("Free");
+    }
+    model_row(&row)
 }
 
-fn model_row(model: &ModelEntry, selected: Option<&str>) -> WidgetNode {
-    let is_selected = selected == Some(model.key.as_str());
-    let mut row = WidgetNode::new(Row::new(8.0))
-        .child(WidgetNode::new(Label::new(model.name.clone())))
-        .child(WidgetNode::new(Label::new(model.provider.clone()).with_color(Color::rgb(110, 110, 110))));
-    if model.is_free {
-        row = row.child(
-            WidgetNode::new(
-                Panel::new()
-                    .padding(Edges::new(2.0, 6.0, 2.0, 6.0))
-                    .background(Color::rgb(220, 252, 231))
-                    .border(Border::new(1.0, Color::rgb(134, 239, 172)))
-                    .radius(10.0),
-            )
-            .child(WidgetNode::new(Label::new("Free").with_color(Color::rgb(22, 101, 52)))),
-        );
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_state() -> ModelPickerState {
+        ModelPickerState {
+            query: String::new(),
+            selected_key: None,
+            active: 0,
+            models: vec![
+                ModelEntry { provider: "OpenAI".into(), name: "gpt-4.1".into(), key: "openai/gpt-4.1".into(), is_free: false, is_recent: true },
+                ModelEntry { provider: "OpenAI".into(), name: "gpt-4o-mini".into(), key: "openai/gpt-4o-mini".into(), is_free: true, is_recent: false },
+                ModelEntry { provider: "Anthropic".into(), name: "claude".into(), key: "anthropic/claude".into(), is_free: false, is_recent: false },
+            ],
+        }
     }
-    if is_selected {
-        row = row.child(WidgetNode::new(Label::new("Selected").with_color(Color::rgb(37, 99, 235))));
+
+    #[test]
+    fn keyboard_nav_and_select_active() {
+        let mut s = sample_state();
+        assert_eq!(s.active_key(), Some("openai/gpt-4.1"));
+        s.move_active(1);
+        assert_eq!(s.active_key(), Some("openai/gpt-4o-mini"));
+        s.select_active();
+        assert_eq!(s.selected_key.as_deref(), Some("openai/gpt-4o-mini"));
+        s.move_active(-10);
+        assert_eq!(s.active_key(), Some("openai/gpt-4.1"));
     }
-    // row is clickable in real app; represented as button for now
-    WidgetNode::new(Panel::new().padding(Edges::all(4.0)).background(if is_selected {
-        Color::rgb(219, 234, 254)
-    } else {
-        Color::rgb(255, 255, 255)
-    }).border(Border::new(1.0, Color::rgb(229, 231, 235))).radius(4.0))
-    .child(row)
-    .child(WidgetNode::new(Button::new(if is_selected { "Selected" } else { "Select" })))
+
+    #[test]
+    fn query_filters_visible_models() {
+        let mut s = sample_state();
+        s.set_query("claude");
+        let visible = s.visible_models();
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].key, "anthropic/claude");
+    }
 }

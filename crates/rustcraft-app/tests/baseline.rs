@@ -83,6 +83,7 @@ fn baseline_model_picker_renders() {
     let state = ModelPickerState {
         query: "gpt".into(),
         selected_key: Some("openai/gpt-5".into()),
+        active: 0,
         models: vec![
             ModelEntry { provider: "OpenAI".into(), name: "GPT-5".into(), key: "openai/gpt-5".into(), is_free: false, is_recent: true },
             ModelEntry { provider: "OpenAI".into(), name: "GPT-4.1".into(), key: "openai/gpt-4.1".into(), is_free: true, is_recent: false },
@@ -163,6 +164,7 @@ fn manual_smoke_chat_model_project_root_flow() {
     let mut models = ModelPickerState {
         query: "gpt".into(),
         selected_key: None,
+        active: 0,
         models: vec![ModelEntry { provider: "OpenAI".into(), name: "GPT-5".into(), key: "openai/gpt-5".into(), is_free: false, is_recent: true }],
     };
     models.selected_key = Some("openai/gpt-5".into());

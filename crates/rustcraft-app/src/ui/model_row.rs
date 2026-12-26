@@ -18,6 +18,7 @@ pub struct ModelRow {
     pub detail: String,
     pub badge: Option<String>,
     pub selected: bool,
+    pub active: bool,
 }
 
 impl ModelRow {
@@ -30,6 +31,7 @@ impl ModelRow {
             detail: String::new(),
             badge: None,
             selected: false,
+            active: false,
         }
     }
 
@@ -42,6 +44,7 @@ impl ModelRow {
             detail: String::new(),
             badge: None,
             selected: false,
+            active: false,
         }
     }
 
@@ -62,6 +65,12 @@ impl ModelRow {
         self.selected = selected;
         self
     }
+
+    #[must_use]
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
 }
 
 /// Renders a ModelRow.
@@ -74,6 +83,7 @@ pub fn model_row(row: &ModelRow) -> WidgetNode {
         .child(WidgetNode::new(Label::new(row.label.clone()).with_color(Color::rgb(90, 90, 90)))),
         ModelRowKind::Model => {
             let mut r = WidgetNode::new(Row::new(8.0))
+                .child(WidgetNode::new(Label::new(if row.selected { "✓" } else { " " }).with_color(Color::rgb(37, 99, 235))))
                 .child(WidgetNode::new(Label::new(row.label.clone())))
                 .child(WidgetNode::new(Label::new(row.detail.clone()).with_color(Color::rgb(120, 120, 120))));
             if let Some(badge) = &row.badge {
@@ -88,12 +98,22 @@ pub fn model_row(row: &ModelRow) -> WidgetNode {
                     .child(WidgetNode::new(Label::new(badge.clone()).with_color(Color::rgb(22, 101, 52)))),
                 );
             }
+            if row.selected {
+                r = r.child(WidgetNode::new(Label::new("Selected").with_color(Color::rgb(37, 99, 235))));
+            }
+            let (bg, border) = if row.selected {
+                (Color::rgb(219, 234, 254), Color::rgb(96, 165, 250))
+            } else if row.active {
+                (Color::rgb(243, 244, 246), Color::rgb(147, 197, 253))
+            } else {
+                (Color::rgb(255, 255, 255), Color::rgb(229, 231, 235))
+            };
             WidgetNode::new(
                 Panel::new()
                     .padding(Edges::all(6.0))
-                    .background(if row.selected { Color::rgb(219, 234, 254) } else { Color::rgb(255, 255, 255) })
-                    .border(Border::new(1.0, if row.selected { Color::rgb(96, 165, 250) } else { Color::rgb(229, 231, 235) }))
-                    .radius(4.0)
+                    .background(bg)
+                    .border(Border::new(1.0, border))
+                    .radius(6.0)
                     .accessible_label(if row.selected { format!("{} selected", row.label) } else { row.label.clone() }),
             )
             .child(r)

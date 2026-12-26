@@ -85,6 +85,7 @@ pub fn models_to_picker_state(models: Vec<OpenCodeModel>, selected_key: Option<S
         query: String::new(),
         selected_key,
         models: entries,
+        active: 0,
     }
 }
 
