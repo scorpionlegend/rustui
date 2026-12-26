@@ -2,11 +2,11 @@
 
 use std::ops::Range;
 
-use etui_core::geometry::{Rect, Size};
+use etui_core::geometry::{Point, Rect, Size};
 use etui_core::id::WindowId;
 use etui_core::ime::ImeEvent;
 use etui_platform::accessibility::AccessibilityAdapter;
-use etui_platform::window::{CursorIcon, PlatformError, WindowBackend, WindowOptions};
+use etui_platform::window::{CursorIcon, MonitorInfo, PlatformError, WindowBackend, WindowOptions};
 use winit::dpi::{LogicalSize, PhysicalPosition, PhysicalSize};
 use winit::event_loop::{ActiveEventLoop, EventLoopProxy};
 use winit::window::{
@@ -250,6 +250,25 @@ impl WindowBackend for WinitWindow {
         self.window.set_cursor(cursor_icon(cursor));
     }
 
+    fn outer_position(&self) -> Option<Point> {
+        self.window.outer_position().ok().map(|p| {
+            let p = p.to_logical::<f64>(self.window.scale_factor());
+            Point::new(p.x as f32, p.y as f32)
+        })
+    }
+
+    fn set_outer_position(&mut self, position: Point) {
+        self.window.set_outer_position(winit::dpi::LogicalPosition::new(position.x as f64, position.y as f64));
+    }
+
+    fn current_monitor(&self) -> Option<MonitorInfo> {
+        self.window.current_monitor().map(|m| monitor_info(&m))
+    }
+
+    fn monitors(&self) -> Vec<MonitorInfo> {
+        self.window.available_monitors().map(|m| monitor_info(&m)).collect()
+    }
+
     fn close(&mut self) {
         let _ = self.proxy.send_event(UserEvent::Close(self.id));
     }
@@ -277,5 +296,17 @@ fn cursor_icon(cursor: CursorIcon) -> WinitCursorIcon {
         CursorIcon::NotAllowed => WinitCursorIcon::NotAllowed,
         CursorIcon::Wait => WinitCursorIcon::Wait,
         _ => WinitCursorIcon::Default,
+    }
+}
+
+fn monitor_info(m: &winit::monitor::MonitorHandle) -> MonitorInfo {
+    let pos = m.position().to_logical::<f64>(m.scale_factor());
+    let size = m.size().to_logical::<f64>(m.scale_factor());
+    MonitorInfo {
+        name: m.name(),
+        position: Point::new(pos.x as f32, pos.y as f32),
+        size: Size::new(size.width as f32, size.height as f32),
+        scale_factor: m.scale_factor() as f32,
+        is_primary: false,
     }
 }

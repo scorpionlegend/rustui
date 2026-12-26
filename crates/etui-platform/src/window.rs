@@ -4,7 +4,7 @@ use std::error::Error;
 use std::fmt;
 use std::ops::Range;
 
-use etui_core::geometry::{Rect, Size};
+use etui_core::geometry::{Point, Rect, Size};
 use etui_core::id::WindowId;
 
 /// A platform or windowing failure.
@@ -63,6 +63,16 @@ impl Default for WindowOptions {
 
 pub use etui_core::cursor::CursorIcon;
 
+/// A monitor/display descriptor.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MonitorInfo {
+    pub name: Option<String>,
+    pub position: Point,
+    pub size: Size,
+    pub scale_factor: f32,
+    pub is_primary: bool,
+}
+
 /// Operations on one native window.
 ///
 /// Sizes and rectangles are in logical pixels. The backend is responsible for
@@ -94,6 +104,18 @@ pub trait WindowBackend {
 
     /// Changes the mouse cursor.
     fn set_cursor(&mut self, cursor: CursorIcon);
+
+    /// Returns the window outer position in logical pixels, if available.
+    fn outer_position(&self) -> Option<Point> { None }
+
+    /// Moves the window to position in logical pixels.
+    fn set_outer_position(&mut self, _position: Point) {}
+
+    /// Lists available monitors, if the backend supports it.
+    fn monitors(&self) -> Vec<MonitorInfo> { Vec::new() }
+
+    /// Returns the current monitor, if known.
+    fn current_monitor(&self) -> Option<MonitorInfo> { None }
 
     /// Requests that the window close.
     fn close(&mut self);

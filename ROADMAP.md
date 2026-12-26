@@ -396,7 +396,7 @@ Depends on: M1-M12.
 | Menu bar hover-switching behavior | [x] (MenuBar widget with hover-switch when open) |
 | Mouse cursor API (pointer/text/resize cursors) | [x] (core CursorIcon + EventCtx/DispatchOutcome cursor request; TextArea/MenuBar set cursors) |
 | Code editor widget (syntax highlighting/LSP integration) | [x] (basic CodeEditor: line numbers, simple syntax highlighting, diagnostics hooks; LSP wiring via app/service) |
-| Window placement/multi-monitor polish | [ ] |
+| Window placement/multi-monitor polish | [x] (WindowBackend outer_position/set_outer_position + monitor listing; winit backend impl) |
 
 ## Cross-cutting tracks
 
