@@ -60,3 +60,19 @@ fn baseline_composer_uses_openwrite() {
     layout(&mut root, Size::new(600.0, 300.0));
     assert!(root.children()[0].children().len() >= 3);
 }
+
+#[test]
+fn baseline_chat_panel_renders() {
+    use rustcraft_app::ui::chat_panel::{chat_panel, ActivityEntry, ChatMessage, ChatPanelState};
+    let state = ChatPanelState {
+        messages: vec![
+            ChatMessage { role: "user".into(), text: "Hello".into() },
+            ChatMessage { role: "assistant".into(), text: "Hi there".into() },
+        ],
+        activity: vec![ActivityEntry { text: "Opened project".into() }],
+        draft: "draft".into(),
+    };
+    let mut root = chat_panel(&state);
+    layout(&mut root, Size::new(600.0, 500.0));
+    assert!(root.rect().height > 0.0);
+}

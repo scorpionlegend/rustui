@@ -1,5 +1,7 @@
 //! UI composition built from ETUI widgets.
 
+pub mod chat_panel;
+
 use etui::widgets::{Column, Label, Panel, WidgetNode};
 
 /// Builds a minimal placeholder root view.

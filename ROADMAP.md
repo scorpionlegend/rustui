@@ -288,7 +288,7 @@ Depends on: M7 (RustCraft Foundation).
 
 | Item | Status |
 | --- | --- |
-| Chat panel: message rendering, activity logs, send input | [ ] |
+| Chat panel: message rendering, activity logs, send input | [x] (rustcraft-app chat_panel view + baseline test) |
 | Model picker: recent groups, provider groupings, live search, Free badges, selection | [ ] |
 | Bottom panel: tabbed interface (Output/Problems/Tests/Git/Terminal/Debug) | [ ] |
 | ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | [ ] |
