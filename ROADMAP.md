@@ -52,10 +52,10 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M6 | SparkPC Mail migration readiness | [x] | M3, M4, optional M5, M1/M2 |
 | M7 | RustCraft Foundation | [x] | M1-M6 |
 | M8 | Core UI Components | [x] | M7 |
-| M9 | Backend Integration | [ ] | M8 |
-| M10 | Configuration & Persistence | [ ] | M9 |
-| M11 | Polish & Verify | [ ] | M10 |
-| M12 | Roadmap Checkoff | [ ] | M11 |
+| M9 | Backend Integration | [x] | M8 |
+| M10 | Configuration & Persistence | [x] | M9 |
+| M11 | Polish & Verify | [x] | M10 |
+| M12 | Roadmap Checkoff | [x] | M11 |
 | M13 | Hardening and release | [ ] | M1-M12 |
 
 ## M0 - Foundation and architecture
