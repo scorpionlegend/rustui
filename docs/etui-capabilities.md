@@ -1,24 +1,24 @@
-# `.rui` Capability Design
+# `.etui` Capability Design
 
 Status: design. The XML/HTML-inspired parser, element registry and lowering are
 implemented in `etui-rui`; this document records capability decisions. Handler,
 binding and control-flow support is specified in
-[rui-language-semantics.md](rui-language-semantics.md) but is not implemented yet.
+[etui-language-semantics.md](etui-language-semantics.md) but is not implemented yet.
 
-The rule from [rui-format.md](rui-format.md) still holds: **every `.rui`
+The rule from [etui-format.md](etui-format.md) still holds: **every `.etui`
 capability must have an equivalent Rust API**, and markup never introduces a
-second runtime, layout engine or widget set. `.rui` lowers into exactly the
+second runtime, layout engine or widget set. `.etui` lowers into exactly the
 `WidgetNode` tree an application would build by hand.
 
 ## 0. Naming and values
 
 - Elements and attributes are kebab-case. `TextInput`, `text_input` and
   `text-input` all resolve to `text-input`.
-- Attribute values are typed as described in [rui-values.md](rui-values.md):
+- Attribute values are typed as described in [etui-values.md](etui-values.md):
   quoted strings, bare strings/numbers/booleans, or bare `@` binding references.
 - `@name` denotes a Rust-provided binding; an `on-*` value is a Rust handler
   name. Their distinct syntax and scope rules are specified in
-  [rui-language-semantics.md](rui-language-semantics.md).
+  [etui-language-semantics.md](etui-language-semantics.md).
 
 ```rui
 <button label="Send" on-click="send" />
@@ -62,7 +62,7 @@ Rust parity: `Panel::new().padding(...)`, `Column::new(8.0)`, `Flex::row()`,
 - Text may come from the `text` attribute or from element content. When both
   exist the attribute wins; content is trimmed for whitespace-only text.
 - `wrap` enables wrapping at the available width.
-- Text is shaped by the framework's `TextSystem`; `.rui` never shapes text.
+- Text is shaped by the framework's `TextSystem`; `.etui` never shapes text.
 
 Rust parity: `Label::new("Hello").with_style(...).with_wrap(true)`.
 
@@ -113,7 +113,7 @@ Rust parity: `List::new()`, `Table::new(2)`, `Tabs::new(["Compose",
 
 The language decisions for named Rust handlers, typed `@` bindings, restricted
 `if`/`else`, and data-driven `for` expansion are specified in
-[rui-language-semantics.md](rui-language-semantics.md). These features keep
+[etui-language-semantics.md](etui-language-semantics.md). These features keep
 application logic and state in Rust; they are design decisions, not implemented
 capabilities of the current plain lowering API.
 
@@ -133,12 +133,12 @@ capabilities of the current plain lowering API.
 ```
 
 Equivalent Rust uses ordinary callbacks, state reads, `if` expressions and
-`for` loops. `.rui` introduces no expression evaluator or hidden reactive
+`for` loops. `.etui` introduces no expression evaluator or hidden reactive
 runtime.
 
 ## 6. Reusable custom components
 
-The component contract is decided in [rui-components.md](rui-components.md):
+The component contract is decided in [etui-components.md](etui-components.md):
 typed `<param>` declarations, one template root, a default slot plus optional
 named slots, and explicit slot assignment at invocation. Components expand to
 ordinary `WidgetNode`s without runtime identity. Rust functions/builders provide
@@ -164,7 +164,7 @@ Phase 2:
 - Themes and skins are Rust values (`Theme`, `StyleTheme`); markup references
   them but never embeds a parallel stylesheet language.
 - Theme switching happens at runtime in Rust and needs no tree rebuild, so
-  `.rui` documents are theme-independent.
+  `.etui` documents are theme-independent.
 
 Rust parity: the same `Theme`/`StyleTheme` values and `class`-style lookups
 through the Rust API.
@@ -180,7 +180,7 @@ rui source ──parse──▶ Document ──validate──▶ ElementDef/Attr
 - The future binding-aware entry point receives a `Registry` and a Rust-owned
   context of bindings, handlers and registered Rust components. This layer is
   not implemented yet; plain `lower` reports unresolved bindings and callbacks.
-- The context is owned by the application; `.rui` has no global state of its
+- The context is owned by the application; `.etui` has no global state of its
   own. Errors carry source spans.
 - `etui` never depends on `etui-rui`; applications opt in. The selected
   direction is build-time Rust generation, reusing the parser and lowering.

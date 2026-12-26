@@ -1,4 +1,4 @@
-# `.rui` Compilation Strategy
+# `.etui` Compilation Strategy
 
 Status: decided. The recommendation below is the chosen strategy.
 
@@ -6,7 +6,7 @@ Status: decided. The recommendation below is the chosen strategy.
 
 `parse` builds a span-preserving `Document`, and `lower` turns it into
 `WidgetNode`s while the application runs. Validation happens inside lowering, so
-a mistake in a `.rui` file shows up at run time, not at `cargo build`.
+a mistake in a `.etui` file shows up at run time, not at `cargo build`.
 
 ## Options
 
@@ -28,13 +28,13 @@ them.
 
 A build script is the simpler first choice:
 
-- `cargo:rerun-if-changed` tracks edits to `.rui` files. Stable proc macros have
+- `cargo:rerun-if-changed` tracks edits to `.etui` files. Stable proc macros have
   no equivalent for files they read themselves.
 - The generated Rust can be opened and inspected.
 - It needs no separate proc-macro crate.
 
-The `rui! { include_str!("composer.rui") }` sketch in
-[rui-format.md](rui-format.md) would not work as written: a proc macro receives
+The `rui! { include_str!("composer.etui") }` sketch in
+[etui-format.md](etui-format.md) would not work as written: a proc macro receives
 the `include_str!` tokens, not the file contents. It would have to take a path.
 
 ## Recommendation
@@ -46,8 +46,8 @@ the `include_str!` tokens, not the file contents. It would have to take a path.
 3. Then generate Rust from a build script, keeping runtime lowering for tests,
    tooling and hot reload.
 
-This differs from `rui-format.md`, which recommends a proc macro first.
-[rui-capabilities.md](rui-capabilities.md) also describes `if` and `for` as
+This differs from `etui-format.md`, which recommends a proc macro first.
+[etui-capabilities.md](etui-capabilities.md) also describes `if` and `for` as
 emitting Rust, which only applies to code generation; runtime lowering has to
 interpret them.
 

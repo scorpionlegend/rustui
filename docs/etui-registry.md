@@ -1,4 +1,4 @@
-# `.rui` Naming and Element Registry
+# `.etui` Naming and Element Registry
 
 The parser preserves names as written. Registry and lowering lookups normalize
 names with `kebab_case`, so spelling/case conventions resolve to the same

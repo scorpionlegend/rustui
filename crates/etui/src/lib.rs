@@ -11,7 +11,7 @@
 //! - [`platform`] defines native window, input and accessibility contracts.
 //!
 //! Applications can build interfaces programmatically in Rust, and an
-//! optional declarative `.rui` frontend can target the same widget tree.
+//! optional declarative `.etui` frontend can target the same widget tree.
 //!
 //! Advanced components such as rich-text editors are not forced into
 //! ETUI's built-in widgets: they implement

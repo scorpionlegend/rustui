@@ -1,4 +1,4 @@
-//! The `.rui` syntax tree.
+//! The `.etui` syntax tree.
 //!
 //! The grammar is XML/HTML-inspired: elements with opening, closing and
 //! self-closing tags, attributes, comments and text content. Every node keeps
@@ -15,7 +15,7 @@
 
 use crate::span::Span;
 
-/// A parsed `.rui` file.
+/// A parsed `.etui` file.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Document {
     /// Top-level nodes in source order.

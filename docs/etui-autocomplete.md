@@ -1,6 +1,6 @@
-# `.rui` Autocomplete for Elements and Attributes
+# `.etui` Autocomplete for Elements and Attributes
 
-Decision: `.rui` autocomplete is provided by the editor/IDE through the
+Decision: `.etui` autocomplete is provided by the editor/IDE through the
 language definition and completion items generated from the registry of built-in
 and custom elements. The parser and lowerer do not implement a completion
 engine; completion is a editor-side concern driven by the registered vocabulary.
@@ -195,10 +195,10 @@ highlighting. Autocomplete is typically implemented via:
 ## Reference
 
 - **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `ElementDef`
-- **Grammar**: `docs/rui-format.md` — finalized XML/HTML-inspired grammar
+- **Grammar**: `docs/etui-format.md` — finalized XML/HTML-inspired grammar
 - **Language definition**: `.vscode/syntaxes/rui.tmLanguage.json` — current highlighting
 - **Tests**: `crates/etui-rui/tests/feature_parity.rs` — verifies lowering, not completion
-- **Design**: `docs/rui-composition.md` — `.rui` and `.rs` share the same core
+- **Design**: `docs/etui-composition.md` — `.etui` and `.rs` share the same core
 
 ---
 *This design is finalized for M5. Completion engine implementation is a future phase;

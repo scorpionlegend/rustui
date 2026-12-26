@@ -1,6 +1,6 @@
-# `.rui` Diagnostics and Error Reporting
+# `.etui` Diagnostics and Error Reporting
 
-Decision: the `.rui` parser and lowering produce span-based errors that can be
+Decision: the `.etui` parser and lowering produce span-based errors that can be
 rendered in the editor. The VS Code extension exposes these as inline problems,
 hover tooltips, and a problems panel. Errors are also surfaceable through
 `cargo test` and `cargo check`.
@@ -79,7 +79,7 @@ diagnostics API.
 
 **Data flow**:
 
-1. User saves a `.rui` file (or on trigger)
+1. User saves a `.etui` file (or on trigger)
 2. Extension invokes `parse(source)` and/or `lower(&doc, &registry)`
 3. Results contain `errors: Vec<Error>` / `errors: Vec<LowerError>`
 4. Extension converts each error to a `Diagnostic` object
@@ -154,7 +154,7 @@ at cursor position), the extension may use the word/token range instead.
   "contributes": {
     "diagnostics": {
       "rui": {
-        "path": "**/*.rui",
+        "path": "**/*.etui",
         "severity": 1, // Error
       }
     }

@@ -14,7 +14,7 @@ crates/
   etui-render/          # render commands/scene
   etui-render-software/ # software renderer
   etui-openwrite/       # OpenWrite editor adapter
-  etui-rui/             # .rui markup (optional frontend)
+  etui-rui/             # .etui markup (optional frontend)
   ...
   rustcraft-app/        # RustCraft application foundation (M7+)
 ```

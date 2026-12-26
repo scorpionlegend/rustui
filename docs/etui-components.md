@@ -1,6 +1,6 @@
-# `.rui` Reusable Components
+# `.etui` Reusable Components
 
-Decision: `.rui` component declarations are compile/lower-time templates with
+Decision: `.etui` component declarations are compile/lower-time templates with
 typed literal-or-binding parameters and explicit child slots. They expand to
 ordinary `WidgetNode` trees; they do not create a component runtime or implicit
 state scope. This is a design decision, not a feature implemented by the current
@@ -41,13 +41,13 @@ parser/lowerer.
   Declarations are collected for the document before invocations are expanded,
   so a component may be invoked before or after its declaration.
 - `name` is normalized using the kebab-case rules in
-  [rui-registry.md](rui-registry.md). A component may not shadow a built-in
+  [etui-registry.md](etui-registry.md). A component may not shadow a built-in
   element or a second component with the same normalized name.
 - Each direct `<param>` has `name`, `type`, and optional `default`. Types are
-  `string`, `number`, `boolean` and `any`, matching `.rui` value kinds. Without a
+  `string`, `number`, `boolean` and `any`, matching `.etui` value kinds. Without a
   default the parameter is required. Defaults are literals only and must match
   the declared type (with the same contextual quoted-number/boolean conversions
-  in [rui-values.md](rui-values.md)); bindings and expressions are not defaults.
+  in [etui-values.md](etui-values.md)); bindings and expressions are not defaults.
 - At invocation, attributes are the named arguments. Unknown arguments, missing
   required parameters and literal type mismatches are diagnostics at the
   invocation attribute/component span.

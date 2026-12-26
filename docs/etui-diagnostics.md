@@ -1,6 +1,6 @@
-# `.rui` Diagnostics, Spans, Recovery and Error Codes
+# `.etui` Diagnostics, Spans, Recovery and Error Codes
 
-The `.rui` parser and lowering report problems as span-based diagnostics.
+The `.etui` parser and lowering report problems as span-based diagnostics.
 Every error carries a source location so tools and users can pinpoint the
 issue. The parser uses error recovery to continue parsing after errors; the
 lowerer reports errors but still produces valid results where possible.
@@ -9,7 +9,7 @@ lowerer reports errors but still produces valid results where possible.
 
 ### Parse errors (`etui_rui::Error`)
 
-Represent a syntax problem in `.rui` markup. Every error carries a `Span`
+Represent a syntax problem in `.etui` markup. Every error carries a `Span`
 pointing into the source string.
 
 ```rust
@@ -237,7 +237,7 @@ All parser lowering errors are covered by unit tests in `crates/etui-rui/src/`:
 - **Parser tests** (`parser::tests::*`): cover every syntax form and its error case
 - **Lowering tests** (`lower::tests::*`): cover every element/attribute and its error case
 - **Integration tests** (`tests/feature_parity.rs`, `tests/optional.rs`): verify that
-  valid `.rui` lowers to equivalent `WidgetNode` trees
+  valid `.etui` lowers to equivalent `WidgetNode` trees
 
 **Test pattern**:
 
@@ -278,7 +278,7 @@ fn reports_unknown_attributes() {
 - **Lowerer**: `crates/etui-rui/src/lower.rs` — `LowerResult`, `Lowerer::error()`, `lower()` function
 - **Span**: `crates/etui-rui/src/span.rs` (internal to parser) — `Span` struct, `start`, `end`, `text()`, `line_column()`
 - **Tests**: `crates/etui-rui/tests/parity.rs`, `crates/etui-rui/tests/optional.rs`, `crates/etui-rui/src/parser::tests*`, `crates/etui-rui/src/lower::tests*`
-- **Design**: `docs/rui-capabilities.md` — error-carrying lower; `docs/rui-format.md` — grammar errors
+- **Design**: `docs/etui-capabilities.md` — error-carrying lower; `docs/etui-format.md` — grammar errors
 
 ---
 *This design is finalized for M5. New error categories or recovery strategies would be additional design decisions.*

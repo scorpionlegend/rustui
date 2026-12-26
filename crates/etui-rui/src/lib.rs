@@ -1,6 +1,6 @@
-//! The `.rui` markup frontend for ETUI.
+//! The `.etui` markup frontend for ETUI.
 //!
-//! This crate holds the syntax tree, parser and diagnostics for `.rui`, an
+//! This crate holds the syntax tree, parser and diagnostics for `.etui`, an
 //! XML/HTML-inspired declarative format. It is optional: `etui` never
 //! depends on it.
 //!

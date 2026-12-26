@@ -1,4 +1,4 @@
-# `.rui` Component Navigation
+# `.etui` Component Navigation
 
 Decision: component navigation provides editor features for jumping between
 `<component>` declarations and their use sites. This is a design decision for
@@ -78,7 +78,7 @@ Use site metadata would track:
 
 ### 1. Declaration → Use Sites (Find All Usages)
 
-Given a component declaration, list all `.rui` files and positions where it is
+Given a component declaration, list all `.etui` files and positions where it is
 used.
 
 **Algorithm**:
@@ -87,7 +87,7 @@ used.
 2. When the user triggers "Go to Usages" on a declaration, look up the name
 3. Return all `(file, line, column)` positions
 
-**Example**: If `message-card` is declared in `forms.rui` and used in `ui.rui` and `settings.rui`, the navigation feature lists all three locations.
+**Example**: If `message-card` is declared in `forms.etui` and used in `ui.etui` and `settings.etui`, the navigation feature lists all three locations.
 
 ### 2. Use Site → Declaration (Go to Definition)
 
@@ -101,7 +101,7 @@ Given a `<component name="…">` use site, jump to the declaration.
 4. If found, open the file at the declaration's `span`
 5. If not found, surface a "not found" diagnostic
 
-**Example**: Clicking on `<message-card` in `ui.rui` opens `forms.rui` at the
+**Example**: Clicking on `<message-card` in `ui.etui` opens `forms.etui` at the
 `<component name="message-card">` line.
 
 ### 3. Use Site → Parameter Details
@@ -215,7 +215,7 @@ interface UseInfo {
 | Decision | Rationale |
 |---|---|
 | **Kebabe-case normalization** | Component names are normalized the same way the registry does, so `MessageCard`, `message-card`, and `message_card` all resolve to the same entry. |
-| **Index built at parse time** | The index is constructed once when the workspace loads (on first `.rui` file parse). It is not incrementally updated per-keystroke (M5 design choice). |
+| **Index built at parse time** | The index is constructed once when the workspace loads (on first `.etui` file parse). It is not incrementally updated per-keystroke (M5 design choice). |
 | **No semantic resolution beyond naming** | The navigator matches by name string only; it does not check parameter compatibility or slot consistency at navigation time. That check would be a separate feature. |
 | **No recursive navigation** | Navigating from a use site goes to the declaration; navigating from the declaration does not automatically go to use sites (though "Find All Usages" is available). |
 | **Future: type-aware navigation** | Future phases could integrate with the type checker to only show declarations where parameter types match the use site. |
@@ -232,7 +232,7 @@ interface UseInfo {
 
 ## Reference
 
-- **Component design**: `docs/rui-components.md` — declaration/invocation contract
+- **Component design**: `docs/etui-components.md` — declaration/invocation contract
 - **Registry**: `crates/etui-rui/src/registry.rs` — `Registry::builtin()`, `register()`
 - **Parser**: `crates/etui-rui/src/parser.rs` — `parse()`, component element handling (currently treated as ordinary)
 - **VS Code extension**: planned `package.json` contributions for diagnostics, completions, and navigation

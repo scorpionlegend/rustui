@@ -1,6 +1,6 @@
-# `.rui` Handlers, Bindings and Control Flow
+# `.etui` Handlers, Bindings and Control Flow
 
-Decision: `.rui` is declarative syntax that names Rust-owned values and callbacks.
+Decision: `.etui` is declarative syntax that names Rust-owned values and callbacks.
 It does not evaluate expressions, run a script, or contain Rust code. Derived
 values and decisions are computed by Rust and exposed to the markup by name.
 
@@ -106,7 +106,7 @@ Rust equivalent: `if state.has_unread { then_nodes } else { else_nodes }`.
 
 ## Rejected forms
 
-The following are intentionally not `.rui` syntax:
+The following are intentionally not `.etui` syntax:
 
 ```text
 on-click={|| save()}       // closure body

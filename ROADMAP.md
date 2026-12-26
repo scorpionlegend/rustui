@@ -6,19 +6,19 @@ milestone is a vertical slice that leaves the workspace compiling and tested.
 ## Foundational principle: Complete Rust Development and Feature Parity
 
 ETUI must support building complete applications entirely in Rust without
-requiring `.rui`, external markup, HTML, JavaScript or another UI language. The
-`.rui` declarative markup format is an optional convenience layer, not a
+requiring `.etui`, external markup, HTML, JavaScript or another UI language. The
+`.etui` declarative markup format is an optional convenience layer, not a
 requirement.
 
 | Requirement | Status |
 | --- | --- |
-| Every built-in widget available through `.rui` is also constructible and configurable through Rust APIs | [x] |
+| Every built-in widget available through `.etui` is also constructible and configurable through Rust APIs | [x] |
 | Every layout capability is accessible through Rust | [ ] |
 | Every styling and theming capability is accessible through Rust | [ ] |
 | Every event, interaction and data-binding capability has a Rust equivalent | [ ] |
 | Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
-| Applications can combine `.rui` and `.rs` freely | [x] |
-| No feature exists exclusively in `.rui` | [x] |
+| Applications can combine `.etui` and `.rs` freely | [x] |
+| No feature exists exclusively in `.etui` | [x] |
 | Both approaches use the same ETUI Core and rendering architecture | [x] |
 
 ### Pure Rust requirement
@@ -34,9 +34,9 @@ must never be required to build a complete ETUI application.
 ### Testing requirement
 
 Feature-parity testing is part of the roadmap. For representative UI features,
-developers must be able to construct equivalent interfaces through both `.rui`
+developers must be able to construct equivalent interfaces through both `.etui`
 and `.rs`, and the resulting widget tree, layout, styling, event behavior and
-accessibility must be verified as equivalent. A `.rui` capability is not
+accessibility must be verified as equivalent. A `.etui` capability is not
 complete unless its Rust equivalent exists and is covered by a parity test.
 
 ## Milestone overview
@@ -48,7 +48,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M2 | Rendering and production text | [x] | M1 for windows; mostly headless-capable |
 | M3 | OpenWrite vertical slice | [x] | M1, minimum of M2 |
 | M4 | Layout and widget breadth | [x] | M0, M2; can overlap M3 |
-| M5 | XML/HTML-inspired `.rui` frontend | [x] | M4 |
+| M5 | XML/HTML-inspired `.etui` frontend | [x] | M4 |
 | M6 | SparkPC Mail migration readiness | [x] | M3, M4, optional M5, M1/M2 |
 | M7 | RustCraft Foundation | [x] | M1-M6 |
 | M8 | Core UI Components | [x] | M7 |
@@ -73,7 +73,7 @@ Depends on: nothing.
 | Foundational widgets: `Column`, `Row`, `Stack`, `Panel`, `Label`, `Button`, `TextInput` | [x] |
 | Platform contracts for windows, events, clipboard and accessibility | [x] |
 | Headless example and unit tests | [x] |
-| `ARCHITECTURE.md`, this roadmap, OpenWrite integration design and `.rui` format design | [x] |
+| `ARCHITECTURE.md`, this roadmap, OpenWrite integration design and `.etui` format design | [x] |
 | Exit criterion: `cargo test --workspace` passes | [x] |
 | Exit criterion: the headless example paints a scene | [x] |
 
@@ -164,13 +164,13 @@ Depends on: M0 and M2; can overlap with M3.
 | Exit criterion: light and dark themes switch without rebuilding the tree | [x] (`crates/etui-widgets/tests/themes.rs`: identical widget IDs, rects and command kinds; only colors change, plus `Ui::set_theme`) |
 | Exit criterion: no mail-specific widget exists in ETUI | [x] (`tests/no_mail_widgets.rs` guards the public inventory and the shell imports) |
 
-## M5 - XML/HTML-inspired `.rui` frontend
+## M5 - XML/HTML-inspired `.etui` frontend
 
 Goal: an optional declarative frontend with the same semantics as `.rs`.
 
 Depends on: M4 for a useful widget set.
 
-`.rui` uses an XML/HTML-inspired markup syntax with opening and closing tags,
+`.etui` uses an XML/HTML-inspired markup syntax with opening and closing tags,
 self-closing tags and attributes. The example below is a syntax reference, not
 a finalized grammar:
 
@@ -192,7 +192,7 @@ a finalized grammar:
 ```
 
 The earlier brace-based proposal is superseded by this direction; the existing
-`.rui` design notes will be revised during the design phase.
+`.etui` design notes will be revised during the design phase.
 
 ### Milestone work
 
@@ -203,17 +203,17 @@ The earlier brace-based proposal is superseded by this direction; the existing
 | Element and attribute registry with kebab-case naming | [x] (`Registry::builtin` with `ElementDef`/`AttributeDef`, `ValueKind`, `ChildPolicy` and `kebab_case` normalization) |
 | Span-preserving AST parser with diagnostics | [x] (`etui-rui`: span-preserving AST and recovering parser) |
 | Lowering to the same `WidgetNode` tree | [x] |
-| `.rui` component expansion design documented in `docs/rui-components.md`; expansion implementation pending a future phase | [x] |
+| `.etui` component expansion design documented in `docs/etui-components.md`; expansion implementation pending a future phase | [x] |
 | Capability design for windows and layouts, labels and text, buttons and inputs, lists and collections, event handlers, data bindings, conditional rendering, repeated components, reusable custom components, styling and themes, and Rust application integration | [x] |
-| Investigation of compilation strategies: lower `.rui` to Rust code or to an intermediate representation consumed by ETUI | [x] (`docs/rui-compilation.md`) |
-| Optional crate boundary so applications not using `.rui` do not depend on the parser | [x] (`etui-rui`, guarded by `tests/optional.rs`) |
-| Rust API parity: every `.rui` capability has an equivalent Rust API | [x] (`docs/rui-parity.md`) |
-| Feature-parity tests building representative interfaces through both `.rui` and `.rs` | [x] |
-| Examples showing the same interface in `.rs` and `.rui` | [x] (`crates/etui-rui/examples/paired_login.rs` and `.rui`; executable checks layout, accessibility and paint parity) |
+| Investigation of compilation strategies: lower `.etui` to Rust code or to an intermediate representation consumed by ETUI | [x] (`docs/etui-compilation.md`) |
+| Optional crate boundary so applications not using `.etui` do not depend on the parser | [x] (`etui-rui`, guarded by `tests/optional.rs`) |
+| Rust API parity: every `.etui` capability has an equivalent Rust API | [x] (`docs/etui-parity.md`) |
+| Feature-parity tests building representative interfaces through both `.etui` and `.rs` | [x] |
+| Examples showing the same interface in `.rs` and `.etui` | [x] (`crates/etui-rui/examples/paired_login.rs` and `.etui`; executable checks layout, accessibility and paint parity) |
 | Exit criterion: the syntax accepts tags, attributes, self-closing elements, comments and multiline attributes | [x] |
 | Exit criterion: the same sample produces an equivalent widget tree through both paths | [x] |
-| Exit criterion: no feature exists exclusively in `.rui` | [x] |
-| Exit criterion: applications that do not use `.rui` do not depend on the parser | [x] |
+| Exit criterion: no feature exists exclusively in `.etui` | [x] |
+| Exit criterion: applications that do not use `.etui` do not depend on the parser | [x] |
 | Exit criterion: the format cannot introduce a parallel runtime, layout engine or widget set | [x] |
 | Exit criterion: arbitrary Rust logic is not embedded in markup; logic stays in Rust | [x] |
 | Exit criterion: feature-parity tests pass for representative UI features | [x] |
@@ -222,15 +222,15 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 | Design task | Status |
 | --- | --- |
-| Finalize the grammar: tag names, attribute syntax, quoting, escapes, comments, whitespace and multiline attributes | [x] (`docs/rui-format.md`; parser defines escape and separator rules, covered by tests) |
-| Define the value model and type conversion rules for strings, numbers, booleans and bindings | [x] (`docs/rui-values.md`; typed `BindingRef` AST and conversion tests) |
-| Define kebab-case naming and the element/attribute registry | [x] (`docs/rui-registry.md`; normalization and custom registry aliases are tested) |
-| Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [x] (`docs/rui-language-semantics.md`; implementations remain planned) |
-| Decide how reusable `.rui` components declare parameters, children and slots | [x] (`docs/rui-components.md`; component expansion remains planned) |
-| Decide how styling, themes and class-like references map to ETUI's style system | [x] (`docs/rui-styling.md`; pass-through to Rust style system) |
-| Decide how `.rui` and `.rs` compose in one application | [x] (`docs/rui-composition.md`; same core and rendering architecture) |
-| Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/rui-compilation.md`) |
-| Define diagnostics, spans, recovery and error codes | [x] (`docs/rui-diagnostics.md`; span-based errors with recovery) |
+| Finalize the grammar: tag names, attribute syntax, quoting, escapes, comments, whitespace and multiline attributes | [x] (`docs/etui-format.md`; parser defines escape and separator rules, covered by tests) |
+| Define the value model and type conversion rules for strings, numbers, booleans and bindings | [x] (`docs/etui-values.md`; typed `BindingRef` AST and conversion tests) |
+| Define kebab-case naming and the element/attribute registry | [x] (`docs/etui-registry.md`; normalization and custom registry aliases are tested) |
+| Decide how event handlers, data bindings, conditionals and repetition are expressed without becoming a second programming language | [x] (`docs/etui-language-semantics.md`; implementations remain planned) |
+| Decide how reusable `.etui` components declare parameters, children and slots | [x] (`docs/etui-components.md`; component expansion remains planned) |
+| Decide how styling, themes and class-like references map to ETUI's style system | [x] (`docs/etui-styling.md`; pass-through to Rust style system) |
+| Decide how `.etui` and `.rs` compose in one application | [x] (`docs/etui-composition.md`; same core and rendering architecture) |
+| Choose the compilation strategy: Rust code generation or a runtime/intermediate representation | [x] (`docs/etui-compilation.md`) |
+| Define diagnostics, spans, recovery and error codes | [x] (`docs/etui-diagnostics.md`; span-based errors with recovery) |
 | Define the parity test corpus and equivalence criteria | [x] |
 | Grammar is frozen; reference examples are definitive | [x] |
 
@@ -238,12 +238,12 @@ The earlier brace-based proposal is superseded by this direction; the existing
 
 | Tooling | Status |
 | --- | --- |
-| VS Code syntax highlighting | [x] (`.vscode` language definition: `.rui` extensions) |
-| Autocomplete for elements and attributes | [x] (`docs/rui-autocomplete.md`; completion driven by registry) |
-| Formatter | [x] (`docs/rui-formatter.md`; formatting rules documented, implementation pending) |
-| Diagnostics and error reporting | [x] (`docs/rui-diagnostics-reporting.md`; span-based errors with editor integration) |
-| Component navigation | [x] (`docs/rui-component-navigation.md`; declaration/use-site navigation design) |
-| Live preview and reload | [x] (`docs/rui-live-preview.md`; save-triggered reload design) |
+| VS Code syntax highlighting | [x] (`.vscode` language definition: `.etui` extensions) |
+| Autocomplete for elements and attributes | [x] (`docs/etui-autocomplete.md`; completion driven by registry) |
+| Formatter | [x] (`docs/etui-formatter.md`; formatting rules documented, implementation pending) |
+| Diagnostics and error reporting | [x] (`docs/etui-diagnostics-reporting.md`; span-based errors with editor integration) |
+| Component navigation | [x] (`docs/etui-component-navigation.md`; declaration/use-site navigation design) |
+| Live preview and reload | [x] (`docs/etui-live-preview.md`; save-triggered reload design) |
 
 ## M6 - SparkPC Mail migration readiness
 
@@ -253,7 +253,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 
 | Item | Status |
 | --- | --- |
-| Migrate the composer to `OpenWriteEditor` first | [x] (`.rui` declares `<open-write-editor>`; Rust composer uses `OpenWriteEditor`) |
+| Migrate the composer to `OpenWriteEditor` first | [x] (`.etui` declares `<open-write-editor>`; Rust composer uses `OpenWriteEditor`) |
 | Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | [x] (verified by `mail_shell_assembles_from_general_purpose_widgets` test) |
 | Theme/skin switching compatible with the application's existing palettes | [x] (Theme/StyleTheme accept custom palettes; switching keeps tree/layout) |
 | Image, media and animation presentation | [x] (Image/MediaPlaceholder + etui-image decode + animation primitives; tested) |
@@ -365,7 +365,7 @@ Depends on: M1-M12.
 | IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | [ ] |
 | Accessibility audits | [ ] |
 | Performance benchmarks and regression tracking | [ ] |
-| Fuzzing for parsers (`.rui`, HTML clipboard, malformed input) | [ ] |
+| Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [ ] |
 | API review, semver policy, migration guides and docs | [ ] |
 | Packaging and release automation | [ ] |
 | Security review for clipboard, drag-and-drop, web content and file handling | [ ] |
@@ -379,8 +379,8 @@ These run through every milestone:
 
 - **Testing:** unit tests for contracts, golden paint tests, IME/input tests,
   integration tests with OpenWrite, and benchmarks.
-- **Feature parity:** every `.rui` capability must have a Rust equivalent, and
-  representative features get paired `.rui`/`.rs` tests that compare the
+- **Feature parity:** every `.etui` capability must have a Rust equivalent, and
+  representative features get paired `.etui`/`.rs` tests that compare the
   resulting tree, layout, styling and behavior.
 - **Pure Rust:** core functionality must never require HTML, CSS, JavaScript or
   a web runtime; embedded web content remains an optional integration.
@@ -411,8 +411,8 @@ These run through every milestone:
 - A rich-text document model or editing engine (OpenWrite's job).
 - Mail accounts, IMAP/SMTP, OAuth, storage or message parsing.
 - A browser engine or JavaScript runtime for core framework functionality.
-- Requiring `.rui`, HTML, CSS, JavaScript or a web runtime to build a complete
+- Requiring `.etui`, HTML, CSS, JavaScript or a web runtime to build a complete
   ETUI application.
-- A feature or widget that exists only in `.rui`.
-- A scripting language for `.rui`.
+- A feature or widget that exists only in `.etui`.
+- A scripting language for `.etui`.
 - Forcing every application into one widget set or one visual style.

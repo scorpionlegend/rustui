@@ -30,7 +30,7 @@ This repository currently contains the architectural foundation:
 
 The native window backend now opens real windows, routes input through winit,
 and publishes accessibility trees through AccessKit. A production text shaper,
-real GPU/software renderers and the optional `.rui` declarative frontend are
+real GPU/software renderers and the optional `.etui` declarative frontend are
 still planned. See [ROADMAP.md](ROADMAP.md).
 
 ## Workspace
@@ -78,7 +78,7 @@ native winit window hosting the same widget system.
 - [docs/status.md](docs/status.md) - what exists today versus what is planned.
 - [docs/openwrite-integration.md](docs/openwrite-integration.md) - how OpenWrite plugs
   in without entering ETUI Core.
-- [docs/rui-format.md](docs/rui-format.md) - design of the optional declarative frontend.
+- [docs/etui-format.md](docs/etui-format.md) - design of the optional declarative frontend.
 
 ## License
 

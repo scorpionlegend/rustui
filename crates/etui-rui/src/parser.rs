@@ -1,4 +1,4 @@
-﻿//! Recursive-descent parser for the XML/HTML-inspired `.rui` grammar.
+﻿//! Recursive-descent parser for the XML/HTML-inspired `.etui` grammar.
 //!
 //! Supported syntax:
 //!
@@ -109,7 +109,7 @@ impl ParseResult {
     }
 }
 
-/// Parses `.rui` source.
+/// Parses `.etui` source.
 #[must_use]
 pub fn parse(source: &str) -> ParseResult {
     Parser::new(source).parse()

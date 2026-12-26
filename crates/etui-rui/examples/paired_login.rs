@@ -1,4 +1,4 @@
-//! Paired example: `paired_login.rui` and this hand-written Rust tree describe
+//! Paired example: `paired_login.etui` and this hand-written Rust tree describe
 //! the same login panel. Run with `cargo run -p etui-rui --example paired_login`.
 
 use etui::core::color::Color;
@@ -17,7 +17,7 @@ const VIEWPORT: Size = Size {
     height: 240.0,
 };
 
-const MARKUP: &str = include_str!("paired_login.rui");
+const MARKUP: &str = include_str!("paired_login.etui");
 
 fn build_in_rust() -> WidgetNode {
     let form = WidgetNode::new(Column::new(8.0).align(Align::Stretch))
@@ -127,7 +127,7 @@ fn main() {
     );
     assert_eq!(commands(&mut from_rui), commands(&mut from_rust), "paint output must match");
 
-    println!("The paired Rust and .rui login examples match:");
+    println!("The paired Rust and .etui login examples match:");
     println!("  {} widget rectangles", rui_rects.len());
     println!("  layout, accessibility, and paint commands are equivalent");
 }

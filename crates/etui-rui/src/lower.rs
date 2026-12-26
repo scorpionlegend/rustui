@@ -1,4 +1,4 @@
-//! Lowering the `.rui` AST into the same [`WidgetNode`] tree that Rust code builds.
+//! Lowering the `.etui` AST into the same [`WidgetNode`] tree that Rust code builds.
 //!
 //! The registry defines the vocabulary. Lowering checks element and attribute
 //! names, value kinds, required attributes and child policies, then constructs

@@ -1,6 +1,6 @@
-# `.rui` Formatter
+# `.etui` Formatter
 
-Decision: a `.rui` formatter normalizes `.rui` source files into a
+Decision: a `.etui` formatter normalizes `.etui` source files into a
 canonical form. It is a developer-tool convenience; it does not affect parsing
 or lowering (the parser accepts the same syntax before and after formatting).
 

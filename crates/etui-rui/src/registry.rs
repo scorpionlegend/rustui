@@ -1,6 +1,6 @@
 //! The element and attribute registry.
 //!
-//! `.rui` element and attribute names are kebab-case (`text-input`,
+//! `.etui` element and attribute names are kebab-case (`text-input`,
 //! `font-size`). The registry is the vocabulary the lowering step validates
 //! against: which elements exist, which attributes each accepts, their value
 //! kinds and whether children or text content are allowed.

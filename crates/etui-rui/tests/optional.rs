@@ -1,4 +1,4 @@
-//! `.rui` is optional: no other crate in the workspace may depend on it, so
+//! `.etui` is optional: no other crate in the workspace may depend on it, so
 //! applications written only in Rust never build the parser.
 
 use std::fs;

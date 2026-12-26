@@ -1,12 +1,12 @@
-# The `.rui` Declarative Frontend
+# The `.etui` Declarative Frontend
 
 Status: the XML/HTML-inspired grammar, parser, registry and lowering are
-implemented in `etui-rui`; [rui-capabilities.md](rui-capabilities.md) defines
+implemented in `etui-rui`; [etui-capabilities.md](etui-capabilities.md) defines
 the higher-level capability semantics.
 
 ## 1. Goals
 
-`.rui` is an optional markup frontend for ETUI. It must:
+`.etui` is an optional markup frontend for ETUI. It must:
 
 - lower into exactly the same `WidgetNode` tree, widgets, layout, theme and
   event system as programmatic `.rs` code;
@@ -21,9 +21,9 @@ Rust.
 
 ## 2. Relationship to `.rs`
 
-The Rust API is the semantic reference. `.rui` is syntax sugar that constructs
+The Rust API is the semantic reference. `.etui` is syntax sugar that constructs
 the same tree. If a feature cannot be expressed in the Rust widget API, it
-cannot be expressed in `.rui` either.
+cannot be expressed in `.etui` either.
 
 Both paths share:
 
@@ -58,7 +58,7 @@ Lexical rules and semantics:
 - A name cannot contain whitespace or `<`, `>`, `/`, `=`, `"` or `'`. The
   registry normalizes element/attribute names to kebab-case and validates
   registered names; exact normalization and custom-registry rules are in
-  [rui-registry.md](rui-registry.md). Closing element names must match the
+  [etui-registry.md](etui-registry.md). Closing element names must match the
   opening spelling.
 - At least one whitespace character separates the tag name and each attribute,
   and separates adjacent attributes. Whitespace/newlines around `=` are allowed.
@@ -78,7 +78,7 @@ Lexical rules and semantics:
 - Whitespace is ignored between child nodes and around a closing tag name and
   its `>`. Closing tag names themselves are case-sensitive and must match.
 - Value classification and conversion are defined in
-  [rui-values.md](rui-values.md). Quoted tokens are strings; bare booleans,
+  [etui-values.md](etui-values.md). Quoted tokens are strings; bare booleans,
   finite numbers and `@` binding paths are typed distinctly.
 
 Examples:
@@ -115,7 +115,7 @@ syntax with recoverable, span-based diagnostics.
 
 Two kinds:
 
-1. `.rui` components: reusable markup with typed parameters.
+1. `.etui` components: reusable markup with typed parameters.
 2. Rust components: any `Widget` constructor registered by name.
 
 Components must lower to ordinary nodes; they have no hidden runtime, no
@@ -146,7 +146,7 @@ stylesheet language.
 ## 8. Lowering
 
 ```text
-.rui source
+.etui source
     │ parse
     ▼
 RuiDocument AST (spans preserved)
@@ -178,10 +178,10 @@ fn build_composer(
 The parser and lowering are one crate (`etui-rui`). Three entry points can
 reuse them:
 
-1. **Build time:** a `build.rs` reads `.rui` files and generates Rust.
-2. **Proc macro:** `rui! { include_str!("composer.rui") }` expands at compile
+1. **Build time:** a `build.rs` reads `.etui` files and generates Rust.
+2. **Proc macro:** `rui! { include_str!("composer.etui") }` expands at compile
    time for small files and better spans.
-3. **Runtime:** the application parses `.rui` at startup for tooling, tests or
+3. **Runtime:** the application parses `.etui` at startup for tooling, tests or
    optional hot reload.
 
 The first release should pick one primary path. Recommendation: parser/lowering
@@ -192,7 +192,7 @@ Optionality:
 
 ```text
 app using .rs only:  etui
-app using .rui:      etui + etui-rui (+ macro crate)
+app using .etui:      etui + etui-rui (+ macro crate)
 ```
 
 `etui` never depends on `etui-rui`.
@@ -203,7 +203,7 @@ Errors must include file, line, column and a useful span:
 
 ```text
 error: unknown property `paddingg` on `Panel`
-  --> ui/composer.rui:4:20
+  --> ui/composer.etui:4:20
    |
  4 |     Panel(paddingg: 12) {
    |           ^^^^^^^^ did you mean `padding`?
@@ -215,10 +215,10 @@ and unbound names should be diagnosed before code generation.
 ## 11. Testing
 
 - Parser tests for valid and invalid syntax.
-- Lowering tests comparing `.rui` and hand-written `.rs` trees.
+- Lowering tests comparing `.etui` and hand-written `.rs` trees.
 - Snapshot tests for diagnostics.
 - A sample application built both ways.
-- A check that an app without `.rui` does not pull in the parser.
+- A check that an app without `.etui` does not pull in the parser.
 
 ## 12. Roadmap
 
@@ -235,5 +235,5 @@ and unbound names should be diagnosed before code generation.
 - How component parameters and Rust bindings are typed.
 - Whether `bind:` is needed initially or explicit value/change callbacks suffice.
 - Proc macro versus build script as the primary integration.
-- How `.rui` files participate in incremental compilation.
+- How `.etui` files participate in incremental compilation.
 - How hot reload swaps a subtree without losing focus, IME state or editor state.

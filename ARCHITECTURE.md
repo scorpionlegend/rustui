@@ -16,7 +16,7 @@ ETUI is a pure-Rust UI framework for modern desktop applications:
   built-in controls, while a rich editor can own its document, layout,
   rendering and input semantics.
 - Interfaces can be built programmatically in Rust (`.rs`) or, optionally,
-  with the declarative ETUI markup format (`.rui`).
+  with the declarative ETUI markup format (`.etui`).
 - Platform-specific code stays behind Rust abstractions.
 
 ETUI is not a rich-text engine, an email client, a browser engine or a
@@ -64,7 +64,7 @@ None of that belongs in ETUI Core as mail-specific code.
    contexts and rendering API are used everywhere.
 4. **Compose, do not embed.** OpenWrite is an external component plugged into a
    ETUI widget, never a ETUI dependency.
-5. **Optional layers are optional.** Declarative `.rui`, GPU rendering,
+5. **Optional layers are optional.** Declarative `.etui`, GPU rendering,
    platform backends and integrations are separate crates.
 6. **Measure before optimizing, but leave room.** Retained state, caching
    boundaries and damage tracking are designed in; concrete optimizations come
@@ -413,14 +413,14 @@ let root = WidgetNode::new(Panel::new().padding(Edges::all(16.0)))
 
 This is implemented today and is the reference semantics.
 
-### Declarative `.rui`
+### Declarative `.etui`
 
 The optional declarative frontend parses ETUI markup and lowers it into the
 same `WidgetNode` tree, using the same widgets, layout, theme and event system.
 It is a frontend, not a second framework. Logic stays in Rust: expressions are
 deliberately restricted to literals, bindings and named handlers.
 
-See [docs/rui-format.md](docs/rui-format.md).
+See [docs/etui-format.md](docs/etui-format.md).
 
 ## 17. OpenWrite integration boundary
 
@@ -504,7 +504,7 @@ architectural commitments, not claims.
 | Rendering | Painter -> Scene -> Renderer | CPU/GPU/debug backends are interchangeable |
 | Fonts | Opaque `FontId` + `FontRegistry` | Bridges external font databases without coupling |
 | Platform | Trait-first; winit adapter later | No application-level lock-in |
-| Declarative UI | Optional compiler to the same tree | One semantics for `.rs` and `.rui` |
+| Declarative UI | Optional compiler to the same tree | One semantics for `.rs` and `.etui` |
 | OpenWrite | Separate adapter crate | Keeps ETUI application-agnostic |
 | Dependencies | Minimal core, optional layers | Extensibility without a monolithic framework |
 
@@ -521,6 +521,6 @@ These are intentionally open until their milestone:
 - embedded web-content strategy per platform;
 - pointer capture, drag payload negotiation and gesture recognition;
 - accessibility action routing;
-- style-system syntax and `.rui` compilation strategy;
+- style-system syntax and `.etui` compilation strategy;
 - multi-window and multi-viewport support;
 - caret blink and IME update scheduling.

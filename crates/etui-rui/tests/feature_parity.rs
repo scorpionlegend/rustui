@@ -1,4 +1,4 @@
-//! Feature parity: representative interfaces built through `.rui` and through
+//! Feature parity: representative interfaces built through `.etui` and through
 //! Rust must match in structure, layout, styling, accessibility and behavior.
 
 use std::collections::BTreeSet;

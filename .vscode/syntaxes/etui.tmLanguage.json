@@ -1,0 +1,107 @@
+{
+  "name": "ETUI",
+  "scopeName": "source.etui",
+  "fileTypes": [".etui"],
+  "patterns": [
+    {
+      "name": "comment.etui",
+      "match": "<!---",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.etui",
+          "constant": "comment.etui"
+        }
+      }
+    },
+    {
+      "name": "comment.etui",
+      "match": "-->",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.etui",
+          "constant": "comment.etui"
+        }
+      }
+    },
+    {
+      "name": "entity.name.tag.etui",
+      "match": "<[a-zA-Z_][a-zA-Z0-9_-]*",
+      "captures": {
+        "0": {
+          "name": "entity.name.tag.etui",
+          "constant": "entity.name.tag.etui"
+        }
+      }
+    },
+    {
+      "name": "support.constant.boolean.etui",
+      "match": "\\b(true|false)\\b",
+      "captures": {
+        "0": {
+          "name": "support.constant.boolean.etui",
+          "constant": "support.constant.boolean.etui"
+        }
+      }
+    },
+    {
+      "name": "support.number.etui",
+      "match": "\\b[0-9]+\\.?[0-9]*\\b",
+      "captures": {
+        "0": {
+          "name": "support.number.etui",
+          "constant": "support.number.etui"
+        }
+      }
+    },
+    {
+      "name": "string.quoted.double.etui",
+      "match": "\"([^\\\"]|\\\\.)*\"",
+      "captures": {
+        "0": {
+          "name": "string.quoted.double.etui",
+          "constant": "string.quoted.double.etui"
+        }
+      }
+    },
+    {
+      "name": "string.quoted.single.etui",
+      "match": "'([^'\\\\]|\\\\.)*'",
+      "captures": {
+        "0": {
+          "name": "string.quoted.single.etui",
+          "constant": "string.quoted.single.etui"
+        }
+      }
+    },
+    {
+      "name": "keyword.other.etui",
+      "match": "\\b(component|param|slot|if|else|for)\\b",
+      "captures": {
+        "0": {
+          "name": "keyword.other.etui",
+          "constant": "keyword.other.etui"
+        }
+      }
+    },
+    {
+      "name": "attribute.name.etui",
+      "match": "(?<=<[a-zA-Z_][a-zA-Z0-9_-]*\\s)[a-zA-Z_][a-zA-Z0-9_-]*(?==)",
+      "captures": {
+        "0": {
+          "name": "attribute.name.etui",
+          "constant": "attribute.name.etui"
+        }
+      }
+    },
+    {
+      "name": "operator.equal.etui",
+      "match": "=",
+      "captures": {
+        "0": {
+          "name": "operator.equal.etui",
+          "constant": "operator.equal.etui"
+        }
+      }
+    }
+  ]
+}

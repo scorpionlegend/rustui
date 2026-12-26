@@ -1,6 +1,6 @@
-# `.rui` Styling and Themes
+# `.etui` Styling and Themes
 
-Decision: `.rui` styling uses ETUI's existing token-based style system
+Decision: `.etui` styling uses ETUI's existing token-based style system
 (`etui-widgets::style`). The `class` attribute references named rules, and
 inline attributes map directly to token/property bindings. Theme switching is a
 Rust-level operation that restyles without tree rebuild.
@@ -10,11 +10,11 @@ system. No parallel stylesheet language is introduced.
 
 ## Inline attributes
 
-`.rui` supports a set of well-known inline attributes that map directly to
+`.etui` supports a set of well-known inline attributes that map directly to
 style tokens. These are accepted by the parser and passed through to lowering,
 where the Rust style system applies them.
 
-| `.rui` attribute | Mapped to | Notes |
+| `.etui` attribute | Mapped to | Notes |
 |---|---|---|
 | `background="color"` | `Token::Background` / `Property::Background` | Accepts a color string (e.g. `"#fff"`), a named token, or a quoted `f32` for alpha |
 | `color="color"` | `Token::Text` / `Property::Text` | Same value styles |
@@ -74,7 +74,7 @@ pair a [`TokenSet`] (named design values) with a [`StyleSheet`] of rules.
 | **Dark theme** | `StyleTheme::dark()` — alternate token set + same sheet |
 | **Switching** | `theme.set_dark(true/false)` or `theme.toggle_dark()` |
 | **No tree rebuild** | The widget tree stays identical; only the token set switches. |
-| **`.rui` independence** | `.rui` documents are *theme-independent* — they contain no
+| **`.etui` independence** | `.etui` documents are *theme-independent* — they contain no
   theme-specific markup. The application switches the theme at runtime. |
 
 ## Open questions (design decisions, not yet implemented)
@@ -84,12 +84,12 @@ pair a [`TokenSet`] (named design values) with a [`StyleSheet`] of rules.
 | `class` resolution timing | Stylesheet rules are applied during paint (`tree.paint`), not during lowering. This means `class` is a paint-time concern; lowering records the class name but does not resolve it. |
 | Unknown class names | If a `class` name has no matching rule, it is silently ignored (no diagnostic). This is acceptable because class mapping is application-specific. |
 | `class` with inline conflict | Inline attributes are applied first, then stylesheet rules override. This ordering is defined by the `StyleSheet::resolve` method. |
-| State selectors (`:hover`, `:pressed`) | Not yet supported in `.rui` `class` attribute. State-specific rules would require a separate mechanism (e.g., `on-hover` events in Rust). |
+| State selectors (`:hover`, `:pressed`) | Not yet supported in `.etui` `class` attribute. State-specific rules would require a separate mechanism (e.g., `on-hover` events in Rust). |
 | `class` inheritance | No component-based `class` inheritance. Each widget resolves its own `class` from the provided `StyleSheet`. |
 
 ## Rust API parity
 
-| `.rui` feature | Rust equivalent |
+| `.etui` feature | Rust equivalent |
 |---|---|
 | `class="primary"` | `StyleSheet::widget().rule(...)` or custom sheet |
 | `background="#fff"` | `Declaration::new(Property::Background, TokenValue::Color(Color::WHITE))` |
@@ -135,13 +135,13 @@ let theme = StyleTheme {
 - Parser accepts `class="…"` as an ordinary attribute; no class resolution during lowering.
 - Lowering passes the `class` value through; the Rust application resolves it against its `StyleSheet` at paint time.
 - Inline attributes are passed through as property values.
-- Theme switching is a Rust API call; `.rui` documents do not need to change.
+- Theme switching is a Rust API call; `.etui` documents do not need to change.
 - No CSS, no embedded stylesheet language, no parallel rendering path.
 
 ## Design stability
 
-This design is **finalized** for the M5 `.rui` frontend. The mapping rules
+This design is **finalized** for the M5 `.etui` frontend. The mapping rules
 above are what the parser/lowerer currently supports (pass-through), and the
-capability docs (`rui-capabilities.md`) reference this design. Future work
+capability docs (`etui-capabilities.md`) reference this design. Future work
 (state selectors, component class inheritance, `@property` bindings) would be
 additional design decisions, not required for M5.

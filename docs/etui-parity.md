@@ -1,4 +1,4 @@
-# `.rui` to Rust API
+# `.etui` to Rust API
 
 `etui-rui` depends only on the public `etui` facade, so everything lowering
 does is available to applications written in Rust. `tests/parity.rs` guards that
@@ -36,14 +36,14 @@ A method has the attribute's name unless one is shown in parentheses.
 - `virtual-list`, `drop-target` and `open-write-editor` need Rust code and are
   reported as errors by lowering.
 
-Capabilities that [rui-capabilities.md](rui-capabilities.md) designs but lowering
+Capabilities that [etui-capabilities.md](etui-capabilities.md) designs but lowering
 does not implement yet (handlers, bindings, `if`, `for`, components, `class`)
 must each ship with a Rust equivalent.
 
 ## Paired example
 
 Run `cargo run -p etui-rui --example paired_login --offline` to compare the
-same login panel built in Rust and in `examples/paired_login.rui`. The example
+same login panel built in Rust and in `examples/paired_login.etui`. The example
 checks layout rectangles, accessibility data, and paint commands.
 
 ## Parity tests
@@ -61,5 +61,5 @@ of a keyboard and pointer script:
 - paint commands in the light and dark themes
 - the outcome of each event
 
-Behavior covered here is what widgets do themselves. `.rui` has no application
+Behavior covered here is what widgets do themselves. `.etui` has no application
 event handlers yet.

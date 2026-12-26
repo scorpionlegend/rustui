@@ -1,5 +1,5 @@
 //! Rust API parity is structural: this crate builds widgets only through the
-//! public `etui` facade, so an application can do anything `.rui` does.
+//! public `etui` facade, so an application can do anything `.etui` does.
 
 #[test]
 fn lowering_uses_only_the_public_facade() {

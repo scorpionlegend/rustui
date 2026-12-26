@@ -1,4 +1,4 @@
-# `.rui` Value Model and Conversions
+# `.etui` Value Model and Conversions
 
 This defines the parser's value model. `etui-rui::AttributeValue` records the
 lexical type; registry/lowering checks a literal against the property's expected

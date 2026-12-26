@@ -1,8 +1,8 @@
-# `.rui` Live Preview and Reload
+# `.etui` Live Preview and Reload
 
-Decision: live preview allows seeing `.rui` changes reflected in the running
+Decision: live preview allows seeing `.etui` changes reflected in the running
 application without a full restart. Reload triggered on save (or explicit reload)
-re-parses and re-lowers the `.rui` file, updating the `WidgetNode` tree while
+re-parses and re-lowers the `.etui` file, updating the `WidgetNode` tree while
 preserving application state where possible.
 
 This is a design decision for M5; the mechanism is documented so it can be
@@ -12,7 +12,7 @@ built on top of the existing parser/lowerer infrastructure in a future phase.
 
 ### 1. Save-Triggered Reload
 
-On each save of a `.rui` file (or on `Ctrl+S`), the editor:
+On each save of a `.etui` file (or on `Ctrl+S`), the editor:
 
 1. Re-reads the file source
 2. Invokes `etui_rui::parse(source)` → `Document`
@@ -33,9 +33,9 @@ On each save of a `.rui` file (or on `Ctrl+S`), the editor:
 
 ### 2. Hot-Reload via Build Script
 
-A build script (`build.rs`) watches `.rui` files with `cargo:rerun-if-changed`:
+A build script (`build.rs`) watches `.etui` files with `cargo:rerun-if-changed`:
 
-1. On change, the build script can emit Rust code that embeds the `.rui` as a
+1. On change, the build script can emit Rust code that embeds the `.etui` as a
    `&'static str` constant
 2. Or the build script can invoke the parser/lowerer and write the resulting
    `WidgetNode` data to a `static` variable
@@ -61,7 +61,7 @@ This provides the smoothest UX but requires application-level logic.
 ### 1. Parse → Lower (each reload)
 
 ```
-.rui file  ──parse──▶ Document ──lower──▶ LowerResult<WidgetNode>
+.etui file  ──parse──▶ Document ──lower──▶ LowerResult<WidgetNode>
          errors?   ↑              ↑
          yes     errors    errors
 ```
@@ -103,7 +103,7 @@ fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) 
 | Decision | Rationale |
 |---|---|
 | **Save-triggered (not keystroke-triggered)** | Parsing/lowering has some cost; triggering on save avoids excessive work. Keystroke-triggered can be added later with debounce. |
-| **Full re-parse/lower each time** | Simpler and more reliable than incremental parsing; the parser is fast enough for typical `.rui` files. |
+| **Full re-parse/lower each time** | Simpler and more reliable than incremental parsing; the parser is fast enough for typical `.etui` files. |
 | **Preserve what's possible** | Focus, selection, and scroll position are preserved when the tree structure is unchanged; `WidgetId`-dependent things are invalidated by design. |
 | **No incremental AST caching** | Keeps the implementation simple; the parser is fast enough that caching isn't needed for M5. |
 | **Application-controlled** | The mechanism is opt-in; apps that don't need live preview can ignore reload events. |
@@ -113,19 +113,19 @@ fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) 
 
 **Save trigger**:
 
-- VS Code saves the `.rui` file → extension extension invokes `parse`/`lower`
+- VS Code saves the `.etui` file → extension extension invokes `parse`/`lower`
 - If errors: report via the diagnostics system (already implemented)
 - If ok: send the new `WidgetNode` to the app via a channel or RPC
 
 **Command palette**:
 
-- `ETUI: Reload .rui` — manually trigger a reload without saving
+- `ETUI: Reload .etui` — manually trigger a reload without saving
 - `ETUI: Toggle Live Preview` — enable/disable live preview mode
 
 **Output channel**:
 
 - Messages sent to the VS Code output panel: "RUI reload successful — 3 widgets updated"
-- Or: "RUI reload errors — 2 syntax errors in forms.rui"
+- Or: "RUI reload errors — 2 syntax errors in forms.etui"
 
 ## Open Questions (future)
 
@@ -143,7 +143,7 @@ fn handle_rui_reload(new_doc: etui_rui::Document, registry: etui_rui::Registry) 
 - **Lowerer**: `crates/etui-rui/src/lower.rs` — `lower()`, efficient AST → WidgetNode
 - **WidgetTree**: `crates/etui-widgets/src/tree.rs` — `layout`, `paint`, `replace_subtree` (app-dependent)
 - **VS Code extension**: planned save-event handler, command palette entries, output channel messages
-- **Design**: `docs/rui-component-navigation.md` — navigator data model (similar integration patterns)
+- **Design**: `docs/etui-component-navigation.md` — navigator data model (similar integration patterns)
 
 ---
 *This design is finalized for M5. Live preview/reload implementation is a future phase;

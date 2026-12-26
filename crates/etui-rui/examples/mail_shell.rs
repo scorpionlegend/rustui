@@ -1,9 +1,9 @@
 //! Mail shell example: the composer is migrated to `OpenWriteEditor`.
 //!
-//! - The `.rui` markup declares `<open-write-editor text="" />` for the composer.
+//! - The `.etui` markup declares `<open-write-editor text="" />` for the composer.
 //! - The Rust side builds the same shell with `OpenWriteEditor`.
 //! - `open-write-editor` requires host construction (it is a stateful editor),
-//!   so the `.rui` is parsed/validated here and the Rust tree is laid out.
+//!   so the `.etui` is parsed/validated here and the Rust tree is laid out.
 
 use etui::core::color::Color;
 use etui::core::geometry::{Constraints, Edges, Point, Rect, Size};
@@ -159,15 +159,15 @@ fn count_nodes(node: &WidgetNode) -> usize {
 }
 
 fn main() {
-    // .rui side: markup declares the OpenWrite composer.
-    let markup = include_str!("mail_shell.rui");
+    // .etui side: markup declares the OpenWrite composer.
+    let markup = include_str!("mail_shell.etui");
     let parsed = parse(markup);
     assert!(parsed.is_ok(), "parse errors: {:?}", parsed.errors);
     let registry = Registry::builtin();
     assert!(registry.contains("open-write-editor"));
     assert!(
         markup.contains("<open-write-editor"),
-        ".rui composer must use open-write-editor"
+        ".etui composer must use open-write-editor"
     );
 
     // Rust side: composer is an OpenWriteEditor.
@@ -177,15 +177,15 @@ fn main() {
     assert!(nodes > 10, "mail shell should have substantial widget tree");
 
     println!("Mail shell composer migration:");
-    println!("  .rui declares: <open-write-editor text=\"\" />");
+    println!("  .etui declares: <open-write-editor text=\"\" />");
     println!("  Rust builds:   OpenWriteEditor::from_text(\"\")");
     println!("  widget nodes:  {nodes}");
 }
 
 #[test]
 fn composer_uses_open_write_editor() {
-    // .rui markup declares the OpenWrite editor.
-    let markup = include_str!("mail_shell.rui");
+    // .etui markup declares the OpenWrite editor.
+    let markup = include_str!("mail_shell.etui");
     let parsed = parse(markup);
     assert!(parsed.is_ok(), "parse errors: {:?}", parsed.errors);
     assert!(markup.contains("<open-write-editor"));

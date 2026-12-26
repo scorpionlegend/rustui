@@ -1,5 +1,5 @@
 {
-  "name": "etui-rui",
+  "name": "etui-markup",
   "version": "0.1.0",
   "publisher": "scorpionlegend",
   "engines": {
@@ -7,19 +7,19 @@
   },
   "contributes": {
     "languages": [{
-      "id": "rui",
-      "aliases": [".rui"],
-      "extensions": [".rui"],
+      "id": "etui",
+      "aliases": [".etui"],
+      "extensions": [".etui"],
       "configuration": "./language-configuration.json"
     }],
     "grammars": [{
-      "language": "rui",
-      "scopeName": "source.rui",
-      "path": "syntaxes/rui.tmLanguage.json"
+      "language": "etui",
+      "scopeName": "source.etui",
+      "path": "syntaxes/etui.tmLanguage.json"
     }],
     "completions": {
       "triggerCharacters": ["<", " ", "@"],
-      "provide": "ruiCompletion"
+      "provide": "etuiCompletion"
     }
   }
 }
