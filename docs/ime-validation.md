@@ -16,7 +16,8 @@ This validation requires a machine with an enabled CJK IME. It cannot be fully a
 6. Cancel composition (Esc) and confirm preedit is removed without committing.
 7. Verify backspace/delete during composition behaves per platform expectation.
 8. Verify caret/selection position is correct before, during, and after composition.
-9. Repeat in a second ETUI text input/context.
+9. Verify IME candidate window placement follows caret_rect() (candidate box tracks caret during composition/movement).
+10. Repeat in a second ETUI text input/context.
 
 ## Status
 - Automated unit/integration coverage exists for IME event handling in `etui-openwrite`.

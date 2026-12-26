@@ -362,7 +362,7 @@ Depends on: M1-M12.
 | --- | --- |
 | Cross-platform testing (Windows, macOS, Linux) and high-DPI validation | [x] (CI matrix added for Windows/macOS/Linux; Windows tests verified locally; high-DPI needs manual validation) |
 | Real-IME composition validation on machines with enabled CJK IMEs (Windows TSF, macOS NSTextInputClient, Linux IMContext); moved from M1 because it needs an enabled system IME | [ ] (manual checklist added: docs/ime-validation.md; requires enabled CJK IME desktop session) |
-| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | [ ] |
+| IME candidate window placement validation (candidate follows `caret_rect()`); moved from M1 and the M3 OpenWrite platform demo because it needs an enabled system IME | [ ] (manual checklist added: docs/ime-validation.md; requires enabled CJK IME desktop session) |
 | Accessibility audits | [ ] |
 | Performance benchmarks and regression tracking | [ ] |
 | Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [ ] |
