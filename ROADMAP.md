@@ -385,6 +385,19 @@ Depends on: M1-M12.
 | Progress/spinner (sync/idle/send status) | [ ] |
 | Form/field helpers (label+field, validation/error state) | [ ] |
 
+## RustCraft Slint-migration gaps (post-v0.1.0)
+
+| Item | Status |
+| --- | --- |
+| Model picker parity (keyboard nav, checkmark, polished grouping/UX) | [ ] (basic picker/ModelRow exist) |
+| Chat display parity (role-colored bubbles, user/assistant/activity roles, detail lines) | [ ] (basic chat panel exists) |
+| Bottom panel content parity per tab (Output/Problems/Tests/Git/Terminal/Debug behaviors) | [ ] (tabbed container exists) |
+| Scroll auto-behavior (stick-to-bottom vs preserve manual scroll) | [ ] |
+| Menu bar hover-switching behavior | [ ] |
+| Mouse cursor API (pointer/text/resize cursors) | [ ] |
+| Code editor widget (syntax highlighting/LSP integration) | [ ] |
+| Window placement/multi-monitor polish | [ ] |
+
 ## Cross-cutting tracks
 
 These run through every milestone:
