@@ -1,59 +1,48 @@
 # M7: RustCraft Foundation — Test Strategy
 
-## Existing Test Baseline
+## Decision
 
-The following test suites already exist and should be the baseline for M7:
+Use a layered test strategy centered on deterministic ETUI tree tests.
 
-| Crate | Test File | Purpose |
-|---|---|---|
-| `etui-widgets` | `tests/mail_shell.rs` | Verifies mail shell assembles from general‑purpose widgets and paints correctly |
-| `etui-widgets` | `tests/themes.rs` | Verifies light/dark theme switching without tree rebuild |
-| `etui-widgets` | `tests/resizable.rs` | Verifies panel resizing and layout stability |
-| `etui-widgets` | `tests/parity.rs` | Feature‑parity checks between `.rui` and Rust paths |
-| `etui-rui` | `tests/optional.rs` | Verifies no other crate depends on `etui-rui` |
-| `etui-rui` | `tests/feature_parity.rs` | Verifies 3 screens built through both `.rui` and Rust produce identical output |
-| `etui-openwrite` | `tests/editor_integration.rs` | Verifies OpenWrite editor: typing, IME, clipboard, undo/redo, format changes |
-| `etui-core` | (unit tests) | Verifies core types: geometry, color, events, accessibility |
+## Layers
 
-## Recommended Test Strategy for M7
+1. **Unit tests (state/logic)**
+   - Pure Rust tests for app state, reducers/update functions, and services.
+   - No windowing, no rendering backend.
 
-### 1. Replicate Existing Scenarios
+2. **UI state -> visual tests (primary)**
+   - Build widget tree from state, run measure/layout/paint, assert:
+     - layout rects/sizes
+     - accessibility tree/roles/labels
+     - paint commands/scene output (or key command properties)
+   - Use `ManualClock` for animation/time-dependent behavior.
 
-- Replicate the 28 UI test scenarios as baseline tests under `crates/etui-widgets/tests/`.
-- Ensure all existing tests pass with the new state management approach.
-- Add golden file comparisons for paint output across state changes (light/dark, resize, etc.).
+3. **Integration tests**
+   - End-to-end flows across widgets + OpenWrite editor + app state (compose, selection, focus, clipboard/IME where supported).
+   - Run in `cargo test` (headless/software renderer where applicable).
 
-### 2. Add State‑Specific Tests
+4. **Golden/snapshot tests (selective)**
+   - For stable visual scenes, snapshot serialized scene/paint commands (or rendered images when renderer is involved).
+   - Keep golden scope small (high-value screens: mail shell, composer, theme variants).
 
-- Tests that verify state changes trigger the correct UI updates (layout/paint).
-- Tests that verify `request_redraw()` or signal-based updates work correctly.
-- Tests that verify no memory leaks or handle leaks occur during state churn.
+## Conventions
 
-### 3. Integration Tests
+- Prefer deterministic, headless tests.
+- Avoid timing sleeps; use manual clocks/explicit steps.
+- Existing widget tests remain the baseline and must keep passing.
+- New M7+ features add tests in the same crate/feature area.
 
-- End‑to‑end scenarios that combine UI state, OpenWrite editor, and navigation.
-- Tests that verify the composer (OpenWriteEditor) integrates correctly with the mail shell.
-- Tests that verify accessibility state (focus, selection) is preserved across state changes.
+## Baseline (existing)
 
-### 4. Golden File Workflow
+- `etui-widgets/tests/mail_shell.rs`
+- `etui-widgets/tests/themes.rs`
+- `etui-widgets/tests/resizable.rs`
+- `etui-widgets/tests/performance.rs`
+- `etui-widgets/tests/presentation.rs`
+- `etui-openwrite/tests/editor_integration.rs`
+- `etui-rui` feature-parity/optional tests 
 
-- Store reference paint output for key scenarios (mail shell, form layouts, etc.).
-- Use `cargo insta` or manual comparison to detect regressions.
-- Store golden files in `docs/M7/golden/` or `crates/*/tests/golden/`.
+## CI
 
-### 5. CI Integration
-
-- Ensure `cargo test --workspace` passes on every commit.
-- Add a CI job that runs the full test suite with `--all-features` if optional features are added.
-- Track test coverage and ensure no test is added without corresponding coverage.
-
-### Migration Checklist
-
-- [ ] Replicate all 28 existing UI test scenarios.
-- [ ] Add 5–10 new tests for state‑management scenarios (signals, observers, explicit updates).
-- [ ] Add golden file comparisons for 3 key scenarios (mail shell, form layout, theme switch).
-- [ ] Verify `cargo test --workspace` passes.
-- [ ] Add CI pipeline configuration if not already present.
-
----
-*This is a design draft for M7. The final test strategy will depend on the chosen state management approach and the team's testing preferences.*
+- `cargo test --workspace` is the required baseline gate.
+- Add feature-matrix CI only when optional features/backends are added.
