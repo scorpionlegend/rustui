@@ -66,10 +66,10 @@ fn baseline_chat_panel_renders() {
     use rustcraft_app::ui::chat_panel::{chat_panel, ActivityEntry, ChatMessage, ChatPanelState};
     let state = ChatPanelState {
         messages: vec![
-            ChatMessage { role: "user".into(), text: "Hello".into() },
-            ChatMessage { role: "assistant".into(), text: "Hi there".into() },
+            ChatMessage { role: "user".into(), text: "Hello".into(), detail: None },
+            ChatMessage { role: "assistant".into(), text: "Hi there".into(), detail: None },
         ],
-        activity: vec![ActivityEntry { text: "Opened project".into() }],
+        activity: vec![ActivityEntry { text: "Opened project".into(), detail: None }],
         draft: "draft".into(),
     };
     let mut root = chat_panel(&state);
@@ -152,9 +152,9 @@ fn manual_smoke_chat_model_project_root_flow() {
     // chat messaging
     let mut chat = ChatPanelState::default();
     chat.draft = "hello".into();
-    chat.messages.push(ChatMessage { role: "user".into(), text: chat.draft.clone() });
-    chat.messages.push(ChatMessage { role: "assistant".into(), text: "hi".into() });
-    chat.activity.push(ActivityEntry { text: "sent message".into() });
+    chat.messages.push(ChatMessage { role: "user".into(), text: chat.draft.clone(), detail: None });
+    chat.messages.push(ChatMessage { role: "assistant".into(), text: "hi".into(), detail: None });
+    chat.activity.push(ActivityEntry { text: "sent message".into(), detail: None });
     chat.draft.clear();
     let mut chat_view = chat_panel(&chat);
     layout(&mut chat_view, Size::new(600.0, 500.0));

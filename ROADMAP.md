@@ -390,7 +390,7 @@ Depends on: M1-M12.
 | Item | Status |
 | --- | --- |
 | Model picker parity (keyboard nav, checkmark, polished grouping/UX) | [x] (keyboard active/select nav, checkmark+selected/active styling, shared ModelRow, query filter) |
-| Chat display parity (role-colored bubbles, user/assistant/activity roles, detail lines) | [ ] (basic chat panel exists) |
+| Chat display parity (role-colored bubbles, user/assistant/activity roles, detail lines) | [x] (role-colored bubbles + user/assistant/activity/system roles + detail lines) |
 | Bottom panel content parity per tab (Output/Problems/Tests/Git/Terminal/Debug behaviors) | [ ] (tabbed container exists) |
 | Scroll auto-behavior (stick-to-bottom vs preserve manual scroll) | [ ] |
 | Menu bar hover-switching behavior | [ ] |
