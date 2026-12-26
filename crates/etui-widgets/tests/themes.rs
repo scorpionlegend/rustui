@@ -149,3 +149,35 @@ fn token_theme_switches_without_rebuilding_the_sheet() {
         "rules still resolve against the new tokens"
     );
 }
+
+#[test]
+fn switching_to_a_custom_app_palette_keeps_tree_and_layout() {
+    let mut root = sample();
+    measure_and_layout(&mut root);
+
+    let mut before_ids = Vec::new();
+    ids(&root, &mut before_ids);
+    let mut before_rects = Vec::new();
+    rects(&root, &mut before_rects);
+
+    // An application-provided palette (skin).
+    let mut app_tokens = etui_widgets::style::TokenSet::light();
+    app_tokens.set_color(etui_widgets::style::Token::Background, Color::rgb(10, 20, 30));
+    app_tokens.set_color(etui_widgets::style::Token::Surface, Color::rgb(20, 30, 40));
+    app_tokens.set_color(etui_widgets::style::Token::Text, Color::rgb(230, 240, 250));
+    app_tokens.set_color(etui_widgets::style::Token::Accent, Color::rgb(255, 140, 0));
+    let mut style_theme = StyleTheme::light();
+    let before = paint(&mut root, &style_theme.theme());
+
+    style_theme.set_tokens(app_tokens);
+    let after = paint(&mut root, &style_theme.theme());
+
+    let mut after_ids = Vec::new();
+    ids(&root, &mut after_ids);
+    let mut after_rects = Vec::new();
+    rects(&root, &mut after_rects);
+    assert_eq!(before_ids, after_ids, "no widget was rebuilt");
+    assert_eq!(before_rects, after_rects, "layout is untouched");
+    assert_eq!(before.commands().len(), after.commands().len());
+    assert_ne!(colors(&before), colors(&after), "custom palette should change colors");
+}

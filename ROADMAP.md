@@ -255,7 +255,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | --- | --- |
 | Migrate the composer to `OpenWriteEditor` first | [x] (`.rui` declares `<open-write-editor>`; Rust composer uses `OpenWriteEditor`) |
 | Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | [x] (verified by `mail_shell_assembles_from_general_purpose_widgets` test) |
-| Theme/skin switching compatible with the application's existing palettes | [ ] |
+| Theme/skin switching compatible with the application's existing palettes | [x] (Theme/StyleTheme accept custom palettes; switching keeps tree/layout) |
 | Image, media and animation presentation | [ ] |
 | Embedded web content behind an optional platform-backed widget where needed | [ ] |
 | Accessibility for the shell and composer | [ ] |

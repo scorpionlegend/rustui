@@ -465,6 +465,22 @@ impl StyleTheme {
         }
     }
 
+    /// A custom theme from application-provided tokens (palette/skin).
+    #[must_use]
+    pub fn from_tokens(tokens: TokenSet) -> Self {
+        Self {
+            tokens,
+            sheet: StyleSheet::widget(),
+            dark: false,
+        }
+    }
+
+    /// A custom theme from an existing [`Theme`] palette.
+    #[must_use]
+    pub fn from_theme(theme: &Theme) -> Self {
+        Self::from_tokens(TokenSet::from_theme(theme))
+    }
+
     /// The active tokens.
     #[must_use]
     pub fn tokens(&self) -> &TokenSet {
@@ -500,6 +516,19 @@ impl StyleTheme {
         }
         self.dark = dark;
         self.tokens = if dark { TokenSet::dark() } else { TokenSet::light() };
+    }
+
+    /// Replaces the active tokens with an application-provided palette/skin.
+    ///
+    /// This allows runtime skin switching without rebuilding the widget tree.
+    pub fn set_tokens(&mut self, tokens: TokenSet) {
+        self.tokens = tokens;
+        self.dark = false;
+    }
+
+    /// Switches to a palette derived from an existing [`Theme`].
+    pub fn set_theme(&mut self, theme: &Theme) {
+        self.set_tokens(TokenSet::from_theme(theme));
     }
 
     /// Flips between light and dark.
