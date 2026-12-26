@@ -398,7 +398,7 @@ Depends on: M1-M12.
 | Code editor widget (syntax highlighting/LSP integration) | [x] (basic CodeEditor: line numbers, simple syntax highlighting, diagnostics hooks; LSP wiring via app/service) |
 | Window placement/multi-monitor polish | [x] (WindowBackend outer_position/set_outer_position + monitor listing; winit backend impl) |
 | Slint -> ETUI theming mapping/import (color/font/token map) | [x] (docs/slint-theme-mapping.md + rustcraft-app theme_map TOML importer/test) |
-| Slint -> ETUI event mapping/docs (clicked/edited/hover patterns) | [ ] (mapping doc + Rust handlers/MenuBar hover-switch; no Slint syntax) |
+| Slint -> ETUI event mapping/docs (clicked/edited/hover patterns) | [x] (docs/slint-event-mapping.md + migration mapping; Rust callbacks/events/MenuBar hover-switch) |
 
 ## Cross-cutting tracks
 

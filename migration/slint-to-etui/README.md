@@ -12,3 +12,8 @@ Starter `.etui` equivalents for the Slint files listed. These are scaffolds to a
 | `crates/rustcraft-ui/ui/widgets/bottom_panel.slint` | `widgets/bottom_panel.etui` | Output/Problems/Tests/Git/Terminal/Debug tabs |
 | `crates/rustcraft-ui/ui/widgets/github_login_dialog.slink` | `widgets/github_login_dialog.etui` | GitHub auth/token flow dialog |
 | `crates/rustcraft-ui/ui/types.slint` | `types.md` | Data structure mapping (ETUI uses Rust types) |
+
+See also:
+- ../../docs/slint-theme-mapping.md
+- ../../docs/slint-event-mapping.md
+- mapping.md
