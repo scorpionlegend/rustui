@@ -44,6 +44,7 @@ pub mod prelude {
     pub use crate::Ui;
     pub use etui_core::accessibility::{AccessAction, AccessNode, Role};
     pub use etui_core::clipboard::{Clipboard, ClipboardError};
+    pub use etui_core::cursor::CursorIcon;
     pub use etui_core::color::Color;
     pub use etui_core::event::{
         Event, EventPhase, EventResult, FocusEvent, PointerButton, PointerEvent, PointerKind,

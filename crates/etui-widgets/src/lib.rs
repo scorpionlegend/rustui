@@ -53,6 +53,7 @@ pub use containers::{
     Align, AlignItems, Border, Column, Flex, FlexDirection, Justify, Panel, Row, SizedBox, Stack,
 };
 pub use context::{EventCtx, EventServices, LayoutCtx, MeasureCtx, PaintCtx};
+pub use etui_core::cursor::CursorIcon;
 pub use label::Label;
 pub use media::{Image, MediaPlaceholder};
 pub use menu::{ContextMenu, Menu, MenuBar, MenuItem};

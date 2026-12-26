@@ -31,6 +31,8 @@ pub struct DispatchOutcome {
     pub ime_update: bool,
     /// Whether keyboard focus moved.
     pub focus_changed: bool,
+    /// Cursor requested by the hovered/handling widget.
+    pub cursor: Option<etui_core::cursor::CursorIcon>,
 }
 
 /// A widget tree with focus, pointer capture, hover and accelerator state.
@@ -288,6 +290,7 @@ impl WidgetTree {
             damage,
             ime_update,
             focus_changed,
+            cursor: ctx.cursor_request(),
         }
     }
 
@@ -338,6 +341,7 @@ impl WidgetTree {
             damage,
             ime_update: false,
             focus_changed,
+            cursor: ctx.cursor_request(),
         }
     }
 

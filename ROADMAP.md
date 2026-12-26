@@ -394,7 +394,7 @@ Depends on: M1-M12.
 | Bottom panel content parity per tab (Output/Problems/Tests/Git/Terminal/Debug behaviors) | [x] (per-tab headers/counts + problems/tests/terminal/debug specific rendering) |
 | Scroll auto-behavior (stick-to-bottom vs preserve manual scroll) | [x] (ScrollView stick_to_bottom + preserves manual scroll position) |
 | Menu bar hover-switching behavior | [x] (MenuBar widget with hover-switch when open) |
-| Mouse cursor API (pointer/text/resize cursors) | [ ] |
+| Mouse cursor API (pointer/text/resize cursors) | [x] (core CursorIcon + EventCtx/DispatchOutcome cursor request; TextArea/MenuBar set cursors) |
 | Code editor widget (syntax highlighting/LSP integration) | [ ] |
 | Window placement/multi-monitor polish | [ ] |
 

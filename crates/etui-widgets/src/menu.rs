@@ -1,6 +1,7 @@
 //! Menus, menu items and context menus.
 
 use etui_core::accessibility::{AccessAction, AccessNode, Role};
+use etui_core::cursor::CursorIcon;
 use etui_core::color::Color;
 use etui_core::event::{Event, EventResult, PointerButton, PointerKind};
 use etui_core::geometry::{Constraints, Edges, Point, Rect, Size};
@@ -831,6 +832,7 @@ impl Widget for MenuBar {
                     let changed = hovered != self.hovered;
                     self.hovered = hovered;
                     // hover-switching: if a menu is open, hovering another item switches it
+                    if hovered.is_some() { ctx.set_cursor(CursorIcon::Pointer); }
                     if let Some(h) = hovered {
                         if self.open.is_some() && self.open != Some(h) {
                             self.open = Some(h);

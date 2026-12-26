@@ -1,6 +1,7 @@
 //! Contexts passed to widget lifecycle methods.
 
 use etui_core::clipboard::Clipboard;
+use etui_core::cursor::CursorIcon;
 use etui_core::event::EventPhase;
 use etui_core::geometry::{Rect, Size};
 use etui_core::id::WidgetId;
@@ -80,6 +81,7 @@ pub struct EventCtx<'a> {
     pub focus_request: Option<WidgetId>,
     damage: Vec<Rect>,
     capture_request: Option<Option<WidgetId>>,
+    cursor_request: Option<CursorIcon>,
     clipboard: Option<&'a mut (dyn Clipboard + 'static)>,
     propagation_stopped: bool,
 }
@@ -100,6 +102,7 @@ impl<'a> EventCtx<'a> {
             ime_update_requested: false,
             focus_request: None,
             capture_request: None,
+            cursor_request: None,
             damage: Vec::new(),
             clipboard,
             propagation_stopped: false,
@@ -120,6 +123,17 @@ impl<'a> EventCtx<'a> {
     #[must_use]
     pub fn is_stopped(&self) -> bool {
         self.propagation_stopped
+    }
+
+    /// Requests a mouse cursor for the current pointer position.
+    pub fn set_cursor(&mut self, cursor: CursorIcon) {
+        self.cursor_request = Some(cursor);
+    }
+
+    /// The cursor requested by widgets, if any.
+    #[must_use]
+    pub fn cursor_request(&self) -> Option<CursorIcon> {
+        self.cursor_request
     }
 
     /// Requests focus for a widget after the event finishes.

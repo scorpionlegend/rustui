@@ -12,6 +12,7 @@
 pub mod accessibility;
 pub mod clipboard;
 pub mod color;
+pub mod cursor;
 pub mod event;
 pub mod geometry;
 pub mod id;

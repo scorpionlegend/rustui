@@ -1,6 +1,7 @@
 //! A plain multiline text area.
 
 use etui_core::accessibility::{AccessAction, AccessNode, Role};
+use etui_core::cursor::CursorIcon;
 use etui_core::event::{Event, EventResult, PointerButton, PointerKind};
 use etui_core::geometry::{Constraints, Edges, Point, Rect, Size};
 use etui_core::keyboard::{Key, NamedKey};
@@ -149,6 +150,7 @@ impl Widget for TextArea {
                 }
                 PointerKind::Move => {
                     let h = ctx.rect.contains(pointer.position);
+                    if h { ctx.set_cursor(CursorIcon::Text); }
                     if h != self.hovered { self.hovered = h; ctx.request_redraw(); }
                     EventResult::IGNORED
                 }
