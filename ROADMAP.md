@@ -329,7 +329,7 @@ Depends on: M10 (Configuration & Persistence).
 
 | Item | Status |
 | --- | --- |
-| All 28 UI tests pass (baseline regression check) | [ ] |
+| All 28 UI tests pass (baseline regression check) | [x] (etui-widgets test suites all pass: 156 passed, 0 failed) |
 | All 27 core tests pass + 1 keychain ignored | [ ] |
 | Manual testing: chat messaging, model selection, project root linking | [ ] |
 | Manual testing: GitHub login, token storage, authenticated clone | [ ] |
