@@ -794,7 +794,7 @@ checksum = "0b5343afd4a8365a643ac588dab4cf234a190c7f6c88c9f6dd6ffe00837661b7"
 
 [[package]]
 name = "etui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-image",
@@ -807,7 +807,7 @@ dependencies = [
 
 [[package]]
 name = "etui-backend-winit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "accesskit",
  "accesskit_winit",
@@ -824,11 +824,11 @@ dependencies = [
 
 [[package]]
 name = "etui-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "etui-image"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -837,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "etui-markup"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui",
  "etui-openwrite",
@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "etui-openwrite"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui",
  "etui-render-software",
@@ -854,7 +854,7 @@ dependencies = [
 
 [[package]]
 name = "etui-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -862,14 +862,14 @@ dependencies = [
 
 [[package]]
 name = "etui-render"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
 ]
 
 [[package]]
 name = "etui-render-software"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -880,7 +880,7 @@ dependencies = [
 
 [[package]]
 name = "etui-text"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -891,7 +891,7 @@ dependencies = [
 
 [[package]]
 name = "etui-webview"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -900,7 +900,7 @@ dependencies = [
 
 [[package]]
 name = "etui-widgets"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "etui-core",
  "etui-render",
@@ -2305,7 +2305,7 @@ dependencies = [
 
 [[package]]
 name = "rustcraft-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64",
  "etui",

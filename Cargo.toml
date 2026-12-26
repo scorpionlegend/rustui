@@ -17,7 +17,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -25,16 +25,16 @@ authors = ["ETUI contributors"]
 repository = "https://github.com/scorpionlegend/etui"
 
 [workspace.dependencies]
-etui = { path = "crates/etui", version = "0.1.0" }
-etui-core = { path = "crates/etui-core", version = "0.1.0" }
-etui-image = { path = "crates/etui-image", version = "0.1.0" }
-etui-render = { path = "crates/etui-render", version = "0.1.0" }
-etui-render-software = { path = "crates/etui-render-software", version = "0.1.0" }
-etui-text = { path = "crates/etui-text", version = "0.1.0" }
-etui-platform = { path = "crates/etui-platform", version = "0.1.0" }
-etui-widgets = { path = "crates/etui-widgets", version = "0.1.0" }
-etui-openwrite = { path = "crates/etui-openwrite", version = "0.1.0" }
-etui-webview = { path = "crates/etui-webview", version = "0.1.0" }
+etui = { path = "crates/etui", version = "0.1.1" }
+etui-core = { path = "crates/etui-core", version = "0.1.1" }
+etui-image = { path = "crates/etui-image", version = "0.1.1" }
+etui-render = { path = "crates/etui-render", version = "0.1.1" }
+etui-render-software = { path = "crates/etui-render-software", version = "0.1.1" }
+etui-text = { path = "crates/etui-text", version = "0.1.1" }
+etui-platform = { path = "crates/etui-platform", version = "0.1.1" }
+etui-widgets = { path = "crates/etui-widgets", version = "0.1.1" }
+etui-openwrite = { path = "crates/etui-openwrite", version = "0.1.1" }
+etui-webview = { path = "crates/etui-webview", version = "0.1.1" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
