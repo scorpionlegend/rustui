@@ -366,7 +366,7 @@ Depends on: M1-M12.
 | Accessibility audits | [x] (code-level audit documented in docs/accessibility-audit.md; screen-reader manual pass still recommended) |
 | Performance benchmarks and regression tracking | [x] (perf regression tests + ignored benchmark + docs/performance-benchmarks.md) |
 | Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [x] (cargo-fuzz targets in fuzz/ + malformed-input parser test) |
-| API review, semver policy, migration guides and docs | [ ] |
+| API review, semver policy, migration guides and docs | [x] (docs/api-review.md, semver-policy.md, migration-guide.md) |
 | Packaging and release automation | [ ] |
 | Security review for clipboard, drag-and-drop, web content and file handling | [ ] |
 | Exit criterion: documented support matrix and known limitations | [ ] |
