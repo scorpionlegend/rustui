@@ -740,3 +740,156 @@ mod tests {
         assert_eq!(texts, 2, "label and shortcut");
     }
 }
+
+/// A horizontal menu bar with hover-switching behavior.
+///
+/// When one top-level menu is open, hovering another top-level item switches
+/// the open menu to that item.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MenuBar {
+    items: Vec<String>,
+    open: Option<usize>,
+    hovered: Option<usize>,
+    rects: Vec<Rect>,
+    rect: Rect,
+}
+
+impl MenuBar {
+    #[must_use]
+    pub fn new(items: Vec<String>) -> Self {
+        Self { items, open: None, hovered: None, rects: Vec::new(), rect: Rect::ZERO }
+    }
+
+    #[must_use]
+    pub fn open_index(mut self, index: usize) -> Self { self.open = Some(index); self }
+
+    #[must_use]
+    pub fn open(&self) -> Option<usize> { self.open }
+
+    pub fn set_open(&mut self, open: Option<usize>) { self.open = open.filter(|&i| i < self.items.len()); }
+
+    #[must_use]
+    pub fn hovered(&self) -> Option<usize> { self.hovered }
+
+    #[must_use]
+    pub fn items(&self) -> &[String] { &self.items }
+
+    fn item_at(&self, pos: Point) -> Option<usize> {
+        self.rects.iter().position(|r| r.contains(pos))
+    }
+}
+
+impl Widget for MenuBar {
+    fn measure(&mut self, ctx: &mut MeasureCtx<'_>, _children: &mut [WidgetNode], constraints: Constraints) -> Size {
+        let style = ctx.theme.text_style();
+        let mut width = 8.0;
+        let mut height = 0.0f32;
+        for item in &self.items {
+            let m = ctx.text.measure(item, &style, None);
+            width += m.size.width + 20.0;
+            height = height.max(m.size.height + 12.0);
+        }
+        constraints.constrain(Size::new(width.max(60.0), height.max(28.0)))
+    }
+
+    fn layout(&mut self, ctx: &mut LayoutCtx<'_>, _children: &mut [WidgetNode], rect: Rect) {
+        let style = ctx.theme.text_style();
+        self.rect = rect;
+        self.rects.clear();
+        let mut x = rect.x + 4.0;
+        for item in &self.items {
+            let w = ctx.text.measure(item, &style, None).size.width + 20.0;
+            self.rects.push(Rect::new(x, rect.y, w, rect.height));
+            x += w;
+        }
+    }
+
+    fn paint(&mut self, ctx: &mut PaintCtx<'_>, _children: &[WidgetNode]) {
+        ctx.painter.fill_rect(self.rect, ctx.theme.surface);
+        ctx.painter.stroke_rect(self.rect, 1.0, ctx.theme.border);
+        let style = ctx.theme.text_style();
+        for (i, item) in self.items.iter().enumerate() {
+            if let Some(r) = self.rects.get(i).copied() {
+                let selected = self.open == Some(i);
+                let hovered = self.hovered == Some(i);
+                if selected || hovered {
+                    let bg = if selected { ctx.theme.accent.with_alpha(35) } else { ctx.theme.border.with_alpha(60) };
+                    ctx.painter.fill_rect(r, bg);
+                }
+                let shaped = ctx.text.shape(item, &style, Some((r.width - 16.0).max(1.0)));
+                let origin = Point::new(r.x + 10.0, r.y + (r.height - shaped.metrics.size.height) / 2.0);
+                for run in shaped.runs() { ctx.painter.draw_text(origin, run); }
+            }
+        }
+    }
+
+    fn event(&mut self, ctx: &mut EventCtx<'_>, _children: &mut [WidgetNode], event: &Event) -> EventResult {
+        match event {
+            Event::Pointer(pointer) => match pointer.kind {
+                PointerKind::Move => {
+                    let hovered = self.item_at(pointer.position);
+                    let changed = hovered != self.hovered;
+                    self.hovered = hovered;
+                    // hover-switching: if a menu is open, hovering another item switches it
+                    if let Some(h) = hovered {
+                        if self.open.is_some() && self.open != Some(h) {
+                            self.open = Some(h);
+                            ctx.request_redraw();
+                            return EventResult::HANDLED;
+                        }
+                    }
+                    if changed { ctx.request_redraw(); }
+                    if hovered.is_some() { EventResult::HANDLED } else { EventResult::IGNORED }
+                }
+                PointerKind::Down if pointer.button == Some(PointerButton::Primary) => {
+                    if let Some(i) = self.item_at(pointer.position) {
+                        self.open = if self.open == Some(i) { None } else { Some(i) };
+                        ctx.request_focus(ctx.target);
+                        ctx.request_redraw();
+                        return EventResult::HANDLED;
+                    }
+                    if self.open.is_some() {
+                        self.open = None;
+                        ctx.request_redraw();
+                        return EventResult::HANDLED;
+                    }
+                    EventResult::IGNORED
+                }
+                PointerKind::Leave => {
+                    if self.hovered.take().is_some() { ctx.request_redraw(); }
+                    EventResult::IGNORED
+                }
+                _ => EventResult::IGNORED,
+            },
+            Event::Keyboard(key) if key.is_pressed() => match key.named() {
+                Some(NamedKey::Escape) if self.open.is_some() => {
+                    self.open = None; ctx.request_redraw(); EventResult::HANDLED
+                }
+                Some(NamedKey::ArrowLeft) => {
+                    let len = self.items.len();
+                    if len == 0 { return EventResult::IGNORED; }
+                    let cur = self.open.unwrap_or(0) as isize;
+                    self.open = Some(((cur - 1).rem_euclid(len as isize)) as usize);
+                    ctx.request_redraw(); EventResult::HANDLED
+                }
+                Some(NamedKey::ArrowRight) => {
+                    let len = self.items.len();
+                    if len == 0 { return EventResult::IGNORED; }
+                    let cur = self.open.unwrap_or(0) as isize;
+                    self.open = Some(((cur + 1).rem_euclid(len as isize)) as usize);
+                    ctx.request_redraw(); EventResult::HANDLED
+                }
+                _ => EventResult::IGNORED,
+            },
+            _ => EventResult::IGNORED,
+        }
+    }
+
+    fn focusable(&self) -> bool { true }
+
+    fn accessibility(&self, node: &mut AccessNode) {
+        node.role = Role::Menu;
+        node.label = Some("Menu bar".into());
+    }
+}
+

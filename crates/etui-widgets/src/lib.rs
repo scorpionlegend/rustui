@@ -55,7 +55,7 @@ pub use containers::{
 pub use context::{EventCtx, EventServices, LayoutCtx, MeasureCtx, PaintCtx};
 pub use label::Label;
 pub use media::{Image, MediaPlaceholder};
-pub use menu::{ContextMenu, Menu, MenuItem};
+pub use menu::{ContextMenu, Menu, MenuBar, MenuItem};
 pub use radio_button::RadioButton;
 pub use node::WidgetNode;
 pub use overlay::{Overlay, Popup};
