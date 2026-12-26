@@ -62,7 +62,7 @@ pub mod prelude {
         ShapedText, SimpleTextSystem, TextMetrics, TextStyle, TextSystem,
     };
     pub use etui_widgets::{
-        Align, Border, Button, Checkbox, Column, ComboBox, DispatchOutcome, EventCtx, EventServices, Image, Label,
+        Align, Border, Button, Checkbox, Column, ComboBox, DispatchOutcome, EventCtx, EventServices, FormField, Image, Label,
         LayoutCtx, MeasureCtx, MediaPlaceholder, PaintCtx, Panel, ProgressBar, RadioButton, Row, Spinner, Stack, Switch, TextArea, TextInput, Theme, Tooltip,
         Widget, WidgetNode, WidgetTree,
     };
