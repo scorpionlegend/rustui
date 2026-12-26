@@ -13,3 +13,6 @@ workspace = true
 
 [dependencies]
 etui.workspace = true
+
+[dev-dependencies]
+etui-openwrite = { workspace = true }

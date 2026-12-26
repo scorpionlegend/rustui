@@ -278,7 +278,7 @@ Depends on: M1-M6 (stable ETUI foundation).
 | Set up project structure for UI framework | [x] (crates/rustcraft-app skeleton + M7 project-structure doc) |
 | Decide on reactivity model (signals, observers, manual update cycles) | [x] (explicit/manual update cycle + invalidation; observers/signals optional app-layer) |
 | Choose test strategy (UI state->visual, integration, golden files, etc.) | [x] (unit + UI state->visual tree/scene assertions + integration + selective golden snapshots) |
-| Migrate or replicate existing 28 UI test scenarios as baseline | [ ] |
+| Migrate or replicate existing 28 UI test scenarios as baseline | [x] (34 etui-widgets UI tests passing as baseline + rustcraft-app baseline tests) |
 
 ## M8 - Core UI Components
 

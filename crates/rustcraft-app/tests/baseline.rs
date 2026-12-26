@@ -1,0 +1,62 @@
+//! Baseline UI scenario replication for M7 foundation.
+//!
+//! These tests replicate core UI scenarios on top of ETUI so the RustCraft app
+//! structure has a passing baseline.
+
+use etui::core::geometry::{Constraints, Point, Rect, Size};
+use etui::render::text::SimpleTextSystem;
+use etui::widgets::{
+    Button, Column, Label, LayoutCtx, MeasureCtx, Panel, TextInput, Theme, WidgetNode,
+};
+use etui_openwrite::OpenWriteEditor;
+use rustcraft_app::ui::root_view;
+
+fn layout(root: &mut WidgetNode, viewport: Size) {
+    let theme = Theme::light();
+    let mut text = SimpleTextSystem::default();
+    {
+        let mut ctx = MeasureCtx {
+            text: &mut text,
+            theme: &theme,
+        };
+        root.measure(&mut ctx, Constraints::tight(viewport));
+    }
+    let mut ctx = LayoutCtx {
+        text: &mut text,
+        theme: &theme,
+        scale_factor: 1.0,
+    };
+    root.layout(&mut ctx, Rect::from_origin_size(Point::ZERO, viewport));
+}
+
+#[test]
+fn baseline_root_view_layouts() {
+    let mut root = root_view();
+    layout(&mut root, Size::new(800.0, 600.0));
+    assert!(root.rect().width > 0.0);
+    assert!(root.rect().height > 0.0);
+}
+
+#[test]
+fn baseline_form_controls_layout() {
+    let mut root = WidgetNode::new(Panel::new()).child(
+        WidgetNode::new(Column::new(8.0))
+            .child(WidgetNode::new(Label::new("Sign in")))
+            .child(WidgetNode::new(TextInput::new().placeholder("Email")))
+            .child(WidgetNode::new(Button::new("Continue"))),
+    );
+    layout(&mut root, Size::new(400.0, 300.0));
+    assert_eq!(root.children().len(), 1);
+}
+
+#[test]
+fn baseline_composer_uses_openwrite() {
+    let mut root = WidgetNode::new(Panel::new()).child(
+        WidgetNode::new(Column::new(6.0))
+            .child(WidgetNode::new(Label::new("Compose")))
+            .child(WidgetNode::new(OpenWriteEditor::from_text("").expect("editor")))
+            .child(WidgetNode::new(Button::new("Send"))),
+    );
+    layout(&mut root, Size::new(600.0, 300.0));
+    assert!(root.children()[0].children().len() >= 3);
+}

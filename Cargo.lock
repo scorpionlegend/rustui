@@ -2218,6 +2218,7 @@ name = "rustcraft-app"
 version = "0.1.0"
 dependencies = [
  "etui",
+ "etui-openwrite",
 ]
 
 [[package]]
