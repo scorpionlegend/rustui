@@ -51,7 +51,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M5 | XML/HTML-inspired `.rui` frontend | [x] | M4 |
 | M6 | SparkPC Mail migration readiness | [x] | M3, M4, optional M5, M1/M2 |
 | M7 | RustCraft Foundation | [x] | M1-M6 |
-| M8 | Core UI Components | [ ] | M7 |
+| M8 | Core UI Components | [x] | M7 |
 | M9 | Backend Integration | [ ] | M8 |
 | M10 | Configuration & Persistence | [ ] | M9 |
 | M11 | Polish & Verify | [ ] | M10 |
@@ -292,7 +292,7 @@ Depends on: M7 (RustCraft Foundation).
 | Model picker: recent groups, provider groupings, live search, Free badges, selection | [x] (rustcraft-app model_picker view + baseline test) |
 | Bottom panel: tabbed interface (Output/Problems/Tests/Git/Terminal/Debug) | [x] (rustcraft-app bottom_panel view + baseline test) |
 | ModelRow component: kind (0=heading, 1=model), key, label, detail, badge, selected | [x] (rustcraft-app model_row component + test) |
-| Project root display: link chat to filesystem path | [ ] |
+| Project root display: link chat to filesystem path | [x] (project_root_display component + test) |
 
 ## M9 - Backend Integration
 

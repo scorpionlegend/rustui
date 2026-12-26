@@ -115,3 +115,13 @@ fn baseline_model_row_renders() {
     layout(&mut root, Size::new(400.0, 200.0));
     assert_eq!(root.children().len(), 2);
 }
+
+#[test]
+fn baseline_project_root_display_renders() {
+    use rustcraft_app::ui::project_root::{project_root_display, ProjectRootState};
+    use std::path::PathBuf;
+    let state = ProjectRootState { path: Some(PathBuf::from("C:/tmp/demo")) };
+    let mut root = project_root_display(&state);
+    layout(&mut root, Size::new(600.0, 80.0));
+    assert!(root.rect().width > 0.0);
+}
