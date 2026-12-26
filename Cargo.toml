@@ -22,6 +22,7 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 authors = ["ETUI contributors"]
+repository = "https://github.com/scorpionlegend/etui"
 
 [workspace.dependencies]
 etui = { path = "crates/etui", version = "0.1.0" }
