@@ -29,6 +29,7 @@ pub mod split;
 pub mod style;
 pub mod switch;
 pub mod tabs;
+pub mod text_area;
 pub mod text_input;
 pub mod toolbar;
 pub mod tree_view;
@@ -62,6 +63,7 @@ pub use style::{
 };
 pub use switch::Switch;
 pub use tabs::Tabs;
+pub use text_area::TextArea;
 pub use toolbar::Toolbar;
 pub use tree_view::{Tree, TreeNode};
 pub use text_input::TextInput;
