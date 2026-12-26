@@ -1,0 +1,13 @@
+//! UI composition built from ETUI widgets.
+
+use etui::widgets::{Column, Label, Panel, WidgetNode};
+
+/// Builds a minimal placeholder root view.
+#[must_use]
+pub fn root_view() -> WidgetNode {
+    WidgetNode::new(Panel::new()).child(
+        WidgetNode::new(Column::new(8.0))
+            .child(WidgetNode::new(Label::new("RustCraft")))
+            .child(WidgetNode::new(Label::new("ETUI foundation skeleton"))),
+    )
+}

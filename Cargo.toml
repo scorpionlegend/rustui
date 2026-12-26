@@ -13,6 +13,7 @@ members = [
     "crates/etui-text",
     "crates/etui-webview",
     "crates/etui-widgets",
+    "crates/rustcraft-app",
 ]
 
 [workspace.package]

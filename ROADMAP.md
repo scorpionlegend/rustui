@@ -275,7 +275,7 @@ Depends on: M1-M6 (stable ETUI foundation).
 | Item | Status |
 | --- | --- |
 | Define core state management approach (signals, signals-based, pub-sub, etc.) | [x] (explicit app-owned state + event-driven invalidation; signals/pub-sub optional at app layer) |
-| Set up project structure for UI framework | [ ] |
+| Set up project structure for UI framework | [x] (crates/rustcraft-app skeleton + M7 project-structure doc) |
 | Decide on reactivity model (signals, observers, manual update cycles) | [ ] |
 | Choose test strategy (UI stateâ†’visual, integration, golden files, etc.) | [ ] |
 | Migrate or replicate existing 28 UI test scenarios as baseline | [ ] |
