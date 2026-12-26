@@ -46,3 +46,28 @@ fn virtual_list_scrolls_within_large_range() {
     let range = list.visible_range();
     assert!(range.end <= 100_000);
 }
+
+#[test]
+#[ignore = "performance benchmark; run manually with --ignored --nocapture"]
+fn benchmark_virtual_list_large_mailbox() {
+    use std::time::Instant;
+    let mut list = WidgetNode::new(VirtualList::new(24.0, 100_000, |_index, _rect, _ctx| {}));
+    let theme = Theme::light();
+    let mut text = SimpleTextSystem::default();
+
+    let start = Instant::now();
+    let mut measure = MeasureCtx { text: &mut text, theme: &theme };
+    list.measure(&mut measure, Constraints::tight(Size::new(400.0, 600.0)));
+    let mut layout = LayoutCtx { text: &mut text, theme: &theme, scale_factor: 1.0 };
+    list.layout(&mut layout, Rect::from_origin_size(Point::ZERO, Size::new(400.0, 600.0)));
+    let layout_ms = start.elapsed().as_secs_f64() * 1000.0;
+
+    let start = Instant::now();
+    let mut scene = Scene::new();
+    list.paint(&mut scene, &mut text, &theme, 1.0);
+    let paint_ms = start.elapsed().as_secs_f64() * 1000.0;
+
+    eprintln!("virtual_list 100k rows: layout={layout_ms:.3}ms paint={paint_ms:.3}ms");
+    assert!(layout_ms >= 0.0);
+    assert!(paint_ms >= 0.0);
+}
