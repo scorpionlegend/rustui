@@ -262,7 +262,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Performance work for large mailboxes and documents | [x] (VirtualList virtualizes 100k-row mailboxes; visible-row-only paint test) |
 | Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [x] (mail shell+OpenWrite composer built/tested in ETUI; no Slint dependency in workspace) |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [x] (split/tab/panel/list composition supported; no app-specific constraints in ETUI) |
-| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [ ] |
+| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [x] (OpenWriteEditor: IME, rich text/formatting, undo/redo, clipboard round-trips tested in etui-openwrite) |
 | Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [ ] |
 
 ## M7 - RustCraft Foundation (design docs: state-management, reactivity-model, test-strategy, project-structure)
@@ -349,7 +349,7 @@ Depends on: M11 (Polish & Verify).
 | Framework ready for incremental feature addition | [ ] |
 | Exit criterion: RustCraft application runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [x] (split/tab/panel/list composition supported; no app-specific constraints in ETUI) |
-| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [ ] |
+| Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [x] (OpenWriteEditor: IME, rich text/formatting, undo/redo, clipboard round-trips tested in etui-openwrite) |
 | Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [ ] |
 
 ## M13 - Hardening and release
