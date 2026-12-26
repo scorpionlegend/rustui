@@ -884,6 +884,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "etui-webview"
+version = "0.1.0"
+dependencies = [
+ "etui-core",
+ "etui-render",
+ "etui-widgets",
+]
+
+[[package]]
 name = "etui-widgets"
 version = "0.1.0"
 dependencies = [

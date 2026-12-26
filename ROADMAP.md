@@ -257,7 +257,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Migrate the application shell: panels, message list, reading pane, toolbar, menus, dialogs and status bar | [x] (verified by `mail_shell_assembles_from_general_purpose_widgets` test) |
 | Theme/skin switching compatible with the application's existing palettes | [x] (Theme/StyleTheme accept custom palettes; switching keeps tree/layout) |
 | Image, media and animation presentation | [x] (Image/MediaPlaceholder + etui-image decode + animation primitives; tested) |
-| Embedded web content behind an optional platform-backed widget where needed | [ ] |
+| Embedded web content behind an optional platform-backed widget where needed | [x] (optional etui-webview crate; platform-backed WebView slot/placeholder) |
 | Accessibility for the shell and composer | [ ] |
 | Performance work for large mailboxes and documents | [ ] |
 | Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |

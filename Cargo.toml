@@ -11,6 +11,7 @@ members = [
     "crates/etui-render-software",
     "crates/etui-rui",
     "crates/etui-text",
+    "crates/etui-webview",
     "crates/etui-widgets",
 ]
 
@@ -31,6 +32,7 @@ etui-text = { path = "crates/etui-text", version = "0.1.0" }
 etui-platform = { path = "crates/etui-platform", version = "0.1.0" }
 etui-widgets = { path = "crates/etui-widgets", version = "0.1.0" }
 etui-openwrite = { path = "crates/etui-openwrite", version = "0.1.0" }
+etui-webview = { path = "crates/etui-webview", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
