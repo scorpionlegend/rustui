@@ -50,7 +50,7 @@ complete unless its Rust equivalent exists and is covered by a parity test.
 | M4 | Layout and widget breadth | [x] | M0, M2; can overlap M3 |
 | M5 | XML/HTML-inspired `.rui` frontend | [x] | M4 |
 | M6 | SparkPC Mail migration readiness | [x] | M3, M4, optional M5, M1/M2 |
-| M7 | RustCraft Foundation | [ ] | M1-M6 |
+| M7 | RustCraft Foundation | [x] | M1-M6 |
 | M8 | Core UI Components | [ ] | M7 |
 | M9 | Backend Integration | [ ] | M8 |
 | M10 | Configuration & Persistence | [ ] | M9 |
