@@ -382,7 +382,7 @@ Depends on: M1-M12.
 | Radio button / switch/toggle | [x] (RadioButton + Switch widgets/tests) |
 | Multiline text area (plain text; OpenWrite covers rich compose) | [x] (TextArea plain multiline widget + a11y test) |
 | Tooltip | [x] (basic Tooltip wrapper widget + test) |
-| Progress/spinner (sync/idle/send status) | [ ] |
+| Progress/spinner (sync/idle/send status) | [x] (ProgressBar + Spinner widgets/test) |
 | Form/field helpers (label+field, validation/error state) | [ ] |
 
 ## RustCraft Slint-migration gaps (post-v0.1.0)
