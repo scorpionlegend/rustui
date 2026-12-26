@@ -16,7 +16,7 @@ requirement.
 | Every layout capability is accessible through Rust | [x] (layout widgets/containers/flex/grid/split/scroll exposed via Rust API) |
 | Every styling and theming capability is accessible through Rust | [x] (Theme/StyleTheme tokens, palette switching, widget style props via Rust API) |
 | Every event, interaction and data-binding capability has a Rust equivalent | [x] (Rust event handlers/callbacks + state-driven widget props/bindings) |
-| Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [ ] |
+| Custom widgets, controls, layouts, rendering and animations can be implemented entirely in Rust | [x] (Widget trait + custom layout/paint/event/animation via Rust; no .etui required) |
 | Applications can combine `.etui` and `.rs` freely | [x] |
 | No feature exists exclusively in `.etui` | [x] |
 | Both approaches use the same ETUI Core and rendering architecture | [x] |
