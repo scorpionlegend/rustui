@@ -574,6 +574,10 @@ pub struct Panel {
     pub padding: Edges,
     /// Corner radius.
     pub radius: f32,
+    /// Accessible role (defaults to [`Role::Panel`]).
+    pub accessible_role: Option<Role>,
+    /// Accessible label for screen readers.
+    pub accessible_label: Option<String>,
 }
 
 impl Panel {
@@ -608,6 +612,20 @@ impl Panel {
     #[must_use]
     pub fn radius(mut self, radius: f32) -> Self {
         self.radius = radius;
+        self
+    }
+
+    /// Sets the accessible role (e.g. [`Role::StatusBar`], [`Role::Panel`]).
+    #[must_use]
+    pub fn accessible_role(mut self, role: Role) -> Self {
+        self.accessible_role = Some(role);
+        self
+    }
+
+    /// Sets the accessible label.
+    #[must_use]
+    pub fn accessible_label(mut self, label: impl Into<String>) -> Self {
+        self.accessible_label = Some(label.into());
         self
     }
 }
@@ -662,7 +680,8 @@ impl Widget for Panel {
     }
 
     fn accessibility(&self, node: &mut etui_core::accessibility::AccessNode) {
-        node.role = Role::Panel;
+        node.role = self.accessible_role.unwrap_or(Role::Panel);
+        node.label = self.accessible_label.clone();
     }
 }
 

@@ -258,7 +258,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Theme/skin switching compatible with the application's existing palettes | [x] (Theme/StyleTheme accept custom palettes; switching keeps tree/layout) |
 | Image, media and animation presentation | [x] (Image/MediaPlaceholder + etui-image decode + animation primitives; tested) |
 | Embedded web content behind an optional platform-backed widget where needed | [x] (optional etui-webview crate; platform-backed WebView slot/placeholder) |
-| Accessibility for the shell and composer | [ ] |
+| Accessibility for the shell and composer | [x] (Panel role/label support; shell+composer accessibility test; OpenWriteEditor exposes MultilineTextInput) |
 | Performance work for large mailboxes and documents | [ ] |
 | Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [ ] |

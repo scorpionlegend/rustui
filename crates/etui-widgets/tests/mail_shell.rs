@@ -199,3 +199,80 @@ fn mail_shell_paints_text_and_virtualizes_the_message_list() {
         "buttons and panels paint paths"
     );
 }
+
+#[test]
+fn mail_shell_exposes_accessibility_roles_for_shell_and_composer() {
+    use etui_core::accessibility::Role;
+    use etui_widgets::TextInput;
+
+    let theme = Theme::light();
+    let header = WidgetNode::new(
+        Panel::new()
+            .background(theme.surface)
+            .padding(Edges::new(8.0, 12.0, 8.0, 12.0))
+            .accessible_label("Header"),
+    )
+    .child(WidgetNode::new(Label::new("SparkPC Mail")));
+
+    let toolbar = WidgetNode::new(Toolbar::new().spacing(6.0))
+        .child(WidgetNode::new(Button::new("Reply")))
+        .child(WidgetNode::new(Button::new("Delete")));
+
+    let list = WidgetNode::new(List::new().spacing(2.0))
+        .child(WidgetNode::new(Label::new("Inbox")))
+        .child(WidgetNode::new(Label::new("Sent")));
+
+    let composer = WidgetNode::new(
+        Panel::new()
+            .background(theme.surface)
+            .padding(Edges::all(8.0))
+            .accessible_label("Composer"),
+    )
+    .child(
+        WidgetNode::new(Column::new(6.0))
+            .child(WidgetNode::new(Label::new("Compose")))
+            .child(WidgetNode::new({
+                let mut input = TextInput::new().placeholder("Write a message...");
+                input.set_text("");
+                input
+            }))
+            .child(WidgetNode::new(Button::new("Send"))),
+    );
+
+    let status = WidgetNode::new(
+        Panel::new()
+            .background(theme.surface)
+            .padding(Edges::new(2.0, 12.0, 2.0, 12.0))
+            .accessible_role(Role::StatusBar)
+            .accessible_label("Status bar"),
+    )
+    .child(WidgetNode::new(Label::new("3 unread · Connected")));
+
+    let mut root = WidgetNode::new(Panel::new().accessible_label("Mail shell")).child(
+        WidgetNode::new(Column::new(0.0))
+            .child(header)
+            .child(toolbar)
+            .child(list)
+            .child(composer)
+            .child(status),
+    );
+    measure_and_layout(&mut root);
+    let access = root.accessibility();
+
+    fn walk(node: &etui_core::accessibility::AccessNode, out: &mut Vec<(Role, Option<String>)>) {
+        out.push((node.role, node.label.clone()));
+        for child in &node.children {
+            walk(child, out);
+        }
+    }
+
+    let mut roles = Vec::new();
+    walk(&access, &mut roles);
+
+    assert!(roles.iter().any(|(r, _)| *r == Role::Toolbar));
+    assert!(roles.iter().any(|(r, _)| *r == Role::List));
+    assert!(roles.iter().any(|(r, _)| *r == Role::TextInput || *r == Role::MultilineTextInput), "composer should be accessible");
+    assert!(roles.iter().any(|(r, _)| *r == Role::StatusBar));
+    assert!(roles.iter().any(|(r, l)| *r == Role::Panel && l.as_deref() == Some("Mail shell")));
+    assert!(roles.iter().any(|(r, l)| *r == Role::StatusBar && l.as_deref() == Some("Status bar")));
+}
