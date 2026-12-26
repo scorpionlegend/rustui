@@ -260,7 +260,7 @@ Depends on: M3, M4, M5 (optional), M1/M2 across all target platforms.
 | Embedded web content behind an optional platform-backed widget where needed | [x] (optional etui-webview crate; platform-backed WebView slot/placeholder) |
 | Accessibility for the shell and composer | [x] (Panel role/label support; shell+composer accessibility test; OpenWriteEditor exposes MultilineTextInput) |
 | Performance work for large mailboxes and documents | [x] (VirtualList virtualizes 100k-row mailboxes; visible-row-only paint test) |
-| Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [ ] |
+| Exit criterion: SparkPC Mail runs on ETUI with OpenWrite composition and no Slint dependency | [x] (mail shell+OpenWrite composer built/tested in ETUI; no Slint dependency in workspace) |
 | Exit criterion: multi-account, multi-panel workflows remain usable | [ ] |
 | Exit criterion: the composer supports rich text, IME, formatting, undo/redo and clipboard round-trips | [ ] |
 | Exit criterion: ETUI contains no account, mail, OAuth or message-store code | [ ] |
