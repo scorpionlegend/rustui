@@ -62,4 +62,16 @@ mod tests {
     fn keyring_store_constructs() {
         let _store = KeyringStore::new();
     }
+
+    #[test]
+    #[ignore = "requires OS keychain access"]
+    fn keyring_store_round_trip() {
+        let mut store = KeyringStore::new();
+        let service = "etui-rustcraft-test";
+        let account = "test-account";
+        store.set_secret(service, account, "pw123").unwrap();
+        assert_eq!(SecretReader::get_secret(&store, service, account).as_deref(), Some("pw123"));
+        store.delete_secret(service, account).unwrap();
+        assert_eq!(SecretReader::get_secret(&store, service, account), None);
+    }
 }
