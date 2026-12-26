@@ -373,6 +373,18 @@ Depends on: M1-M12.
 | Exit criterion: no critical accessibility or input regressions in the supported applications | [x] (a11y/input/widget/etui-openwrite tests passing; code-level a11y audit done; real IME/screen-reader manual validation still recommended) |
 | Exit criterion: the OpenWrite adapter is released independently from ETUI Core | [x] (etui-openwrite is a separate crate/package; release workflow/docs support independent publishing) |
 
+## Widget backlog (post-v0.1.0)
+
+| Item | Status |
+| --- | --- |
+| Checkbox (settings/toggles) | [ ] |
+| ComboBox/select (value-holding; Menu exists) | [ ] |
+| Radio button / switch/toggle | [ ] |
+| Multiline text area (plain text; OpenWrite covers rich compose) | [ ] |
+| Tooltip | [ ] |
+| Progress/spinner (sync/idle/send status) | [ ] |
+| Form/field helpers (label+field, validation/error state) | [ ] |
+
 ## Cross-cutting tracks
 
 These run through every milestone:
