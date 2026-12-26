@@ -1,6 +1,7 @@
 //! UI composition built from ETUI widgets.
 
 pub mod chat_panel;
+pub mod model_picker;
 
 use etui::widgets::{Column, Label, Panel, WidgetNode};
 

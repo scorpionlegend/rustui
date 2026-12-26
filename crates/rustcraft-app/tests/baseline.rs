@@ -76,3 +76,19 @@ fn baseline_chat_panel_renders() {
     layout(&mut root, Size::new(600.0, 500.0));
     assert!(root.rect().height > 0.0);
 }
+
+#[test]
+fn baseline_model_picker_renders() {
+    use rustcraft_app::ui::model_picker::{model_picker, ModelEntry, ModelPickerState};
+    let state = ModelPickerState {
+        query: "gpt".into(),
+        selected_key: Some("openai/gpt-5".into()),
+        models: vec![
+            ModelEntry { provider: "OpenAI".into(), name: "GPT-5".into(), key: "openai/gpt-5".into(), is_free: false, is_recent: true },
+            ModelEntry { provider: "OpenAI".into(), name: "GPT-4.1".into(), key: "openai/gpt-4.1".into(), is_free: true, is_recent: false },
+        ],
+    };
+    let mut root = model_picker(&state);
+    layout(&mut root, Size::new(500.0, 600.0));
+    assert!(root.rect().height > 0.0);
+}
