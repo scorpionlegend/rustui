@@ -368,7 +368,7 @@ Depends on: M1-M12.
 | Fuzzing for parsers (`.etui`, HTML clipboard, malformed input) | [x] (cargo-fuzz targets in fuzz/ + malformed-input parser test) |
 | API review, semver policy, migration guides and docs | [x] (docs/api-review.md, semver-policy.md, migration-guide.md) |
 | Packaging and release automation | [x] (CI/release workflows + docs/release.md; crates.io publish is dry-run/manual-token) |
-| Security review for clipboard, drag-and-drop, web content and file handling | [ ] |
+| Security review for clipboard, drag-and-drop, web content and file handling | [x] (docs/security-review.md; webview a11y value hardened to avoid HTML dump) |
 | Exit criterion: documented support matrix and known limitations | [ ] |
 | Exit criterion: no critical accessibility or input regressions in the supported applications | [ ] |
 | Exit criterion: the OpenWrite adapter is released independently from ETUI Core | [ ] |

@@ -120,7 +120,12 @@ impl Widget for WebView {
     fn accessibility(&self, node: &mut etui_core::accessibility::AccessNode) {
         node.role = Role::Generic;
         node.label = Some("Web content".to_string());
-        node.value = self.config.url.clone().or_else(|| self.config.html.clone());
+        // Expose URL for screen readers; do not dump inline HTML into accessibility value.
+        node.value = self
+            .config
+            .url
+            .clone()
+            .or_else(|| self.config.html.as_ref().map(|_| "Inline HTML".to_string()));
     }
 }
 
