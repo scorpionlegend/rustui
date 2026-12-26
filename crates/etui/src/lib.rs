@@ -63,7 +63,7 @@ pub mod prelude {
     };
     pub use etui_widgets::{
         Align, Border, Button, Checkbox, Column, ComboBox, DispatchOutcome, EventCtx, EventServices, Image, Label,
-        LayoutCtx, MeasureCtx, MediaPlaceholder, PaintCtx, Panel, RadioButton, Row, Stack, Switch, TextArea, TextInput, Theme,
+        LayoutCtx, MeasureCtx, MediaPlaceholder, PaintCtx, Panel, RadioButton, Row, Stack, Switch, TextArea, TextInput, Theme, Tooltip,
         Widget, WidgetNode, WidgetTree,
     };
 }

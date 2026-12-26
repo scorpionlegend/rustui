@@ -381,7 +381,7 @@ Depends on: M1-M12.
 | ComboBox/select (value-holding; Menu exists) | [x] (etui-widgets ComboBox + a11y test) |
 | Radio button / switch/toggle | [x] (RadioButton + Switch widgets/tests) |
 | Multiline text area (plain text; OpenWrite covers rich compose) | [x] (TextArea plain multiline widget + a11y test) |
-| Tooltip | [ ] |
+| Tooltip | [x] (basic Tooltip wrapper widget + test) |
 | Progress/spinner (sync/idle/send status) | [ ] |
 | Form/field helpers (label+field, validation/error state) | [ ] |
 
