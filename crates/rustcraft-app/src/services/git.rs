@@ -101,4 +101,28 @@ mod tests {
         assert!(entries.iter().any(|e| e.path == "src/main.rs"));
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn clone_repo_local_smoke() {
+        let base = std::env::temp_dir().join(format!("etui-git-clone-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let src = base.join("src");
+        let dest = base.join("dest");
+        fs::create_dir_all(&src).unwrap();
+        let repo = git2::Repository::init(&src).unwrap();
+        fs::write(src.join("README.md"), "hello").unwrap();
+        let mut index = repo.index().unwrap();
+        index.add_path(std::path::Path::new("README.md")).unwrap();
+        index.write().unwrap();
+        let tree_id = index.write_tree().unwrap();
+        let tree = repo.find_tree(tree_id).unwrap();
+        let sig = git2::Signature::now("Test", "test@example.com").unwrap();
+        repo.commit(Some("HEAD"), &sig, &sig, "init", &tree, &[]).unwrap();
+        drop(tree);
+        drop(repo);
+
+        let cloned = clone_repo(src.to_string_lossy().as_ref(), &dest, &GitAuth::default()).unwrap();
+        assert!(cloned.join("README.md").exists());
+        let _ = fs::remove_dir_all(&base);
+    }
 }
